@@ -1,0 +1,26 @@
+{
+  "version": "1",
+  "generatedAt": "2026-11-29T22:59:15.380Z",
+  "entries": [
+    {
+      "hash": "554bad202981a20c5d2b2d98ce3c92cd0602a72a94d259325e39abc071717cfc",
+      "ecosystem": "pypi",
+      "models": [
+        "openai/gpt-oss-120b",
+        "openai/gpt-oss-20b"
+      ],
+      "count": 2,
+      "firstAbsentAt": "2026-11-29T22:28:17.359Z"
+    },
+    {
+      "hash": "faa8587d5a0268c6d98b4c9c2651687a59aafb85f695e504599e86caba7adb07",
+      "ecosystem": "pypi",
+      "models": [
+        "openai/gpt-oss-120b",
+        "openai/gpt-oss-20b"
+      ],
+      "count": 2,
+      "firstAbsentAt": "2026-11-29T22:29:04.966Z"
+    }
+  ]
+}

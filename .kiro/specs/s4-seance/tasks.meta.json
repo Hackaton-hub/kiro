@@ -1,0 +1,310 @@
+{
+  "pbtResults": {
+    "2.2 Write property test for deduplication": {
+      "status": "passed",
+      "lastRunTimestamp": 1795990074850
+    },
+    "5.2 Write property test for hash stability": {
+      "status": "passed",
+      "lastRunTimestamp": 1795990259153
+    },
+    "5.3 Write property test for per-model counts": {
+      "status": "passed",
+      "lastRunTimestamp": 1795990295896
+    },
+    "9.6 Write property test for `grimoireProvider`": {
+      "status": "passed",
+      "lastRunTimestamp": 1795991455028
+    },
+    "9.7 Write property test for `ledgerProvider`": {
+      "status": "passed",
+      "lastRunTimestamp": 1795991517467
+    }
+  },
+  "executionHistory": {
+    "1.1 Create the corpus loader and corpus file": [
+      {
+        "executionId": "d4b5127d-fbe5-4485-a88e-0e22be3aceac",
+        "chatSessionId": "sess_0ce0a187-feb5-4850-8ca1-a0a97f824a95",
+        "timestamp": 1795989463696
+      },
+      {
+        "executionId": "d4b5127d-fbe5-4485-a88e-0e22be3aceac",
+        "chatSessionId": "sess_0ce0a187-feb5-4850-8ca1-a0a97f824a95",
+        "timestamp": 1795989915823
+      }
+    ],
+    "1. Prompt corpus and environment": [
+      {
+        "executionId": "d4b5127d-fbe5-4485-a88e-0e22be3aceac",
+        "chatSessionId": "sess_0ce0a187-feb5-4850-8ca1-a0a97f824a95",
+        "timestamp": 1795989915914
+      }
+    ],
+    "2.1 Implement the extractor and the Import_Table": [
+      {
+        "executionId": "d4b5127d-fbe5-4485-a88e-0e22be3aceac",
+        "chatSessionId": "sess_0ce0a187-feb5-4850-8ca1-a0a97f824a95",
+        "timestamp": 1795989916221
+      },
+      {
+        "executionId": "d4b5127d-fbe5-4485-a88e-0e22be3aceac",
+        "chatSessionId": "sess_0ce0a187-feb5-4850-8ca1-a0a97f824a95",
+        "timestamp": 1795990028585
+      }
+    ],
+    "2.2 Write property test for deduplication": [
+      {
+        "executionId": "d4b5127d-fbe5-4485-a88e-0e22be3aceac",
+        "chatSessionId": "sess_0ce0a187-feb5-4850-8ca1-a0a97f824a95",
+        "timestamp": 1795990029016
+      },
+      {
+        "executionId": "d4b5127d-fbe5-4485-a88e-0e22be3aceac",
+        "chatSessionId": "sess_0ce0a187-feb5-4850-8ca1-a0a97f824a95",
+        "timestamp": 1795990083151
+      }
+    ],
+    "2. Name extraction": [
+      {
+        "executionId": "d4b5127d-fbe5-4485-a88e-0e22be3aceac",
+        "chatSessionId": "sess_0ce0a187-feb5-4850-8ca1-a0a97f824a95",
+        "timestamp": 1795990083210
+      }
+    ],
+    "3.1 Implement `checkExistence`": [
+      {
+        "executionId": "d4b5127d-fbe5-4485-a88e-0e22be3aceac",
+        "chatSessionId": "sess_0ce0a187-feb5-4850-8ca1-a0a97f824a95",
+        "timestamp": 1795990083849
+      },
+      {
+        "executionId": "d4b5127d-fbe5-4485-a88e-0e22be3aceac",
+        "chatSessionId": "sess_0ce0a187-feb5-4850-8ca1-a0a97f824a95",
+        "timestamp": 1795990134240
+      }
+    ],
+    "3. Existence check": [
+      {
+        "executionId": "d4b5127d-fbe5-4485-a88e-0e22be3aceac",
+        "chatSessionId": "sess_0ce0a187-feb5-4850-8ca1-a0a97f824a95",
+        "timestamp": 1795990134318
+      }
+    ],
+    "4.1 Implement `callGroq` and the default config": [
+      {
+        "executionId": "d4b5127d-fbe5-4485-a88e-0e22be3aceac",
+        "chatSessionId": "sess_0ce0a187-feb5-4850-8ca1-a0a97f824a95",
+        "timestamp": 1795990134934
+      },
+      {
+        "executionId": "d4b5127d-fbe5-4485-a88e-0e22be3aceac",
+        "chatSessionId": "sess_0ce0a187-feb5-4850-8ca1-a0a97f824a95",
+        "timestamp": 1795990180786
+      }
+    ],
+    "4. Groq client": [
+      {
+        "executionId": "d4b5127d-fbe5-4485-a88e-0e22be3aceac",
+        "chatSessionId": "sess_0ce0a187-feb5-4850-8ca1-a0a97f824a95",
+        "timestamp": 1795990180867
+      }
+    ],
+    "5.1 Implement `hashGhost` and `buildGrimoire`": [
+      {
+        "executionId": "d4b5127d-fbe5-4485-a88e-0e22be3aceac",
+        "chatSessionId": "sess_0ce0a187-feb5-4850-8ca1-a0a97f824a95",
+        "timestamp": 1795990181544
+      },
+      {
+        "executionId": "d4b5127d-fbe5-4485-a88e-0e22be3aceac",
+        "chatSessionId": "sess_0ce0a187-feb5-4850-8ca1-a0a97f824a95",
+        "timestamp": 1795990229551
+      }
+    ],
+    "5.2 Write property test for hash stability": [
+      {
+        "executionId": "d4b5127d-fbe5-4485-a88e-0e22be3aceac",
+        "chatSessionId": "sess_0ce0a187-feb5-4850-8ca1-a0a97f824a95",
+        "timestamp": 1795990230220
+      },
+      {
+        "executionId": "d4b5127d-fbe5-4485-a88e-0e22be3aceac",
+        "chatSessionId": "sess_0ce0a187-feb5-4850-8ca1-a0a97f824a95",
+        "timestamp": 1795990267533
+      }
+    ],
+    "5.3 Write property test for per-model counts": [
+      {
+        "executionId": "d4b5127d-fbe5-4485-a88e-0e22be3aceac",
+        "chatSessionId": "sess_0ce0a187-feb5-4850-8ca1-a0a97f824a95",
+        "timestamp": 1795990268158
+      },
+      {
+        "executionId": "d4b5127d-fbe5-4485-a88e-0e22be3aceac",
+        "chatSessionId": "sess_0ce0a187-feb5-4850-8ca1-a0a97f824a95",
+        "timestamp": 1795990304249
+      }
+    ],
+    "6.1 Implement `localStore` and `summary`": [
+      {
+        "executionId": "d4b5127d-fbe5-4485-a88e-0e22be3aceac",
+        "chatSessionId": "sess_0ce0a187-feb5-4850-8ca1-a0a97f824a95",
+        "timestamp": 1795990303504
+      },
+      {
+        "executionId": "d4b5127d-fbe5-4485-a88e-0e22be3aceac",
+        "chatSessionId": "sess_0ce0a187-feb5-4850-8ca1-a0a97f824a95",
+        "timestamp": 1795990359519
+      }
+    ],
+    "5. Grimoire builder": [
+      {
+        "executionId": "d4b5127d-fbe5-4485-a88e-0e22be3aceac",
+        "chatSessionId": "sess_0ce0a187-feb5-4850-8ca1-a0a97f824a95",
+        "timestamp": 1795990304333
+      }
+    ],
+    "6. Local store and summary": [
+      {
+        "executionId": "d4b5127d-fbe5-4485-a88e-0e22be3aceac",
+        "chatSessionId": "sess_0ce0a187-feb5-4850-8ca1-a0a97f824a95",
+        "timestamp": 1795990359609
+      }
+    ],
+    "7.1 Implement `runSeance`": [
+      {
+        "executionId": "d4b5127d-fbe5-4485-a88e-0e22be3aceac",
+        "chatSessionId": "sess_0ce0a187-feb5-4850-8ca1-a0a97f824a95",
+        "timestamp": 1795990359696
+      },
+      {
+        "executionId": "d4b5127d-fbe5-4485-a88e-0e22be3aceac",
+        "chatSessionId": "sess_0ce0a187-feb5-4850-8ca1-a0a97f824a95",
+        "timestamp": 1795990639953
+      }
+    ],
+    "7.2 Add the thin CLI entry and scripts": [
+      {
+        "executionId": "d4b5127d-fbe5-4485-a88e-0e22be3aceac",
+        "chatSessionId": "sess_0ce0a187-feb5-4850-8ca1-a0a97f824a95",
+        "timestamp": 1795990639302
+      },
+      {
+        "executionId": "d4b5127d-fbe5-4485-a88e-0e22be3aceac",
+        "chatSessionId": "sess_0ce0a187-feb5-4850-8ca1-a0a97f824a95",
+        "timestamp": 1795990684951
+      }
+    ],
+    "7. Runner and CLI": [
+      {
+        "executionId": "d4b5127d-fbe5-4485-a88e-0e22be3aceac",
+        "chatSessionId": "sess_0ce0a187-feb5-4850-8ca1-a0a97f824a95",
+        "timestamp": 1795990685034
+      }
+    ],
+    "8. Checkpoint - A 1-run harvest can run": [
+      {
+        "executionId": "d4b5127d-fbe5-4485-a88e-0e22be3aceac",
+        "chatSessionId": "sess_0ce0a187-feb5-4850-8ca1-a0a97f824a95",
+        "timestamp": 1795990685575
+      },
+      {
+        "executionId": "d4b5127d-fbe5-4485-a88e-0e22be3aceac",
+        "chatSessionId": "sess_0ce0a187-feb5-4850-8ca1-a0a97f824a95",
+        "timestamp": 1795990755939
+      }
+    ],
+    "9.1 Add fixtures": [
+      {
+        "executionId": "501e3134-b882-4f85-9e96-97c60f9d80a7",
+        "chatSessionId": "sess_0ce0a187-feb5-4850-8ca1-a0a97f824a95",
+        "timestamp": 1795991051539
+      },
+      {
+        "executionId": "501e3134-b882-4f85-9e96-97c60f9d80a7",
+        "chatSessionId": "sess_0ce0a187-feb5-4850-8ca1-a0a97f824a95",
+        "timestamp": 1795991126466
+      }
+    ],
+    "9.2 Implement `grimoireProvider`": [
+      {
+        "executionId": "501e3134-b882-4f85-9e96-97c60f9d80a7",
+        "chatSessionId": "sess_0ce0a187-feb5-4850-8ca1-a0a97f824a95",
+        "timestamp": 1795991126557
+      },
+      {
+        "executionId": "501e3134-b882-4f85-9e96-97c60f9d80a7",
+        "chatSessionId": "sess_0ce0a187-feb5-4850-8ca1-a0a97f824a95",
+        "timestamp": 1795991239221
+      }
+    ],
+    "9.3 Implement `ledgerProvider`": [
+      {
+        "executionId": "501e3134-b882-4f85-9e96-97c60f9d80a7",
+        "chatSessionId": "sess_0ce0a187-feb5-4850-8ca1-a0a97f824a95",
+        "timestamp": 1795991239339
+      },
+      {
+        "executionId": "501e3134-b882-4f85-9e96-97c60f9d80a7",
+        "chatSessionId": "sess_0ce0a187-feb5-4850-8ca1-a0a97f824a95",
+        "timestamp": 1795991312706
+      }
+    ],
+    "9.4 Write unit tests for `grimoireProvider`": [
+      {
+        "executionId": "501e3134-b882-4f85-9e96-97c60f9d80a7",
+        "chatSessionId": "sess_0ce0a187-feb5-4850-8ca1-a0a97f824a95",
+        "timestamp": 1795991312826
+      },
+      {
+        "executionId": "501e3134-b882-4f85-9e96-97c60f9d80a7",
+        "chatSessionId": "sess_0ce0a187-feb5-4850-8ca1-a0a97f824a95",
+        "timestamp": 1795991388826
+      }
+    ],
+    "9.5 Write unit tests for `ledgerProvider`": [
+      {
+        "executionId": "501e3134-b882-4f85-9e96-97c60f9d80a7",
+        "chatSessionId": "sess_0ce0a187-feb5-4850-8ca1-a0a97f824a95",
+        "timestamp": 1795991313554
+      },
+      {
+        "executionId": "501e3134-b882-4f85-9e96-97c60f9d80a7",
+        "chatSessionId": "sess_0ce0a187-feb5-4850-8ca1-a0a97f824a95",
+        "timestamp": 1795991389303
+      }
+    ],
+    "9.6 Write property test for `grimoireProvider`": [
+      {
+        "executionId": "501e3134-b882-4f85-9e96-97c60f9d80a7",
+        "chatSessionId": "sess_0ce0a187-feb5-4850-8ca1-a0a97f824a95",
+        "timestamp": 1795991395806
+      },
+      {
+        "executionId": "501e3134-b882-4f85-9e96-97c60f9d80a7",
+        "chatSessionId": "sess_0ce0a187-feb5-4850-8ca1-a0a97f824a95",
+        "timestamp": 1795991465218
+      }
+    ],
+    "9.7 Write property test for `ledgerProvider`": [
+      {
+        "executionId": "501e3134-b882-4f85-9e96-97c60f9d80a7",
+        "chatSessionId": "sess_0ce0a187-feb5-4850-8ca1-a0a97f824a95",
+        "timestamp": 1795991465665
+      },
+      {
+        "executionId": "501e3134-b882-4f85-9e96-97c60f9d80a7",
+        "chatSessionId": "sess_0ce0a187-feb5-4850-8ca1-a0a97f824a95",
+        "timestamp": 1795991527147
+      }
+    ],
+    "9. Providers": [
+      {
+        "executionId": "501e3134-b882-4f85-9e96-97c60f9d80a7",
+        "chatSessionId": "sess_0ce0a187-feb5-4850-8ca1-a0a97f824a95",
+        "timestamp": 1795991527212
+      }
+    ]
+  }
+}
