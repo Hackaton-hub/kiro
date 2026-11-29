@@ -40,7 +40,7 @@ export function registryUrl(ecosystem: Ecosystem, normalizedName: string): strin
  * Offline fixtures live at `<fixturesDir>/registry/<ecosystem>__<name>.json`
  * and carry `{ "status": 200 | 404, ... }`, like the other registry fixtures.
  */
-function fixturePath(fixturesDir: string, ecosystem: Ecosystem, name: string): string {
+export function fixturePath(fixturesDir: string, ecosystem: Ecosystem, name: string): string {
   const safe = name.replace(/[^a-z0-9._-]/gi, '_').replace(/\.\./g, '_');
   return join(fixturesDir, 'registry', `${ecosystem}__${safe}.json`);
 }

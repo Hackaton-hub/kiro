@@ -1,0 +1,13 @@
+{
+  "version": "1",
+  "generatedAt": "2026-11-29T22:30:00.000Z",
+  "entries": [
+    {
+      "hash": "f57aeccccf72827192fc1440c09f3bdf7e6b14be1534667e19d115ee8f3f619e",
+      "ecosystem": "npm",
+      "models": ["openai/gpt-oss-120b", "openai/gpt-oss-20b", "qwen/qwen3.8-27b"],
+      "count": 5,
+      "firstAbsentAt": "2026-11-26T09:00:00.000Z"
+    }
+  ]
+}

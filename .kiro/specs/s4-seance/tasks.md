@@ -112,35 +112,35 @@ TypeScript, in `packages/core` (logic) with a thin entry in `packages/cli`. Task
 - [x] 8. Checkpoint - A 1-run harvest can run
   - Ensure `pnpm test` and `pnpm lint` pass, ask the user if questions arise.
 
-- [ ] 9. Providers
-  - [ ] 9.1 Add fixtures
+- [x] 9. Providers
+  - [x] 9.1 Add fixtures
     - Create `demo/fixtures/grimoire/` (`known-ghost.json`, `missing-grimoire.json`, a corrupted file) and `demo/fixtures/ledger/` (`absent-then-published.json`, `still-absent.json`)
     - Use fake names only (`demo-ghost-lib`)
     - _Requirements: 10.2_
 
-  - [ ] 9.2 Implement `grimoireProvider`
+  - [x] 9.2 Implement `grimoireProvider`
     - Add `packages/core/src/providers/grimoire.ts`: hash the ref, emit one `grimoire.known_ghost` with Evidence "invented by" / "N/M models" / `seance:YYYY-MM-DD`; return `[]` when the file is missing, unreadable or invalid; never throw
     - _Requirements: 7.1, 7.2, 7.3, 7.4_
 
-  - [ ] 9.3 Implement `ledgerProvider`
+  - [x] 9.3 Implement `ledgerProvider`
     - Add `packages/core/src/providers/ledger.ts`: on a Grimoire match and a name that now exists, emit one `ledger.absent_then_published` with Evidence for `firstAbsentAt` and the existence check, each with a source
     - Use `checkExistence`; honor `ctx.offline`, `ctx.fixturesDir`, `ctx.timeoutMs`; return `[]` on check failure; never throw
     - Export both providers from the `core` index
     - _Requirements: 8.1, 8.2, 8.3, 8.4, 8.5_
 
-  - [ ] 9.4 Write unit tests for `grimoireProvider`
+  - [x] 9.4 Write unit tests for `grimoireProvider`
     - Match, no match, missing file, corrupted file, offline
     - _Requirements: 7.1, 7.2, 7.3, 7.4, 10.1_
 
-  - [ ] 9.5 Write unit tests for `ledgerProvider`
+  - [x] 9.5 Write unit tests for `ledgerProvider`
     - Absent then published, still absent, existence check failure, offline
     - _Requirements: 8.1, 8.2, 8.3, 8.4, 8.5, 10.1_
 
-  - [ ] 9.6 Write property test for `grimoireProvider`
+  - [x] 9.6 Write property test for `grimoireProvider`
     - **Property 8: Providers only emit their own organ and never throw**
     - **Validates: Requirements 7.3, 7.4, 10.1**
 
-  - [ ] 9.7 Write property test for `ledgerProvider`
+  - [x] 9.7 Write property test for `ledgerProvider`
     - **Property 8: Providers only emit their own organ and never throw**
     - **Validates: Requirements 8.3, 8.4, 8.5, 10.1**
 

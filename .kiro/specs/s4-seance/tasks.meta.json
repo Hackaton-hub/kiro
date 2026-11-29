@@ -11,6 +11,14 @@
     "5.3 Write property test for per-model counts": {
       "status": "passed",
       "lastRunTimestamp": 1795990295896
+    },
+    "9.6 Write property test for `grimoireProvider`": {
+      "status": "passed",
+      "lastRunTimestamp": 1795991455028
+    },
+    "9.7 Write property test for `ledgerProvider`": {
+      "status": "passed",
+      "lastRunTimestamp": 1795991517467
     }
   },
   "executionHistory": {
@@ -205,6 +213,97 @@
         "executionId": "d4b5127d-fbe5-4485-a88e-0e22be3aceac",
         "chatSessionId": "sess_0ce0a187-feb5-4850-8ca1-a0a97f824a95",
         "timestamp": 1795990755939
+      }
+    ],
+    "9.1 Add fixtures": [
+      {
+        "executionId": "501e3134-b882-4f85-9e96-97c60f9d80a7",
+        "chatSessionId": "sess_0ce0a187-feb5-4850-8ca1-a0a97f824a95",
+        "timestamp": 1795991051539
+      },
+      {
+        "executionId": "501e3134-b882-4f85-9e96-97c60f9d80a7",
+        "chatSessionId": "sess_0ce0a187-feb5-4850-8ca1-a0a97f824a95",
+        "timestamp": 1795991126466
+      }
+    ],
+    "9.2 Implement `grimoireProvider`": [
+      {
+        "executionId": "501e3134-b882-4f85-9e96-97c60f9d80a7",
+        "chatSessionId": "sess_0ce0a187-feb5-4850-8ca1-a0a97f824a95",
+        "timestamp": 1795991126557
+      },
+      {
+        "executionId": "501e3134-b882-4f85-9e96-97c60f9d80a7",
+        "chatSessionId": "sess_0ce0a187-feb5-4850-8ca1-a0a97f824a95",
+        "timestamp": 1795991239221
+      }
+    ],
+    "9.3 Implement `ledgerProvider`": [
+      {
+        "executionId": "501e3134-b882-4f85-9e96-97c60f9d80a7",
+        "chatSessionId": "sess_0ce0a187-feb5-4850-8ca1-a0a97f824a95",
+        "timestamp": 1795991239339
+      },
+      {
+        "executionId": "501e3134-b882-4f85-9e96-97c60f9d80a7",
+        "chatSessionId": "sess_0ce0a187-feb5-4850-8ca1-a0a97f824a95",
+        "timestamp": 1795991312706
+      }
+    ],
+    "9.4 Write unit tests for `grimoireProvider`": [
+      {
+        "executionId": "501e3134-b882-4f85-9e96-97c60f9d80a7",
+        "chatSessionId": "sess_0ce0a187-feb5-4850-8ca1-a0a97f824a95",
+        "timestamp": 1795991312826
+      },
+      {
+        "executionId": "501e3134-b882-4f85-9e96-97c60f9d80a7",
+        "chatSessionId": "sess_0ce0a187-feb5-4850-8ca1-a0a97f824a95",
+        "timestamp": 1795991388826
+      }
+    ],
+    "9.5 Write unit tests for `ledgerProvider`": [
+      {
+        "executionId": "501e3134-b882-4f85-9e96-97c60f9d80a7",
+        "chatSessionId": "sess_0ce0a187-feb5-4850-8ca1-a0a97f824a95",
+        "timestamp": 1795991313554
+      },
+      {
+        "executionId": "501e3134-b882-4f85-9e96-97c60f9d80a7",
+        "chatSessionId": "sess_0ce0a187-feb5-4850-8ca1-a0a97f824a95",
+        "timestamp": 1795991389303
+      }
+    ],
+    "9.6 Write property test for `grimoireProvider`": [
+      {
+        "executionId": "501e3134-b882-4f85-9e96-97c60f9d80a7",
+        "chatSessionId": "sess_0ce0a187-feb5-4850-8ca1-a0a97f824a95",
+        "timestamp": 1795991395806
+      },
+      {
+        "executionId": "501e3134-b882-4f85-9e96-97c60f9d80a7",
+        "chatSessionId": "sess_0ce0a187-feb5-4850-8ca1-a0a97f824a95",
+        "timestamp": 1795991465218
+      }
+    ],
+    "9.7 Write property test for `ledgerProvider`": [
+      {
+        "executionId": "501e3134-b882-4f85-9e96-97c60f9d80a7",
+        "chatSessionId": "sess_0ce0a187-feb5-4850-8ca1-a0a97f824a95",
+        "timestamp": 1795991465665
+      },
+      {
+        "executionId": "501e3134-b882-4f85-9e96-97c60f9d80a7",
+        "chatSessionId": "sess_0ce0a187-feb5-4850-8ca1-a0a97f824a95",
+        "timestamp": 1795991527147
+      }
+    ],
+    "9. Providers": [
+      {
+        "executionId": "501e3134-b882-4f85-9e96-97c60f9d80a7",
+        "chatSessionId": "sess_0ce0a187-feb5-4850-8ca1-a0a97f824a95",
+        "timestamp": 1795991527212
       }
     ]
   }
