@@ -1,0 +1,14 @@
+[
+  {
+    "model": "demo/model-early",
+    "provider": "Demo Provider",
+    "cutoff": "2024-06",
+    "source": "https://models.example.invalid/demo-model-early/cutoff"
+  },
+  {
+    "model": "demo/model-late",
+    "provider": "Demo Provider",
+    "cutoff": "2025-01",
+    "source": "https://models.example.invalid/demo-model-late/cutoff"
+  }
+]

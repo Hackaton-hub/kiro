@@ -1,0 +1,19 @@
+{
+  "status": 200,
+  "weeklyDownloads": 50,
+  "body": {
+    "_id": "demo-clock-bad-created",
+    "name": "demo-clock-bad-created",
+    "description": "Fake fixture. The time.created field is not a date. Harmless: no code.",
+    "dist-tags": { "latest": "1.0.0" },
+    "versions": {
+      "1.0.0": { "name": "demo-clock-bad-created", "version": "1.0.0", "license": "MIT" }
+    },
+    "time": {
+      "created": "not-a-date",
+      "modified": "2026-11-28T14:30:00.000Z"
+    },
+    "maintainers": [{ "name": "demo-maintainer", "email": "maintainer@example.invalid" }],
+    "license": "MIT"
+  }
+}

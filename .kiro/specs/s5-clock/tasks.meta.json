@@ -1,0 +1,216 @@
+{
+  "pbtResults": {
+    "4.3 Write property test for signal shape and evidence": {
+      "status": "passed",
+      "lastRunTimestamp": 1795992671723
+    },
+    "4.4 Write property test for row selection": {
+      "status": "passed",
+      "lastRunTimestamp": 1795992674808
+    },
+    "4.5 Write property test for cutoff validation": {
+      "status": "passed",
+      "lastRunTimestamp": 1795992676517
+    },
+    "4.2 Write property test for the cutoff threshold": {
+      "status": "passed",
+      "lastRunTimestamp": 1795992679741
+    },
+    "4.6 Write property test for never throwing and silence without data": {
+      "status": "passed",
+      "lastRunTimestamp": 1795992690077
+    }
+  },
+  "executionHistory": {
+    "1.1 Verify model cutoffs by web search and create `data/clock.json`": [
+      {
+        "executionId": "bb2ee741-61f0-4087-95e7-3cc2b61d5190",
+        "chatSessionId": "sess_f8cd8693-b1ec-4547-9344-7f5c7ec6edfc",
+        "timestamp": 1795992489790
+      },
+      {
+        "executionId": "bb2ee741-61f0-4087-95e7-3cc2b61d5190",
+        "chatSessionId": "sess_f8cd8693-b1ec-4547-9344-7f5c7ec6edfc",
+        "timestamp": 1795992495210
+      },
+      {
+        "executionId": "bb2ee741-61f0-4087-95e7-3cc2b61d5190",
+        "chatSessionId": "sess_f8cd8693-b1ec-4547-9344-7f5c7ec6edfc",
+        "timestamp": 1795992555361
+      }
+    ],
+    "2.1 Create the fixture Clock_Data and registry fixtures": [
+      {
+        "executionId": "bb2ee741-61f0-4087-95e7-3cc2b61d5190",
+        "chatSessionId": "sess_f8cd8693-b1ec-4547-9344-7f5c7ec6edfc",
+        "timestamp": 1795992489852
+      },
+      {
+        "executionId": "bb2ee741-61f0-4087-95e7-3cc2b61d5190",
+        "chatSessionId": "sess_f8cd8693-b1ec-4547-9344-7f5c7ec6edfc",
+        "timestamp": 1795992495772
+      },
+      {
+        "executionId": "bb2ee741-61f0-4087-95e7-3cc2b61d5190",
+        "chatSessionId": "sess_f8cd8693-b1ec-4547-9344-7f5c7ec6edfc",
+        "timestamp": 1795992555886
+      }
+    ],
+    "3.1 Implement the pure helpers and `buildSignal`": [
+      {
+        "executionId": "bb2ee741-61f0-4087-95e7-3cc2b61d5190",
+        "chatSessionId": "sess_f8cd8693-b1ec-4547-9344-7f5c7ec6edfc",
+        "timestamp": 1795992489935
+      },
+      {
+        "executionId": "bb2ee741-61f0-4087-95e7-3cc2b61d5190",
+        "chatSessionId": "sess_f8cd8693-b1ec-4547-9344-7f5c7ec6edfc",
+        "timestamp": 1795992496081
+      },
+      {
+        "executionId": "bb2ee741-61f0-4087-95e7-3cc2b61d5190",
+        "chatSessionId": "sess_f8cd8693-b1ec-4547-9344-7f5c7ec6edfc",
+        "timestamp": 1795992556171
+      }
+    ],
+    "3.2 Implement file readers, `collect` and the provider export": [
+      {
+        "executionId": "bb2ee741-61f0-4087-95e7-3cc2b61d5190",
+        "chatSessionId": "sess_f8cd8693-b1ec-4547-9344-7f5c7ec6edfc",
+        "timestamp": 1795992489987
+      },
+      {
+        "executionId": "bb2ee741-61f0-4087-95e7-3cc2b61d5190",
+        "chatSessionId": "sess_f8cd8693-b1ec-4547-9344-7f5c7ec6edfc",
+        "timestamp": 1795992557871
+      },
+      {
+        "executionId": "bb2ee741-61f0-4087-95e7-3cc2b61d5190",
+        "chatSessionId": "sess_f8cd8693-b1ec-4547-9344-7f5c7ec6edfc",
+        "timestamp": 1795992587975
+      }
+    ],
+    "4.1 Write unit tests for the provider": [
+      {
+        "executionId": "bb2ee741-61f0-4087-95e7-3cc2b61d5190",
+        "chatSessionId": "sess_f8cd8693-b1ec-4547-9344-7f5c7ec6edfc",
+        "timestamp": 1795992490029
+      },
+      {
+        "executionId": "bb2ee741-61f0-4087-95e7-3cc2b61d5190",
+        "chatSessionId": "sess_f8cd8693-b1ec-4547-9344-7f5c7ec6edfc",
+        "timestamp": 1795992589844
+      },
+      {
+        "executionId": "bb2ee741-61f0-4087-95e7-3cc2b61d5190",
+        "chatSessionId": "sess_f8cd8693-b1ec-4547-9344-7f5c7ec6edfc",
+        "timestamp": 1795992632622
+      }
+    ],
+    "5. Final checkpoint - run `pnpm test` and `pnpm lint`": [
+      {
+        "executionId": "bb2ee741-61f0-4087-95e7-3cc2b61d5190",
+        "chatSessionId": "sess_f8cd8693-b1ec-4547-9344-7f5c7ec6edfc",
+        "timestamp": 1795992490079
+      },
+      {
+        "executionId": "bb2ee741-61f0-4087-95e7-3cc2b61d5190",
+        "chatSessionId": "sess_f8cd8693-b1ec-4547-9344-7f5c7ec6edfc",
+        "timestamp": 1795992699716
+      },
+      {
+        "executionId": "bb2ee741-61f0-4087-95e7-3cc2b61d5190",
+        "chatSessionId": "sess_f8cd8693-b1ec-4547-9344-7f5c7ec6edfc",
+        "timestamp": 1795992729520
+      }
+    ],
+    "1. Verify cutoffs and create the sourced data file": [
+      {
+        "executionId": "bb2ee741-61f0-4087-95e7-3cc2b61d5190",
+        "chatSessionId": "sess_f8cd8693-b1ec-4547-9344-7f5c7ec6edfc",
+        "timestamp": 1795992555437
+      }
+    ],
+    "2. Create the Clock fixtures": [
+      {
+        "executionId": "bb2ee741-61f0-4087-95e7-3cc2b61d5190",
+        "chatSessionId": "sess_f8cd8693-b1ec-4547-9344-7f5c7ec6edfc",
+        "timestamp": 1795992555978
+      }
+    ],
+    "3. Implement the Clock provider": [
+      {
+        "executionId": "bb2ee741-61f0-4087-95e7-3cc2b61d5190",
+        "chatSessionId": "sess_f8cd8693-b1ec-4547-9344-7f5c7ec6edfc",
+        "timestamp": 1795992588064
+      }
+    ],
+    "4. Test the Clock": [
+      {
+        "executionId": "bb2ee741-61f0-4087-95e7-3cc2b61d5190",
+        "chatSessionId": "sess_f8cd8693-b1ec-4547-9344-7f5c7ec6edfc",
+        "timestamp": 1795992632738
+      }
+    ],
+    "4.2 Write property test for the cutoff threshold": [
+      {
+        "executionId": "bb2ee741-61f0-4087-95e7-3cc2b61d5190",
+        "chatSessionId": "sess_f8cd8693-b1ec-4547-9344-7f5c7ec6edfc",
+        "timestamp": 1795992641328
+      },
+      {
+        "executionId": "bb2ee741-61f0-4087-95e7-3cc2b61d5190",
+        "chatSessionId": "sess_f8cd8693-b1ec-4547-9344-7f5c7ec6edfc",
+        "timestamp": 1795992697064
+      }
+    ],
+    "4.3 Write property test for signal shape and evidence": [
+      {
+        "executionId": "bb2ee741-61f0-4087-95e7-3cc2b61d5190",
+        "chatSessionId": "sess_f8cd8693-b1ec-4547-9344-7f5c7ec6edfc",
+        "timestamp": 1795992641411
+      },
+      {
+        "executionId": "bb2ee741-61f0-4087-95e7-3cc2b61d5190",
+        "chatSessionId": "sess_f8cd8693-b1ec-4547-9344-7f5c7ec6edfc",
+        "timestamp": 1795992697853
+      }
+    ],
+    "4.4 Write property test for row selection": [
+      {
+        "executionId": "bb2ee741-61f0-4087-95e7-3cc2b61d5190",
+        "chatSessionId": "sess_f8cd8693-b1ec-4547-9344-7f5c7ec6edfc",
+        "timestamp": 1795992641512
+      },
+      {
+        "executionId": "bb2ee741-61f0-4087-95e7-3cc2b61d5190",
+        "chatSessionId": "sess_f8cd8693-b1ec-4547-9344-7f5c7ec6edfc",
+        "timestamp": 1795992698118
+      }
+    ],
+    "4.5 Write property test for cutoff validation": [
+      {
+        "executionId": "bb2ee741-61f0-4087-95e7-3cc2b61d5190",
+        "chatSessionId": "sess_f8cd8693-b1ec-4547-9344-7f5c7ec6edfc",
+        "timestamp": 1795992641973
+      },
+      {
+        "executionId": "bb2ee741-61f0-4087-95e7-3cc2b61d5190",
+        "chatSessionId": "sess_f8cd8693-b1ec-4547-9344-7f5c7ec6edfc",
+        "timestamp": 1795992698666
+      }
+    ],
+    "4.6 Write property test for never throwing and silence without data": [
+      {
+        "executionId": "bb2ee741-61f0-4087-95e7-3cc2b61d5190",
+        "chatSessionId": "sess_f8cd8693-b1ec-4547-9344-7f5c7ec6edfc",
+        "timestamp": 1795992642237
+      },
+      {
+        "executionId": "bb2ee741-61f0-4087-95e7-3cc2b61d5190",
+        "chatSessionId": "sess_f8cd8693-b1ec-4547-9344-7f5c7ec6edfc",
+        "timestamp": 1795992699457
+      }
+    ]
+  }
+}

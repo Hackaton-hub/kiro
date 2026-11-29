@@ -1,0 +1,18 @@
+{
+  "status": 200,
+  "weeklyDownloads": 50,
+  "body": {
+    "_id": "demo-clock-no-created",
+    "name": "demo-clock-no-created",
+    "description": "Fake fixture. The time.created field is absent. Harmless: no code.",
+    "dist-tags": { "latest": "1.0.0" },
+    "versions": {
+      "1.0.0": { "name": "demo-clock-no-created", "version": "1.0.0", "license": "MIT" }
+    },
+    "time": {
+      "modified": "2026-11-28T14:30:00.000Z"
+    },
+    "maintainers": [{ "name": "demo-maintainer", "email": "maintainer@example.invalid" }],
+    "license": "MIT"
+  }
+}

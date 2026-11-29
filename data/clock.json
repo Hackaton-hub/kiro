@@ -1,0 +1,14 @@
+[
+  {
+    "model": "openai/gpt-oss-120b",
+    "provider": "OpenAI",
+    "cutoff": "2024-06",
+    "source": "https://developers.openai.com/api/docs/models/gpt-oss-120b"
+  },
+  {
+    "model": "openai/gpt-oss-20b",
+    "provider": "OpenAI",
+    "cutoff": "2024-06",
+    "source": "https://developers.openai.com/api/docs/models/gpt-oss-20b"
+  }
+]
