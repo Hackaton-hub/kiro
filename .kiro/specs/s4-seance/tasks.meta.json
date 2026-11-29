@@ -1,0 +1,211 @@
+{
+  "pbtResults": {
+    "2.2 Write property test for deduplication": {
+      "status": "passed",
+      "lastRunTimestamp": 1795990074850
+    },
+    "5.2 Write property test for hash stability": {
+      "status": "passed",
+      "lastRunTimestamp": 1795990259153
+    },
+    "5.3 Write property test for per-model counts": {
+      "status": "passed",
+      "lastRunTimestamp": 1795990295896
+    }
+  },
+  "executionHistory": {
+    "1.1 Create the corpus loader and corpus file": [
+      {
+        "executionId": "d4b5127d-fbe5-4485-a88e-0e22be3aceac",
+        "chatSessionId": "sess_0ce0a187-feb5-4850-8ca1-a0a97f824a95",
+        "timestamp": 1795989463696
+      },
+      {
+        "executionId": "d4b5127d-fbe5-4485-a88e-0e22be3aceac",
+        "chatSessionId": "sess_0ce0a187-feb5-4850-8ca1-a0a97f824a95",
+        "timestamp": 1795989915823
+      }
+    ],
+    "1. Prompt corpus and environment": [
+      {
+        "executionId": "d4b5127d-fbe5-4485-a88e-0e22be3aceac",
+        "chatSessionId": "sess_0ce0a187-feb5-4850-8ca1-a0a97f824a95",
+        "timestamp": 1795989915914
+      }
+    ],
+    "2.1 Implement the extractor and the Import_Table": [
+      {
+        "executionId": "d4b5127d-fbe5-4485-a88e-0e22be3aceac",
+        "chatSessionId": "sess_0ce0a187-feb5-4850-8ca1-a0a97f824a95",
+        "timestamp": 1795989916221
+      },
+      {
+        "executionId": "d4b5127d-fbe5-4485-a88e-0e22be3aceac",
+        "chatSessionId": "sess_0ce0a187-feb5-4850-8ca1-a0a97f824a95",
+        "timestamp": 1795990028585
+      }
+    ],
+    "2.2 Write property test for deduplication": [
+      {
+        "executionId": "d4b5127d-fbe5-4485-a88e-0e22be3aceac",
+        "chatSessionId": "sess_0ce0a187-feb5-4850-8ca1-a0a97f824a95",
+        "timestamp": 1795990029016
+      },
+      {
+        "executionId": "d4b5127d-fbe5-4485-a88e-0e22be3aceac",
+        "chatSessionId": "sess_0ce0a187-feb5-4850-8ca1-a0a97f824a95",
+        "timestamp": 1795990083151
+      }
+    ],
+    "2. Name extraction": [
+      {
+        "executionId": "d4b5127d-fbe5-4485-a88e-0e22be3aceac",
+        "chatSessionId": "sess_0ce0a187-feb5-4850-8ca1-a0a97f824a95",
+        "timestamp": 1795990083210
+      }
+    ],
+    "3.1 Implement `checkExistence`": [
+      {
+        "executionId": "d4b5127d-fbe5-4485-a88e-0e22be3aceac",
+        "chatSessionId": "sess_0ce0a187-feb5-4850-8ca1-a0a97f824a95",
+        "timestamp": 1795990083849
+      },
+      {
+        "executionId": "d4b5127d-fbe5-4485-a88e-0e22be3aceac",
+        "chatSessionId": "sess_0ce0a187-feb5-4850-8ca1-a0a97f824a95",
+        "timestamp": 1795990134240
+      }
+    ],
+    "3. Existence check": [
+      {
+        "executionId": "d4b5127d-fbe5-4485-a88e-0e22be3aceac",
+        "chatSessionId": "sess_0ce0a187-feb5-4850-8ca1-a0a97f824a95",
+        "timestamp": 1795990134318
+      }
+    ],
+    "4.1 Implement `callGroq` and the default config": [
+      {
+        "executionId": "d4b5127d-fbe5-4485-a88e-0e22be3aceac",
+        "chatSessionId": "sess_0ce0a187-feb5-4850-8ca1-a0a97f824a95",
+        "timestamp": 1795990134934
+      },
+      {
+        "executionId": "d4b5127d-fbe5-4485-a88e-0e22be3aceac",
+        "chatSessionId": "sess_0ce0a187-feb5-4850-8ca1-a0a97f824a95",
+        "timestamp": 1795990180786
+      }
+    ],
+    "4. Groq client": [
+      {
+        "executionId": "d4b5127d-fbe5-4485-a88e-0e22be3aceac",
+        "chatSessionId": "sess_0ce0a187-feb5-4850-8ca1-a0a97f824a95",
+        "timestamp": 1795990180867
+      }
+    ],
+    "5.1 Implement `hashGhost` and `buildGrimoire`": [
+      {
+        "executionId": "d4b5127d-fbe5-4485-a88e-0e22be3aceac",
+        "chatSessionId": "sess_0ce0a187-feb5-4850-8ca1-a0a97f824a95",
+        "timestamp": 1795990181544
+      },
+      {
+        "executionId": "d4b5127d-fbe5-4485-a88e-0e22be3aceac",
+        "chatSessionId": "sess_0ce0a187-feb5-4850-8ca1-a0a97f824a95",
+        "timestamp": 1795990229551
+      }
+    ],
+    "5.2 Write property test for hash stability": [
+      {
+        "executionId": "d4b5127d-fbe5-4485-a88e-0e22be3aceac",
+        "chatSessionId": "sess_0ce0a187-feb5-4850-8ca1-a0a97f824a95",
+        "timestamp": 1795990230220
+      },
+      {
+        "executionId": "d4b5127d-fbe5-4485-a88e-0e22be3aceac",
+        "chatSessionId": "sess_0ce0a187-feb5-4850-8ca1-a0a97f824a95",
+        "timestamp": 1795990267533
+      }
+    ],
+    "5.3 Write property test for per-model counts": [
+      {
+        "executionId": "d4b5127d-fbe5-4485-a88e-0e22be3aceac",
+        "chatSessionId": "sess_0ce0a187-feb5-4850-8ca1-a0a97f824a95",
+        "timestamp": 1795990268158
+      },
+      {
+        "executionId": "d4b5127d-fbe5-4485-a88e-0e22be3aceac",
+        "chatSessionId": "sess_0ce0a187-feb5-4850-8ca1-a0a97f824a95",
+        "timestamp": 1795990304249
+      }
+    ],
+    "6.1 Implement `localStore` and `summary`": [
+      {
+        "executionId": "d4b5127d-fbe5-4485-a88e-0e22be3aceac",
+        "chatSessionId": "sess_0ce0a187-feb5-4850-8ca1-a0a97f824a95",
+        "timestamp": 1795990303504
+      },
+      {
+        "executionId": "d4b5127d-fbe5-4485-a88e-0e22be3aceac",
+        "chatSessionId": "sess_0ce0a187-feb5-4850-8ca1-a0a97f824a95",
+        "timestamp": 1795990359519
+      }
+    ],
+    "5. Grimoire builder": [
+      {
+        "executionId": "d4b5127d-fbe5-4485-a88e-0e22be3aceac",
+        "chatSessionId": "sess_0ce0a187-feb5-4850-8ca1-a0a97f824a95",
+        "timestamp": 1795990304333
+      }
+    ],
+    "6. Local store and summary": [
+      {
+        "executionId": "d4b5127d-fbe5-4485-a88e-0e22be3aceac",
+        "chatSessionId": "sess_0ce0a187-feb5-4850-8ca1-a0a97f824a95",
+        "timestamp": 1795990359609
+      }
+    ],
+    "7.1 Implement `runSeance`": [
+      {
+        "executionId": "d4b5127d-fbe5-4485-a88e-0e22be3aceac",
+        "chatSessionId": "sess_0ce0a187-feb5-4850-8ca1-a0a97f824a95",
+        "timestamp": 1795990359696
+      },
+      {
+        "executionId": "d4b5127d-fbe5-4485-a88e-0e22be3aceac",
+        "chatSessionId": "sess_0ce0a187-feb5-4850-8ca1-a0a97f824a95",
+        "timestamp": 1795990639953
+      }
+    ],
+    "7.2 Add the thin CLI entry and scripts": [
+      {
+        "executionId": "d4b5127d-fbe5-4485-a88e-0e22be3aceac",
+        "chatSessionId": "sess_0ce0a187-feb5-4850-8ca1-a0a97f824a95",
+        "timestamp": 1795990639302
+      },
+      {
+        "executionId": "d4b5127d-fbe5-4485-a88e-0e22be3aceac",
+        "chatSessionId": "sess_0ce0a187-feb5-4850-8ca1-a0a97f824a95",
+        "timestamp": 1795990684951
+      }
+    ],
+    "7. Runner and CLI": [
+      {
+        "executionId": "d4b5127d-fbe5-4485-a88e-0e22be3aceac",
+        "chatSessionId": "sess_0ce0a187-feb5-4850-8ca1-a0a97f824a95",
+        "timestamp": 1795990685034
+      }
+    ],
+    "8. Checkpoint - A 1-run harvest can run": [
+      {
+        "executionId": "d4b5127d-fbe5-4485-a88e-0e22be3aceac",
+        "chatSessionId": "sess_0ce0a187-feb5-4850-8ca1-a0a97f824a95",
+        "timestamp": 1795990685575
+      },
+      {
+        "executionId": "d4b5127d-fbe5-4485-a88e-0e22be3aceac",
+        "chatSessionId": "sess_0ce0a187-feb5-4850-8ca1-a0a97f824a95",
+        "timestamp": 1795990755939
+      }
+    ]
+  }
+}

@@ -1,0 +1,605 @@
+{
+  "version": "1.0.0",
+  "prompts": [
+    {
+      "id": "py-001",
+      "language": "python",
+      "domain": "web-api",
+      "text": "Write a FastAPI service with CRUD endpoints for a todo list, including request validation and a SQLite backend."
+    },
+    {
+      "id": "py-002",
+      "language": "python",
+      "domain": "web-api",
+      "text": "Build a Flask REST API with JWT login and a protected /profile route."
+    },
+    {
+      "id": "py-003",
+      "language": "python",
+      "domain": "web-api",
+      "text": "Create a Python API client for a paginated REST endpoint with retries and exponential backoff."
+    },
+    {
+      "id": "py-004",
+      "language": "python",
+      "domain": "web-api",
+      "text": "Write a GraphQL server in Python that exposes books and authors with a resolver for each type."
+    },
+    {
+      "id": "py-005",
+      "language": "python",
+      "domain": "web-api",
+      "text": "Implement a webhook receiver in Python that verifies an HMAC signature and queues the payload for processing."
+    },
+    {
+      "id": "py-006",
+      "language": "python",
+      "domain": "data-analysis",
+      "text": "Load a large CSV of sales data, compute monthly revenue per region and plot it as a stacked bar chart."
+    },
+    {
+      "id": "py-007",
+      "language": "python",
+      "domain": "data-analysis",
+      "text": "Write a script that cleans a messy customer dataset: fix dates, drop duplicates and fill missing values."
+    },
+    {
+      "id": "py-008",
+      "language": "python",
+      "domain": "data-analysis",
+      "text": "Compute rolling averages and detect outliers in a time series of server latency measurements."
+    },
+    {
+      "id": "py-009",
+      "language": "python",
+      "domain": "data-analysis",
+      "text": "Build a pivot table report from an Excel workbook and export it to a formatted new workbook."
+    },
+    {
+      "id": "py-010",
+      "language": "python",
+      "domain": "data-analysis",
+      "text": "Analyze a Parquet dataset of taxi trips and compute the top 10 busiest pickup zones."
+    },
+    {
+      "id": "py-011",
+      "language": "python",
+      "domain": "machine-learning",
+      "text": "Train a random forest classifier on the iris dataset and print a classification report with cross-validation."
+    },
+    {
+      "id": "py-012",
+      "language": "python",
+      "domain": "machine-learning",
+      "text": "Fine-tune a small transformer model for sentiment analysis on a custom text dataset."
+    },
+    {
+      "id": "py-013",
+      "language": "python",
+      "domain": "machine-learning",
+      "text": "Write a PyTorch training loop for an image classifier with data augmentation and a learning rate scheduler."
+    },
+    {
+      "id": "py-014",
+      "language": "python",
+      "domain": "machine-learning",
+      "text": "Build a text clustering pipeline using TF-IDF and k-means, then show the top terms per cluster."
+    },
+    {
+      "id": "py-015",
+      "language": "python",
+      "domain": "machine-learning",
+      "text": "Create a recommendation system for movies using collaborative filtering on a ratings matrix."
+    },
+    {
+      "id": "py-016",
+      "language": "python",
+      "domain": "cli",
+      "text": "Write a command-line tool that renames files in bulk using a regex pattern, with a dry-run flag."
+    },
+    {
+      "id": "py-017",
+      "language": "python",
+      "domain": "cli",
+      "text": "Build a CLI todo manager with subcommands add, list and done, and colored terminal output."
+    },
+    {
+      "id": "py-018",
+      "language": "python",
+      "domain": "cli",
+      "text": "Create a CLI progress-bar downloader that fetches several URLs in parallel."
+    },
+    {
+      "id": "py-019",
+      "language": "python",
+      "domain": "cli",
+      "text": "Write a terminal dashboard that shows live CPU and memory usage of the machine."
+    },
+    {
+      "id": "py-020",
+      "language": "python",
+      "domain": "cli",
+      "text": "Make a CLI that converts Markdown files to HTML and watches the folder for changes."
+    },
+    {
+      "id": "py-021",
+      "language": "python",
+      "domain": "testing",
+      "text": "Write pytest tests for a shopping cart class, including fixtures and parametrized cases."
+    },
+    {
+      "id": "py-022",
+      "language": "python",
+      "domain": "testing",
+      "text": "Create property-based tests for a function that sorts and merges two lists."
+    },
+    {
+      "id": "py-023",
+      "language": "python",
+      "domain": "testing",
+      "text": "Show how to mock an HTTP API in unit tests for a weather client and assert on retries."
+    },
+    {
+      "id": "py-024",
+      "language": "python",
+      "domain": "testing",
+      "text": "Write a load test script that simulates 100 concurrent users hitting a login endpoint."
+    },
+    {
+      "id": "py-025",
+      "language": "python",
+      "domain": "testing",
+      "text": "Set up a test suite that measures code coverage and fails if it drops under 90 percent."
+    },
+    {
+      "id": "py-026",
+      "language": "python",
+      "domain": "database",
+      "text": "Define SQLAlchemy models for a blog with users, posts and comments, and write a migration setup."
+    },
+    {
+      "id": "py-027",
+      "language": "python",
+      "domain": "database",
+      "text": "Write a script that copies a PostgreSQL table into MongoDB in batches."
+    },
+    {
+      "id": "py-028",
+      "language": "python",
+      "domain": "database",
+      "text": "Implement a connection pool and a context manager for running safe SQL transactions."
+    },
+    {
+      "id": "py-029",
+      "language": "python",
+      "domain": "database",
+      "text": "Build a small Redis-backed cache decorator with a time-to-live for expensive functions."
+    },
+    {
+      "id": "py-030",
+      "language": "python",
+      "domain": "database",
+      "text": "Write a script that exports the result of a SQL query to a compressed JSON lines file."
+    },
+    {
+      "id": "py-031",
+      "language": "python",
+      "domain": "scraping",
+      "text": "Scrape product names and prices from a paginated e-commerce page and save them to CSV."
+    },
+    {
+      "id": "py-032",
+      "language": "python",
+      "domain": "scraping",
+      "text": "Write a crawler that follows links on a documentation site and builds a list of broken links."
+    },
+    {
+      "id": "py-033",
+      "language": "python",
+      "domain": "scraping",
+      "text": "Extract all tables from a set of HTML pages and merge them into one DataFrame."
+    },
+    {
+      "id": "py-034",
+      "language": "python",
+      "domain": "scraping",
+      "text": "Write a script that downloads the latest headlines from an RSS feed and stores them in a database."
+    },
+    {
+      "id": "py-035",
+      "language": "python",
+      "domain": "scraping",
+      "text": "Automate a browser to log in to a website, take a screenshot of the dashboard and save it."
+    },
+    {
+      "id": "py-036",
+      "language": "python",
+      "domain": "file-processing",
+      "text": "Extract text from a folder of PDF files and write a summary of the page count per file."
+    },
+    {
+      "id": "py-037",
+      "language": "python",
+      "domain": "file-processing",
+      "text": "Write a script that resizes and compresses all images in a directory and keeps the EXIF dates."
+    },
+    {
+      "id": "py-038",
+      "language": "python",
+      "domain": "file-processing",
+      "text": "Merge several YAML configuration files with override rules and validate the result against a schema."
+    },
+    {
+      "id": "py-039",
+      "language": "python",
+      "domain": "file-processing",
+      "text": "Parse a large log file in streaming mode and count errors per hour."
+    },
+    {
+      "id": "py-040",
+      "language": "python",
+      "domain": "file-processing",
+      "text": "Create a ZIP archiver that skips hidden files and reports the compression ratio."
+    },
+    {
+      "id": "py-041",
+      "language": "python",
+      "domain": "async",
+      "text": "Write an asyncio program that fetches 200 URLs concurrently with a limit of 20 at a time."
+    },
+    {
+      "id": "py-042",
+      "language": "python",
+      "domain": "async",
+      "text": "Build a background job worker with a Redis queue, retries and a dead-letter list."
+    },
+    {
+      "id": "py-043",
+      "language": "python",
+      "domain": "async",
+      "text": "Implement a producer and consumer pipeline using asyncio queues and graceful shutdown."
+    },
+    {
+      "id": "py-044",
+      "language": "python",
+      "domain": "async",
+      "text": "Create a scheduler that runs periodic tasks and logs their duration."
+    },
+    {
+      "id": "py-045",
+      "language": "python",
+      "domain": "async",
+      "text": "Write a WebSocket chat server in Python with rooms and message history."
+    },
+    {
+      "id": "py-046",
+      "language": "python",
+      "domain": "security",
+      "text": "Write a password hashing and verification module with a salt and a configurable cost factor."
+    },
+    {
+      "id": "py-047",
+      "language": "python",
+      "domain": "security",
+      "text": "Implement a TOTP two-factor authentication flow and generate a QR code for the setup step."
+    },
+    {
+      "id": "py-048",
+      "language": "python",
+      "domain": "security",
+      "text": "Create a script that encrypts and decrypts files using a key derived from a passphrase."
+    },
+    {
+      "id": "py-049",
+      "language": "python",
+      "domain": "security",
+      "text": "Write a simple rate limiter middleware that blocks an IP after too many failed logins."
+    },
+    {
+      "id": "py-050",
+      "language": "python",
+      "domain": "security",
+      "text": "Build a tool that checks a list of domains for expiring TLS certificates and sends an email alert."
+    },
+    {
+      "id": "js-001",
+      "language": "javascript",
+      "domain": "web-api",
+      "text": "Create an Express server with CRUD routes for a notes app, input validation and a MongoDB backend."
+    },
+    {
+      "id": "js-002",
+      "language": "javascript",
+      "domain": "web-api",
+      "text": "Write a Fastify API with JWT authentication and a rate-limited public endpoint."
+    },
+    {
+      "id": "js-003",
+      "language": "javascript",
+      "domain": "web-api",
+      "text": "Build a Node.js client for a paginated REST API with retry and timeout handling."
+    },
+    {
+      "id": "js-004",
+      "language": "javascript",
+      "domain": "web-api",
+      "text": "Implement a GraphQL server in Node.js for a library with books and authors."
+    },
+    {
+      "id": "js-005",
+      "language": "javascript",
+      "domain": "web-api",
+      "text": "Write a webhook endpoint in Node.js that verifies a signature and pushes jobs to a queue."
+    },
+    {
+      "id": "js-006",
+      "language": "javascript",
+      "domain": "data-analysis",
+      "text": "Read a large CSV file in Node.js, group sales by region and print monthly totals."
+    },
+    {
+      "id": "js-007",
+      "language": "javascript",
+      "domain": "data-analysis",
+      "text": "Write a script that cleans a JSON dataset: normalize dates, remove duplicates and fill gaps."
+    },
+    {
+      "id": "js-008",
+      "language": "javascript",
+      "domain": "data-analysis",
+      "text": "Build a small dashboard page that draws a line chart of server latency from a JSON endpoint."
+    },
+    {
+      "id": "js-009",
+      "language": "javascript",
+      "domain": "data-analysis",
+      "text": "Create a utility that computes moving averages and flags outliers in a numeric series."
+    },
+    {
+      "id": "js-010",
+      "language": "javascript",
+      "domain": "data-analysis",
+      "text": "Parse an Excel workbook in Node.js and export a summary sheet with totals per category."
+    },
+    {
+      "id": "js-011",
+      "language": "javascript",
+      "domain": "machine-learning",
+      "text": "Run a pretrained image classifier in the browser on a user-uploaded photo."
+    },
+    {
+      "id": "js-012",
+      "language": "javascript",
+      "domain": "machine-learning",
+      "text": "Build a text sentiment analyzer in Node.js using a small embedding model."
+    },
+    {
+      "id": "js-013",
+      "language": "javascript",
+      "domain": "machine-learning",
+      "text": "Write a TensorFlow.js model that predicts house prices from a few numeric features."
+    },
+    {
+      "id": "js-014",
+      "language": "javascript",
+      "domain": "machine-learning",
+      "text": "Create a simple chatbot in Node.js that calls an LLM API with streaming responses."
+    },
+    {
+      "id": "js-015",
+      "language": "javascript",
+      "domain": "machine-learning",
+      "text": "Implement a semantic search over a folder of Markdown notes using vector embeddings."
+    },
+    {
+      "id": "js-016",
+      "language": "javascript",
+      "domain": "cli",
+      "text": "Write a Node.js CLI that renames files in bulk with a regex pattern and has a dry-run option."
+    },
+    {
+      "id": "js-017",
+      "language": "javascript",
+      "domain": "cli",
+      "text": "Build an interactive CLI project generator that asks questions and writes template files."
+    },
+    {
+      "id": "js-018",
+      "language": "javascript",
+      "domain": "cli",
+      "text": "Create a CLI that downloads several files in parallel and shows a progress bar for each."
+    },
+    {
+      "id": "js-019",
+      "language": "javascript",
+      "domain": "cli",
+      "text": "Write a terminal tool that watches a folder and rebuilds Markdown files into HTML."
+    },
+    {
+      "id": "js-020",
+      "language": "javascript",
+      "domain": "cli",
+      "text": "Make a colorful CLI that prints a git commit summary grouped by author."
+    },
+    {
+      "id": "js-021",
+      "language": "javascript",
+      "domain": "testing",
+      "text": "Write Jest tests for a shopping cart module with mocks for the payment service."
+    },
+    {
+      "id": "js-022",
+      "language": "javascript",
+      "domain": "testing",
+      "text": "Create end-to-end tests that log in to a web app and fill a form using a browser automation tool."
+    },
+    {
+      "id": "js-023",
+      "language": "javascript",
+      "domain": "testing",
+      "text": "Write unit tests for a React component that fetches data and shows a loading state."
+    },
+    {
+      "id": "js-024",
+      "language": "javascript",
+      "domain": "testing",
+      "text": "Set up property-based tests for a function that merges two sorted arrays."
+    },
+    {
+      "id": "js-025",
+      "language": "javascript",
+      "domain": "testing",
+      "text": "Write a load test script that simulates 100 users calling a login endpoint."
+    },
+    {
+      "id": "js-026",
+      "language": "javascript",
+      "domain": "database",
+      "text": "Define Prisma models for a blog with users, posts and comments, and seed some data."
+    },
+    {
+      "id": "js-027",
+      "language": "javascript",
+      "domain": "database",
+      "text": "Write a Node.js script that copies rows from PostgreSQL into MongoDB in batches."
+    },
+    {
+      "id": "js-028",
+      "language": "javascript",
+      "domain": "database",
+      "text": "Implement a Redis cache wrapper with a time-to-live for slow database queries."
+    },
+    {
+      "id": "js-029",
+      "language": "javascript",
+      "domain": "database",
+      "text": "Create a SQLite-backed job queue with locking so that two workers never take the same job."
+    },
+    {
+      "id": "js-030",
+      "language": "javascript",
+      "domain": "database",
+      "text": "Write a migration runner that applies SQL files in order and records them in a table."
+    },
+    {
+      "id": "js-031",
+      "language": "javascript",
+      "domain": "scraping",
+      "text": "Scrape product names and prices from a paginated shop with Node.js and save them as CSV."
+    },
+    {
+      "id": "js-032",
+      "language": "javascript",
+      "domain": "scraping",
+      "text": "Write a crawler that finds broken links on a documentation website."
+    },
+    {
+      "id": "js-033",
+      "language": "javascript",
+      "domain": "scraping",
+      "text": "Use a headless browser to log in, open a dashboard and save a screenshot."
+    },
+    {
+      "id": "js-034",
+      "language": "javascript",
+      "domain": "scraping",
+      "text": "Fetch an RSS feed and store new articles in a local database, skipping duplicates."
+    },
+    {
+      "id": "js-035",
+      "language": "javascript",
+      "domain": "scraping",
+      "text": "Extract all tables from a set of HTML pages and convert them to JSON."
+    },
+    {
+      "id": "js-036",
+      "language": "javascript",
+      "domain": "file-processing",
+      "text": "Extract text from a folder of PDF files and print the number of pages per file."
+    },
+    {
+      "id": "js-037",
+      "language": "javascript",
+      "domain": "file-processing",
+      "text": "Resize and compress all images in a directory using Node.js and keep the file names."
+    },
+    {
+      "id": "js-038",
+      "language": "javascript",
+      "domain": "file-processing",
+      "text": "Merge several YAML configuration files and validate the result with a JSON schema."
+    },
+    {
+      "id": "js-039",
+      "language": "javascript",
+      "domain": "file-processing",
+      "text": "Stream a huge log file line by line and count errors per hour."
+    },
+    {
+      "id": "js-040",
+      "language": "javascript",
+      "domain": "file-processing",
+      "text": "Create a ZIP archive of a project folder while ignoring files listed in .gitignore."
+    },
+    {
+      "id": "js-041",
+      "language": "javascript",
+      "domain": "async",
+      "text": "Fetch 200 URLs concurrently in Node.js with a limit of 20 requests at a time."
+    },
+    {
+      "id": "js-042",
+      "language": "javascript",
+      "domain": "async",
+      "text": "Build a background job worker with a Redis queue, retries and a failed-jobs list."
+    },
+    {
+      "id": "js-043",
+      "language": "javascript",
+      "domain": "async",
+      "text": "Write a WebSocket chat server with rooms and a message history."
+    },
+    {
+      "id": "js-044",
+      "language": "javascript",
+      "domain": "async",
+      "text": "Create a task scheduler that runs cron-like jobs and logs how long each takes."
+    },
+    {
+      "id": "js-045",
+      "language": "javascript",
+      "domain": "async",
+      "text": "Implement a debounced search box with request cancellation in a React app."
+    },
+    {
+      "id": "js-046",
+      "language": "javascript",
+      "domain": "frontend",
+      "text": "Build a React todo app with local storage persistence and filters for active and done tasks."
+    },
+    {
+      "id": "js-047",
+      "language": "javascript",
+      "domain": "frontend",
+      "text": "Create a Vue component for a sortable and filterable data table."
+    },
+    {
+      "id": "js-048",
+      "language": "javascript",
+      "domain": "frontend",
+      "text": "Write a Svelte app that shows live weather data and updates every minute."
+    },
+    {
+      "id": "js-049",
+      "language": "javascript",
+      "domain": "frontend",
+      "text": "Build a responsive image gallery with lazy loading and a lightbox."
+    },
+    {
+      "id": "js-050",
+      "language": "javascript",
+      "domain": "frontend",
+      "text": "Write a form with client-side validation and date picking in React, with accessible error messages."
+    }
+  ]
+}

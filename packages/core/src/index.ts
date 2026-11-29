@@ -9,3 +9,6 @@ export * from './providers/ledger.js';
 export * from './providers/clock.js';
 export * from './providers/medium.js';
 export * from './providers/eye.js';
+export { runSeance } from './seance/runner.js';
+export type { RunSeanceOptions, SeanceResult } from './seance/runner.js';
+export type { SeanceConfig } from './seance/groqClient.js';

@@ -6,8 +6,8 @@ TypeScript, in `packages/core` (logic) with a thin entry in `packages/cli`. Task
 
 ## Tasks
 
-- [ ] 1. Prompt corpus and environment
-  - [ ] 1.1 Create the corpus loader and corpus file
+- [x] 1. Prompt corpus and environment
+  - [x] 1.1 Create the corpus loader and corpus file
     - Add `packages/core/src/seance/corpus.ts` (`loadCorpus`, validation of `version`, ids, language, domain)
     - Add the versioned corpus JSON with 90 to 110 Python and JavaScript prompts under `data/`
     - Add `GROQ_API_KEY=` to `.env.example`
@@ -17,14 +17,14 @@ TypeScript, in `packages/core` (logic) with a thin entry in `packages/cli`. Task
     - Real corpus loads with 90 to 110 prompts; a corpus without `version` is rejected
     - _Requirements: 1.1, 1.2, 10.1_
 
-- [ ] 2. Name extraction
-  - [ ] 2.1 Implement the extractor and the Import_Table
+- [x] 2. Name extraction
+  - [x] 2.1 Implement the extractor and the Import_Table
     - Add `packages/core/src/seance/extractor.ts` with `extractNames` and `dedupe`, and the import-name table (`sklearn` to `scikit-learn`, etc.)
     - Handle `import`, `require`, `pip install`, `npm install`; exclude relative paths and built-ins
     - Call `normalize(ecosystem, name)` from `core/src/normalize.ts`; do not write another normalizer
     - _Requirements: 3.1, 3.2, 3.3, 3.4, 3.5_
 
-  - [ ] 2.2 Write property test for deduplication
+  - [x] 2.2 Write property test for deduplication
     - **Property 1: Deduplication is stable and idempotent**
     - **Validates: Requirements 3.5, 10.3**
 
@@ -32,8 +32,8 @@ TypeScript, in `packages/core` (logic) with a thin entry in `packages/cli`. Task
     - One example per statement type and language, relative and built-in exclusion, Import_Table mapping
     - _Requirements: 3.1, 3.2, 3.4_
 
-- [ ] 3. Existence check
-  - [ ] 3.1 Implement `checkExistence`
+- [x] 3. Existence check
+  - [x] 3.1 Implement `checkExistence`
     - Add `packages/core/src/seance/existenceChecker.ts`: metadata GET only, identifiable User-Agent, response cache, `ctx.timeoutMs`
     - Return `verified: false` on error or timeout; read `ctx.fixturesDir` when `ctx.offline`
     - Never install, import or execute the package
@@ -43,8 +43,8 @@ TypeScript, in `packages/core` (logic) with a thin entry in `packages/cli`. Task
     - Fake `fetch` and offline fixtures: exists, absent, timeout and error give unverified, no outgoing call offline
     - _Requirements: 4.1, 4.3, 4.4, 10.2_
 
-- [ ] 4. Groq client
-  - [ ] 4.1 Implement `callGroq` and the default config
+- [x] 4. Groq client
+  - [x] 4.1 Implement `callGroq` and the default config
     - Add `packages/core/src/seance/groqClient.ts` with `DEFAULT_SEANCE_CONFIG` (`openai/gpt-oss-120b`, `openai/gpt-oss-20b`, `qwen/qwen3.8-27b`, 1 run, `maxRetries`)
     - Timeout through `AbortController`; HTTP 429 uses `Retry-After` or exponential backoff; returns `{ ok: false, reason }`, never throws; injectable `fetchImpl`
     - _Requirements: 2.1, 2.2, 2.8, 2.9, 2.10_
@@ -53,17 +53,17 @@ TypeScript, in `packages/core` (logic) with a thin entry in `packages/cli`. Task
     - Fake `fetch` and fake timers: success, timeout, 429 with `Retry-After`, 429 without header, `retries_exhausted`
     - _Requirements: 2.8, 2.9, 2.10, 10.2_
 
-- [ ] 5. Grimoire builder
-  - [ ] 5.1 Implement `hashGhost` and `buildGrimoire`
+- [x] 5. Grimoire builder
+  - [x] 5.1 Implement `hashGhost` and `buildGrimoire`
     - Add `packages/core/src/seance/grimoireBuilder.ts`: `sha256(ecosystem + ":" + normalizedName)` in hex, keep only ghosts seen in at least 2 runs, `{ hash, ecosystem, models, count, firstAbsentAt }`, merge with a previous file keeping the earlier `firstAbsentAt`
     - Output has no plaintext name
     - _Requirements: 5.1, 5.2, 5.3, 5.4, 6.1, 6.2_
 
-  - [ ] 5.2 Write property test for hash stability
+  - [x] 5.2 Write property test for hash stability
     - **Property 2: Hash stability**
     - **Validates: Requirements 5.3, 5.5, 10.3**
 
-  - [ ] 5.3 Write property test for per-model counts
+  - [x] 5.3 Write property test for per-model counts
     - **Property 3: Per-model count consistency**
     - **Validates: Requirements 5.6, 10.3**
 
@@ -83,8 +83,8 @@ TypeScript, in `packages/core` (logic) with a thin entry in `packages/cli`. Task
     - Ghost seen once stays out; ghost seen twice across models is kept with right `count` and `models`; merge keeps earlier date
     - _Requirements: 5.1, 5.2, 5.3, 6.2_
 
-- [ ] 6. Local store and summary
-  - [ ] 6.1 Implement `localStore` and `summary`
+- [x] 6. Local store and summary
+  - [x] 6.1 Implement `localStore` and `summary`
     - Add `localStore.ts` (read and write `.local/seance/*.json`, plaintext allowed) and `summary.ts` (`buildSummary`, `renderSummaryMarkdown`, no package names, rate 0 when no names)
     - _Requirements: 2.4, 5.2, 9.1, 9.2, 9.3, 9.4_
 
@@ -96,20 +96,20 @@ TypeScript, in `packages/core` (logic) with a thin entry in `packages/cli`. Task
     - Zero extracted names gives rate 0; rendered Markdown contains no fixture package name
     - _Requirements: 9.2, 9.3_
 
-- [ ] 7. Runner and CLI
-  - [ ] 7.1 Implement `runSeance`
+- [x] 7. Runner and CLI
+  - [x] 7.1 Implement `runSeance`
     - Add `packages/core/src/seance/runner.ts`: check `GROQ_API_KEY` first and stop naming the variable if empty, loop models, prompts and runs, skip already recorded `(model, promptId, runIndex)`, record failures and continue
     - Extract, normalize, check existence, write local records, write `grimoire/grimoire.json` and `docs/seance-summary.md`
     - Never print environment variable values
     - _Requirements: 2.1, 2.3, 2.4, 2.5, 2.7, 2.8, 2.10, 5.1, 9.1_
 
-  - [ ] 7.2 Add the thin CLI entry and scripts
+  - [x] 7.2 Add the thin CLI entry and scripts
     - Add `packages/cli/src/seance.ts`: call `process.loadEnvFile()` guarded so a missing `.env` is ignored (the missing-key check then stops the run); no dotenv dependency
     - Parse `--runs` and `--models` (CLI wins over config), call `runSeance()`
     - Add `"seance": "tsx src/seance.ts"` in `packages/cli/package.json` and `"seance": "pnpm --filter @phantom/cli seance"` in the root `package.json`
     - _Requirements: 2.2, 2.3, 2.5, 2.7_
 
-- [ ] 8. Checkpoint - A 1-run harvest can run
+- [x] 8. Checkpoint - A 1-run harvest can run
   - Ensure `pnpm test` and `pnpm lint` pass, ask the user if questions arise.
 
 - [ ] 9. Providers
