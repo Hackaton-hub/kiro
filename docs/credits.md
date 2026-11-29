@@ -10,3 +10,4 @@ Values are cumulative credits used since the start.
 | 2026-11-27 |       |        | 0.99 | Ange: design-theme steering + before/after test (3 prompts) |
 | 2026-11-27 |       | 17.26  |      | Cédric: spec s1-normalize (7.36) + code and tests (7.96) |
 | 2026-11-28 |       |        | 26.2 | Ange: S8 autopsy page spec + milestone 1 (25.21; task 2 with sub-agents 3.04) |
+| 2026-11-28 |       | 17.83  |      | Cédric: hook spike IDE + CLI (0.57) |

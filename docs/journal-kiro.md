@@ -206,3 +206,50 @@ Proof      : docs/preuves/2026-11-27-ange-s8-spec-requirements.png
              docs/preuves/2026-11-28-ange-s8-healthy.png
              docs/preuves/2026-11-28-ange-s8-ghost.png
              docs/preuves/2026-11-28-ange-s8-possessed.png
+## 2026-11-28 · Cédric · [hook · IDE/CLI]
+Goal       : Find out which JSON a PreToolUse hook receives for a shell command,
+             whether it is the same in the IDE and the CLI, and whether a non-zero
+             exit code blocks the command and sends our message to the agent.
+In Kiro    : Hook created with the guided form ("Create a hook"), not by asking
+             Kiro: trigger Pre Tool Use, tool name pattern empty (every tool),
+             action Run Command, timeout 10 s. Two throwaway Node scripts in
+             .local/ (git-ignored): a spy that records stdin, then a blocker with
+             a hard-coded rule on "react-codeshift". Kiro CLI 3.7.1 installed
+             tonight (native Windows, PowerShell).
+Result     : The form itself answered part of the spike: the payload comes as JSON
+             on stdin, and a Pre Tool Use command can allow, ask about or deny a
+             call, or replace its arguments.
+             IDE — prompt: run `npm install left-pad --dry-run`. Payload:
+             { session_id, hook_event_name: "PreToolUse", cwd,
+               tool_name: "execute_pwsh",
+               tool_input: { command, description, cwd, run_in_background, timeout } }.
+             The command is in tool_input.command; argv is empty.
+             CLI — same prompt: the CLI ran the IDE hook from .kiro/hooks/ with no
+             extra config. Same payload and tool name; only the environment
+             differs (~30 KIRO_* variables vs 2 in the IDE).
+             Block — exit 2 + a 5-line message on stderr: the command was blocked,
+             the agent quoted our message (BLOCK, Ghost, slopsquatting), proposed
+             jscodeshift and asked for approval before retrying (0.15 credit,
+             9 s). `npm install left-pad --dry-run` still passed (exit 0).
+             Decision: phantom-gate reads tool_input.command from stdin, blocks
+             with exit 2 + a short stderr message; one hook file covers IDE and CLI.
+Measure    : 0.57 credit · 1h42 (22:22 → 00:04) · 4 prompts (IDE spy, CLI spy,
+             ghost, healthy package)
+Surprise   : 1) The CLI reused the IDE hook as is: we expected to need a separate
+             CLI agent config.
+             2) The shell tool is called "execute_pwsh" on Windows: the name likely
+             depends on the OS, so phantom-gate must not match a single tool name.
+             3) The blocked command was not the install. The agent first ran
+             `npm view react-codeshift name version time.created dist.tarball` to
+             check the package (likely due to our security steering). Our
+             hard-coded rule matched any command containing the name, so it
+             blocked a harmless read. Lesson: block only install commands, which
+             is the S1 parser's job.
+             4) The CLI shows the credit cost of each turn (0.12 credit).
+
+Proof      : docs/preuves/2026-11-28-cedric-spike-hook-panel.png
+             docs/preuves/2026-11-28-cedric-spike-output-examples.png
+             docs/preuves/2026-11-28-cedric-spike-hook-config.png
+             docs/preuves/2026-11-28-cedric-spike-ide-prompt.png
+             docs/preuves/2026-11-28-cedric-spike-ide-payload.png
+             docs/preuves/2026-11-28-cedric-spike-block-ide.png
