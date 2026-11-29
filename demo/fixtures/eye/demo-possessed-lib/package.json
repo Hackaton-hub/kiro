@@ -1,0 +1,10 @@
+{
+  "name": "demo-possessed-lib",
+  "version": "1.0.0",
+  "description": "Harmless Phantom Imports demo package with an install script.",
+  "main": "index.js",
+  "scripts": {
+    "postinstall": "node scripts/postinstall.js"
+  },
+  "license": "MIT"
+}
