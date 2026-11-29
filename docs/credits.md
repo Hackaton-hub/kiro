@@ -13,3 +13,4 @@ Values are cumulative credits used since the start.
 | 2026-11-28 |       | 17.83  |      | Cédric: hook spike IDE + CLI (0.57) |
 | 2026-11-26 | 5.31  |        |      | Juste: S4 requirements (2 generations) |
 | 2026-11-29 | ~68.5 |        |      | Juste: S4 design + tasks + tasks 1-9 (40.2), S5 clock quick spec + tasks (23) — estimate from Kiro chat totals |
+| 2026-11-29 |       | 53.37  |      | Cédric: spec + parser S1 + 8 PBT (35.54) |

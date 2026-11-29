@@ -1,0 +1,259 @@
+{
+  "pbtResults": {
+    "3.4 Write property test for totality": {
+      "status": "passed",
+      "lastRunTimestamp": 1795987560200
+    },
+    "3.5 Write property test for names coming from the command": {
+      "status": "passed",
+      "lastRunTimestamp": 1795987600504
+    },
+    "3.6 Write property test for no install keyword": {
+      "status": "passed",
+      "lastRunTimestamp": 1795987657256
+    },
+    "3.8 Write property test for result count and order": {
+      "status": "passed",
+      "lastRunTimestamp": 1795987829027
+    },
+    "3.9 Write property test for non-registry specs": {
+      "status": "passed",
+      "lastRunTimestamp": 1795987869680
+    },
+    "3.10 Write property test for ecosystem, source and rawCommand": {
+      "status": "passed",
+      "lastRunTimestamp": 1795987905960
+    },
+    "3.11 Write property test for determinism": {
+      "status": "passed",
+      "lastRunTimestamp": 1795987944049
+    }
+  },
+  "executionHistory": {
+    "1.1 Implement `splitSegments` and `tokenize` in `packages/core/src/parser.ts`": [
+      {
+        "executionId": "2d2e14e3-cc93-49ab-95dd-b1c6350ff7b5",
+        "chatSessionId": "sess_622118f6-39a9-4417-85c1-b6527334a478",
+        "timestamp": 1795985356156
+      },
+      {
+        "executionId": "6b6bf774-ff22-46b5-be4c-4ad7b850288c",
+        "chatSessionId": "sess_622118f6-39a9-4417-85c1-b6527334a478",
+        "timestamp": 1795985676513
+      }
+    ],
+    "1.2 Implement `skipSegmentPrefix` and `matchInstallCommand`": [
+      {
+        "executionId": "e896a7e6-547d-4372-8247-2b3dabd102a0",
+        "chatSessionId": "sess_9fcbb8c1-5535-4cc9-bc11-dcc2604575a5",
+        "timestamp": 1795985700538
+      },
+      {
+        "executionId": "e896a7e6-547d-4372-8247-2b3dabd102a0",
+        "chatSessionId": "sess_9fcbb8c1-5535-4cc9-bc11-dcc2604575a5",
+        "timestamp": 1795985832595
+      }
+    ],
+    "1. Segmentation and install-command matching": [
+      {
+        "executionId": "e896a7e6-547d-4372-8247-2b3dabd102a0",
+        "chatSessionId": "sess_9fcbb8c1-5535-4cc9-bc11-dcc2604575a5",
+        "timestamp": 1795985832708
+      }
+    ],
+    "1.3 Write unit tests in `packages/core/test/parser.test.ts`": [
+      {
+        "executionId": "8af67141-dbf9-469d-9114-eda692e6bb9c",
+        "chatSessionId": "sess_30187f89-5c88-4084-ba52-a390f25c5372",
+        "timestamp": 1795985863705
+      },
+      {
+        "executionId": "8af67141-dbf9-469d-9114-eda692e6bb9c",
+        "chatSessionId": "sess_30187f89-5c88-4084-ba52-a390f25c5372",
+        "timestamp": 1795986134711
+      }
+    ],
+    "2.1 Implement `classifyToken` in `packages/core/src/parser.ts`": [
+      {
+        "executionId": "e8f8b17e-e53a-466f-ba19-63b61a17cc5f",
+        "chatSessionId": "sess_c576efbd-7c15-4bf5-9ee4-b2545b5ee9ba",
+        "timestamp": 1795986643039
+      },
+      {
+        "executionId": "e8f8b17e-e53a-466f-ba19-63b61a17cc5f",
+        "chatSessionId": "sess_c576efbd-7c15-4bf5-9ee4-b2545b5ee9ba",
+        "timestamp": 1795986688733
+      }
+    ],
+    "2.2 Implement `splitNameAndVersion` and `buildRef`": [
+      {
+        "executionId": "68d5f0bd-f10a-4142-b63f-22b93696792d",
+        "chatSessionId": "sess_ef1dcc31-a967-4ff5-8166-487120f9c0e1",
+        "timestamp": 1795986776280
+      },
+      {
+        "executionId": "68d5f0bd-f10a-4142-b63f-22b93696792d",
+        "chatSessionId": "sess_ef1dcc31-a967-4ff5-8166-487120f9c0e1",
+        "timestamp": 1795986845632
+      }
+    ],
+    "2. Token classification and reference building": [
+      {
+        "executionId": "68d5f0bd-f10a-4142-b63f-22b93696792d",
+        "chatSessionId": "sess_ef1dcc31-a967-4ff5-8166-487120f9c0e1",
+        "timestamp": 1795986845743
+      }
+    ],
+    "2.3 Write unit tests for classification and splitting in `packages/core/test/parser.test.ts`": [
+      {
+        "executionId": "2a42bf6d-ab30-43fc-bf38-d01e1be11f37",
+        "chatSessionId": "sess_854fa370-eab0-4307-8645-f2d6fcb802b4",
+        "timestamp": 1795986926963
+      },
+      {
+        "executionId": "2a42bf6d-ab30-43fc-bf38-d01e1be11f37",
+        "chatSessionId": "sess_854fa370-eab0-4307-8645-f2d6fcb802b4",
+        "timestamp": 1795986962994
+      }
+    ],
+    "3.1 Implement and export `parseInstallCommand`": [
+      {
+        "executionId": "5ac69d1f-4331-4f80-9d38-e3ac0baef872",
+        "chatSessionId": "sess_854fa370-eab0-4307-8645-f2d6fcb802b4",
+        "timestamp": 1795987001104
+      },
+      {
+        "executionId": "5ac69d1f-4331-4f80-9d38-e3ac0baef872",
+        "chatSessionId": "sess_854fa370-eab0-4307-8645-f2d6fcb802b4",
+        "timestamp": 1795987061453
+      }
+    ],
+    "3. Orchestrator, public export and property verification": [
+      {
+        "executionId": "5ac69d1f-4331-4f80-9d38-e3ac0baef872",
+        "chatSessionId": "sess_854fa370-eab0-4307-8645-f2d6fcb802b4",
+        "timestamp": 1795987061573
+      }
+    ],
+    "3.2 Write end-to-end unit tests for `parseInstallCommand` in `packages/core/test/parser.test.ts`": [
+      {
+        "executionId": "62348601-cd70-44f3-879f-a9c402ce6597",
+        "chatSessionId": "sess_854fa370-eab0-4307-8645-f2d6fcb802b4",
+        "timestamp": 1795987413299
+      },
+      {
+        "executionId": "62348601-cd70-44f3-879f-a9c402ce6597",
+        "chatSessionId": "sess_854fa370-eab0-4307-8645-f2d6fcb802b4",
+        "timestamp": 1795987521469
+      }
+    ],
+    "3.3 Write the structured command generator in `packages/core/test/parser.generators.ts`": [
+      {
+        "executionId": "62348601-cd70-44f3-879f-a9c402ce6597",
+        "chatSessionId": "sess_854fa370-eab0-4307-8645-f2d6fcb802b4",
+        "timestamp": 1795987413604
+      },
+      {
+        "executionId": "62348601-cd70-44f3-879f-a9c402ce6597",
+        "chatSessionId": "sess_854fa370-eab0-4307-8645-f2d6fcb802b4",
+        "timestamp": 1795987522092
+      }
+    ],
+    "3.4 Write property test for totality": [
+      {
+        "executionId": "62348601-cd70-44f3-879f-a9c402ce6597",
+        "chatSessionId": "sess_854fa370-eab0-4307-8645-f2d6fcb802b4",
+        "timestamp": 1795987528749
+      },
+      {
+        "executionId": "62348601-cd70-44f3-879f-a9c402ce6597",
+        "chatSessionId": "sess_854fa370-eab0-4307-8645-f2d6fcb802b4",
+        "timestamp": 1795987569701
+      }
+    ],
+    "3.5 Write property test for names coming from the command": [
+      {
+        "executionId": "62348601-cd70-44f3-879f-a9c402ce6597",
+        "chatSessionId": "sess_854fa370-eab0-4307-8645-f2d6fcb802b4",
+        "timestamp": 1795987572398
+      },
+      {
+        "executionId": "62348601-cd70-44f3-879f-a9c402ce6597",
+        "chatSessionId": "sess_854fa370-eab0-4307-8645-f2d6fcb802b4",
+        "timestamp": 1795987631810
+      }
+    ],
+    "3.6 Write property test for no install keyword": [
+      {
+        "executionId": "62348601-cd70-44f3-879f-a9c402ce6597",
+        "chatSessionId": "sess_854fa370-eab0-4307-8645-f2d6fcb802b4",
+        "timestamp": 1795987633710
+      },
+      {
+        "executionId": "62348601-cd70-44f3-879f-a9c402ce6597",
+        "chatSessionId": "sess_854fa370-eab0-4307-8645-f2d6fcb802b4",
+        "timestamp": 1795987680087
+      }
+    ],
+    "3.7 Write property test for shared normalization": [
+      {
+        "executionId": "62348601-cd70-44f3-879f-a9c402ce6597",
+        "chatSessionId": "sess_854fa370-eab0-4307-8645-f2d6fcb802b4",
+        "timestamp": 1795987682075
+      },
+      {
+        "executionId": "62348601-cd70-44f3-879f-a9c402ce6597",
+        "chatSessionId": "sess_854fa370-eab0-4307-8645-f2d6fcb802b4",
+        "timestamp": 1795987742762
+      }
+    ],
+    "3.8 Write property test for result count and order": [
+      {
+        "executionId": "62348601-cd70-44f3-879f-a9c402ce6597",
+        "chatSessionId": "sess_854fa370-eab0-4307-8645-f2d6fcb802b4",
+        "timestamp": 1795987744721
+      },
+      {
+        "executionId": "62348601-cd70-44f3-879f-a9c402ce6597",
+        "chatSessionId": "sess_854fa370-eab0-4307-8645-f2d6fcb802b4",
+        "timestamp": 1795987842139
+      }
+    ],
+    "3.9 Write property test for non-registry specs": [
+      {
+        "executionId": "62348601-cd70-44f3-879f-a9c402ce6597",
+        "chatSessionId": "sess_854fa370-eab0-4307-8645-f2d6fcb802b4",
+        "timestamp": 1795987844321
+      },
+      {
+        "executionId": "62348601-cd70-44f3-879f-a9c402ce6597",
+        "chatSessionId": "sess_854fa370-eab0-4307-8645-f2d6fcb802b4",
+        "timestamp": 1795987879758
+      }
+    ],
+    "3.10 Write property test for ecosystem, source and rawCommand": [
+      {
+        "executionId": "62348601-cd70-44f3-879f-a9c402ce6597",
+        "chatSessionId": "sess_854fa370-eab0-4307-8645-f2d6fcb802b4",
+        "timestamp": 1795987881897
+      },
+      {
+        "executionId": "62348601-cd70-44f3-879f-a9c402ce6597",
+        "chatSessionId": "sess_854fa370-eab0-4307-8645-f2d6fcb802b4",
+        "timestamp": 1795987915389
+      }
+    ],
+    "3.11 Write property test for determinism": [
+      {
+        "executionId": "62348601-cd70-44f3-879f-a9c402ce6597",
+        "chatSessionId": "sess_854fa370-eab0-4307-8645-f2d6fcb802b4",
+        "timestamp": 1795987917530
+      },
+      {
+        "executionId": "62348601-cd70-44f3-879f-a9c402ce6597",
+        "chatSessionId": "sess_854fa370-eab0-4307-8645-f2d6fcb802b4",
+        "timestamp": 1795987958778
+      }
+    ]
+  }
+}
