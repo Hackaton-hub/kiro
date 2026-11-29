@@ -253,3 +253,11 @@ Proof      : docs/preuves/2026-11-28-cedric-spike-hook-panel.png
              docs/preuves/2026-11-28-cedric-spike-ide-prompt.png
              docs/preuves/2026-11-28-cedric-spike-ide-payload.png
              docs/preuves/2026-11-28-cedric-spike-block-ide.png
+
+## 2026-11-29 · Juste · [spec · IDE · CLI]
+Goal       : S4 Séance/Grimoire/Ledger and S5 Memory Clock before the end of development.
+In Kiro    : S4 as a full spec (requirements -> design -> tasks), then tasks 1-9 run by Kiro in the spec session. S5 as a Quick Spec in a new session, all tasks run by Kiro. Harvest run by hand in the terminal (pnpm seance --runs 1), 3 terminals in parallel, models via Groq.
+Result     : Harvest script (corpus of 100 prompts, Groq client with 429 retry, extraction, existence check, hashed Grimoire, summary), grimoireProvider, ledgerProvider and clockProvider with fixtures and fast-check properties. 157/157 tests, lint clean. data/clock.json holds 2 sourced rows (gpt-oss-120b, gpt-oss-20b, cutoff 2024-06, checked on the OpenAI model pages). Qwen runs mostly failed on Groq's token limit and were stopped, to be retried later.
+Measure    : ~1h40, S4 ~40 credits, S5 ~23 credits, 2 of 3 models harvested with 1 run
+Surprise   : For the Clock, Kiro refused to add a cutoff for qwen/qwen3.8-27b because the official model card gives none, and logged that choice in docs/decisions.md on its own. Earlier, when tests looked broken (missing install), Kiro offered to "repair first" code that belongs to Ange.
+Proof      : docs/preuves/2026-11-29-juste-s4-design.png, docs/preuves/2026-11-29-juste-s4-tasks.png, docs/preuves/2026-11-29-juste-s4-tasks-1-8.png, docs/preuves/2026-11-29-juste-s4-providers.png, docs/preuves/2026-11-29-juste-seance-cli.png, docs/preuves/2026-11-29-juste-seance-parallel-1.png, docs/preuves/2026-11-29-juste-seance-parallel-2.png, docs/preuves/2026-11-29-juste-s4-kiro-asks.png

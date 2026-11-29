@@ -11,3 +11,5 @@ Values are cumulative credits used since the start.
 | 2026-11-27 |       | 17.26  |      | Cédric: spec s1-normalize (7.36) + code and tests (7.96) |
 | 2026-11-28 |       |        | 26.2 | Ange: S8 autopsy page spec + milestone 1 (25.21; task 2 with sub-agents 3.04) |
 | 2026-11-28 |       | 17.83  |      | Cédric: hook spike IDE + CLI (0.57) |
+| 2026-11-26 | 5.31  |        |      | Juste: S4 requirements (2 generations) |
+| 2026-11-29 | ~68.5 |        |      | Juste: S4 design + tasks + tasks 1-9 (40.2), S5 clock quick spec + tasks (23) — estimate from Kiro chat totals |
