@@ -1,0 +1,7 @@
+{
+  "name": "demo-healthy-lib",
+  "version": "1.0.0",
+  "description": "Harmless Phantom Imports demo package. No install script, no network.",
+  "main": "index.js",
+  "license": "MIT"
+}
