@@ -296,3 +296,46 @@ Proof      : docs/preuves/2026-11-29-ange-s7-spec-requirements.png
              docs/preuves/2026-11-29-ange-s7-kiro-tasks.png
              docs/preuves/2026-11-29-ange-s7-checkpoint.png
              docs/preuves/2026-11-29-ange-s7-tests.png
+## 2026-11-29 · Juste · [spec · IDE · CLI]
+Goal       : S4 Séance/Grimoire/Ledger and S5 Memory Clock before the end of development.
+In Kiro    : S4 as a full spec (requirements -> design -> tasks), then tasks 1-9 run by Kiro in the spec session. S5 as a Quick Spec in a new session, all tasks run by Kiro. Harvest run by hand in the terminal (pnpm seance --runs 1), 3 terminals in parallel, models via Groq.
+Result     : Harvest script (corpus of 100 prompts, Groq client with 429 retry, extraction, existence check, hashed Grimoire, summary), grimoireProvider, ledgerProvider and clockProvider with fixtures and fast-check properties. 157/157 tests, lint clean. data/clock.json holds 2 sourced rows (gpt-oss-120b, gpt-oss-20b, cutoff 2024-06, checked on the OpenAI model pages). Qwen runs mostly failed on Groq's token limit and were stopped, to be retried later.
+Measure    : ~1h40, S4 ~40 credits, S5 ~23 credits, 2 of 3 models harvested with 1 run
+Surprise   : For the Clock, Kiro refused to add a cutoff for qwen/qwen3.8-27b because the official model card gives none, and logged that choice in docs/decisions.md on its own. Earlier, when tests looked broken (missing install), Kiro offered to "repair first" code that belongs to Ange.
+Proof      : docs/preuves/2026-11-29-juste-s4-design.png, docs/preuves/2026-11-29-juste-s4-tasks.png, docs/preuves/2026-11-29-juste-s4-tasks-1-8.png, docs/preuves/2026-11-29-juste-s4-providers.png, docs/preuves/2026-11-29-juste-seance-cli.png, docs/preuves/2026-11-29-juste-seance-parallel-1.png, docs/preuves/2026-11-29-juste-seance-parallel-2.png, docs/preuves/2026-11-29-juste-s4-kiro-asks.png
+## 2026-11-29 · Cédric · [spec · PBT · sub-agents]
+Goal       : Implement the S1 install-command parser that turns a shell command
+             into PackageRef[] (npm, pnpm, yarn, bun, pip, uv, poetry), using
+             normalize(), so phantom-gate only blocks real install commands.
+In Kiro    : Spec "s1-parser" (Build a Feature, supervised), each document
+             reviewed before approval. Tasks run with Start task; Kiro delegated
+             the test tasks to sub-agents (3.2 and 3.3 in parallel, 3.4–3.11 one
+             after another because they edit the same file).
+Result     : requirements.md: 7 requirements. Two fixes at review: GitHub
+             shorthand `user/repo` added to non-registry specs (npm treats it as a
+             GitHub repo); `--extra-index-url`, `-e`, `--editable` added to options
+             that take a value.
+             design.md: 8 correctness properties. Two fixes at review: recognise
+             `py -m pip install` (the standard on Windows) and
+             `python3 -m pip install`, and skip a leading `sudo` and `NAME=value`
+             assignments (`sudo npm i <ghost>` would otherwise bypass the guard);
+             keep each value option glued to its value in the property-5
+             generator, to avoid false failures.
+             Code: 83 unit tests for the parser, 8 property tests, 216 tests in
+             the repo; pnpm test and pnpm lint pass. `npm view`, `npm ci`,
+             `npm install` with no package, `pip list` and `pip show` return [],
+             which fixes the false positive found in yesterday's spike.
+Measure    : 35.54 credits (spec 9.34, code + unit tests 11.22, property tests
+             14.98) · 1h18 (20:22 → 21:40) · 4 fixes at spec review · 0 code fixes
+Surprise   : 1) Kiro ran the test tasks through sub-agents, in parallel when they
+             touched different files. It only gets their summaries: when we asked
+             whether a property had failed, it could not tell. Lesson: to keep
+             PBT evidence, run property tasks one by one in the main session.
+             2) A sub-agent added archive formats on its own (.tar.bz2, .tar.xz,
+             .egg) beyond the spec.
+             3) After task 1.1, lint failed in apps/web (`@phantom/core` not
+             linked). Kiro found the cause was outside its task and asked before
+             running `pnpm install`; we ran it ourselves.
+             4) No property failed on the parser; one failure in task 3.3 came
+             from a bug in a throwaway test, not in the parser.
+Proof      : docs/preuves/2026-11-29-cedric-parser-spec.png

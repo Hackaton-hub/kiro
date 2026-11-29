@@ -1,5 +1,6 @@
 export * from './types.js';
 export * from './normalize.js';
+export { parseInstallCommand } from './parser.js';
 export * from './judge.js';
 export * from './providers/registry.js';
 export * from './providers/osv.js';
@@ -9,3 +10,6 @@ export * from './providers/ledger.js';
 export * from './providers/clock.js';
 export * from './providers/medium.js';
 export * from './providers/eye.js';
+export { runSeance } from './seance/runner.js';
+export type { RunSeanceOptions, SeanceResult } from './seance/runner.js';
+export type { SeanceConfig } from './seance/groqClient.js';
