@@ -1,0 +1,6 @@
+{
+  "coherent": true,
+  "detectedIntent": "use a small demo clock package",
+  "actualFunction": "A harmless demo package with no code and no install scripts.",
+  "justification": "The description and the absence of scripts match the stated intent."
+}

@@ -1,0 +1,383 @@
+{
+  "pbtResults": {
+    "2.5 Write property test for evidence and summary": {
+      "status": "passed",
+      "lastRunTimestamp": 1795994030276
+    },
+    "2.2 Write property test for answer round trip": {
+      "status": "passed",
+      "lastRunTimestamp": 1795994033717
+    },
+    "2.3 Write property test for invalid answers": {
+      "status": "passed",
+      "lastRunTimestamp": 1795994049993
+    },
+    "2.4 Write property test for the data block": {
+      "status": "passed",
+      "lastRunTimestamp": 1795994050972
+    },
+    "5.2 Write property test for monotonicity": {
+      "status": "passed",
+      "lastRunTimestamp": 1795994150636
+    },
+    "5.3 Write property test for lone `medium.incoherent`": {
+      "status": "passed",
+      "lastRunTimestamp": 1795994156879
+    },
+    "3.5 Write property test for the timeout": {
+      "status": "passed",
+      "lastRunTimestamp": 1795994169464
+    },
+    "3.4 Write property test for offline replay": {
+      "status": "passed",
+      "lastRunTimestamp": 1795994176094
+    },
+    "3.3 Write property test for cache behaviour": {
+      "status": "passed",
+      "lastRunTimestamp": 1795994183012
+    },
+    "3.6 Write property test for the signal condition": {
+      "status": "passed",
+      "lastRunTimestamp": 1795994384232
+    },
+    "3.7 Write property test for invalid answers through `collect`": {
+      "status": "passed",
+      "lastRunTimestamp": 1795994392997
+    },
+    "3.8 Write property test for fail-safe behaviour": {
+      "status": "passed",
+      "lastRunTimestamp": 1795994396562
+    }
+  },
+  "executionHistory": {
+    "1.1 Create the fixtures": [
+      {
+        "executionId": "a63d4d47-8125-453f-a4b2-d1dc0d2df1d5",
+        "chatSessionId": "sess_e24132a6-c84e-4b1d-a996-23129a70e8cd",
+        "timestamp": 1795993821282
+      },
+      {
+        "executionId": "a63d4d47-8125-453f-a4b2-d1dc0d2df1d5",
+        "chatSessionId": "sess_e24132a6-c84e-4b1d-a996-23129a70e8cd",
+        "timestamp": 1795993845747
+      },
+      {
+        "executionId": "a63d4d47-8125-453f-a4b2-d1dc0d2df1d5",
+        "chatSessionId": "sess_e24132a6-c84e-4b1d-a996-23129a70e8cd",
+        "timestamp": 1795993898135
+      }
+    ],
+    "2.1 Implement prompt, parsing and signal helpers": [
+      {
+        "executionId": "a63d4d47-8125-453f-a4b2-d1dc0d2df1d5",
+        "chatSessionId": "sess_e24132a6-c84e-4b1d-a996-23129a70e8cd",
+        "timestamp": 1795993821338
+      },
+      {
+        "executionId": "a63d4d47-8125-453f-a4b2-d1dc0d2df1d5",
+        "chatSessionId": "sess_e24132a6-c84e-4b1d-a996-23129a70e8cd",
+        "timestamp": 1795993846253
+      },
+      {
+        "executionId": "a63d4d47-8125-453f-a4b2-d1dc0d2df1d5",
+        "chatSessionId": "sess_e24132a6-c84e-4b1d-a996-23129a70e8cd",
+        "timestamp": 1795993898678
+      }
+    ],
+    "3.1 Implement fixture reading and cache helpers": [
+      {
+        "executionId": "a63d4d47-8125-453f-a4b2-d1dc0d2df1d5",
+        "chatSessionId": "sess_e24132a6-c84e-4b1d-a996-23129a70e8cd",
+        "timestamp": 1795993821432
+      },
+      {
+        "executionId": "a63d4d47-8125-453f-a4b2-d1dc0d2df1d5",
+        "chatSessionId": "sess_e24132a6-c84e-4b1d-a996-23129a70e8cd",
+        "timestamp": 1795993900965
+      },
+      {
+        "executionId": "a63d4d47-8125-453f-a4b2-d1dc0d2df1d5",
+        "chatSessionId": "sess_e24132a6-c84e-4b1d-a996-23129a70e8cd",
+        "timestamp": 1795993946860
+      }
+    ],
+    "3.2 Implement `mediumProviderFactory` and export `mediumProvider`": [
+      {
+        "executionId": "a63d4d47-8125-453f-a4b2-d1dc0d2df1d5",
+        "chatSessionId": "sess_e24132a6-c84e-4b1d-a996-23129a70e8cd",
+        "timestamp": 1795993821481
+      },
+      {
+        "executionId": "a63d4d47-8125-453f-a4b2-d1dc0d2df1d5",
+        "chatSessionId": "sess_e24132a6-c84e-4b1d-a996-23129a70e8cd",
+        "timestamp": 1795993947172
+      },
+      {
+        "executionId": "a63d4d47-8125-453f-a4b2-d1dc0d2df1d5",
+        "chatSessionId": "sess_e24132a6-c84e-4b1d-a996-23129a70e8cd",
+        "timestamp": 1795993993527
+      }
+    ],
+    "4. Checkpoint - Ensure all tests pass": [
+      {
+        "executionId": "a63d4d47-8125-453f-a4b2-d1dc0d2df1d5",
+        "chatSessionId": "sess_e24132a6-c84e-4b1d-a996-23129a70e8cd",
+        "timestamp": 1795993821526
+      },
+      {
+        "executionId": "a63d4d47-8125-453f-a4b2-d1dc0d2df1d5",
+        "chatSessionId": "sess_e24132a6-c84e-4b1d-a996-23129a70e8cd",
+        "timestamp": 1795994677453
+      }
+    ],
+    "5.1 Write the I3 test harness in the Medium test files": [
+      {
+        "executionId": "a63d4d47-8125-453f-a4b2-d1dc0d2df1d5",
+        "chatSessionId": "sess_e24132a6-c84e-4b1d-a996-23129a70e8cd",
+        "timestamp": 1795993821560
+      },
+      {
+        "executionId": "a63d4d47-8125-453f-a4b2-d1dc0d2df1d5",
+        "chatSessionId": "sess_e24132a6-c84e-4b1d-a996-23129a70e8cd",
+        "timestamp": 1795993998589
+      },
+      {
+        "executionId": "a63d4d47-8125-453f-a4b2-d1dc0d2df1d5",
+        "chatSessionId": "sess_e24132a6-c84e-4b1d-a996-23129a70e8cd",
+        "timestamp": 1795994121821
+      }
+    ],
+    "6.1 Verify wiring and the quality gates": [
+      {
+        "executionId": "a63d4d47-8125-453f-a4b2-d1dc0d2df1d5",
+        "chatSessionId": "sess_e24132a6-c84e-4b1d-a996-23129a70e8cd",
+        "timestamp": 1795993821608
+      },
+      {
+        "executionId": "a63d4d47-8125-453f-a4b2-d1dc0d2df1d5",
+        "chatSessionId": "sess_e24132a6-c84e-4b1d-a996-23129a70e8cd",
+        "timestamp": 1795994602261
+      },
+      {
+        "executionId": "a63d4d47-8125-453f-a4b2-d1dc0d2df1d5",
+        "chatSessionId": "sess_e24132a6-c84e-4b1d-a996-23129a70e8cd",
+        "timestamp": 1795994674195
+      }
+    ],
+    "7. Final checkpoint - Ensure all tests pass": [
+      {
+        "executionId": "a63d4d47-8125-453f-a4b2-d1dc0d2df1d5",
+        "chatSessionId": "sess_e24132a6-c84e-4b1d-a996-23129a70e8cd",
+        "timestamp": 1795993821658
+      },
+      {
+        "executionId": "a63d4d47-8125-453f-a4b2-d1dc0d2df1d5",
+        "chatSessionId": "sess_e24132a6-c84e-4b1d-a996-23129a70e8cd",
+        "timestamp": 1795994677573
+      }
+    ],
+    "1. Add demo fixtures for the Medium": [
+      {
+        "executionId": "a63d4d47-8125-453f-a4b2-d1dc0d2df1d5",
+        "chatSessionId": "sess_e24132a6-c84e-4b1d-a996-23129a70e8cd",
+        "timestamp": 1795993898180
+      }
+    ],
+    "2.2 Write property test for answer round trip": [
+      {
+        "executionId": "a63d4d47-8125-453f-a4b2-d1dc0d2df1d5",
+        "chatSessionId": "sess_e24132a6-c84e-4b1d-a996-23129a70e8cd",
+        "timestamp": 1795993996892
+      },
+      {
+        "executionId": "a63d4d47-8125-453f-a4b2-d1dc0d2df1d5",
+        "chatSessionId": "sess_e24132a6-c84e-4b1d-a996-23129a70e8cd",
+        "timestamp": 1795994119755
+      }
+    ],
+    "2.3 Write property test for invalid answers": [
+      {
+        "executionId": "a63d4d47-8125-453f-a4b2-d1dc0d2df1d5",
+        "chatSessionId": "sess_e24132a6-c84e-4b1d-a996-23129a70e8cd",
+        "timestamp": 1795993996956
+      },
+      {
+        "executionId": "a63d4d47-8125-453f-a4b2-d1dc0d2df1d5",
+        "chatSessionId": "sess_e24132a6-c84e-4b1d-a996-23129a70e8cd",
+        "timestamp": 1795994120801
+      }
+    ],
+    "2.4 Write property test for the data block": [
+      {
+        "executionId": "a63d4d47-8125-453f-a4b2-d1dc0d2df1d5",
+        "chatSessionId": "sess_e24132a6-c84e-4b1d-a996-23129a70e8cd",
+        "timestamp": 1795993997122
+      },
+      {
+        "executionId": "a63d4d47-8125-453f-a4b2-d1dc0d2df1d5",
+        "chatSessionId": "sess_e24132a6-c84e-4b1d-a996-23129a70e8cd",
+        "timestamp": 1795994120256
+      }
+    ],
+    "2.5 Write property test for evidence and summary": [
+      {
+        "executionId": "a63d4d47-8125-453f-a4b2-d1dc0d2df1d5",
+        "chatSessionId": "sess_e24132a6-c84e-4b1d-a996-23129a70e8cd",
+        "timestamp": 1795993997684
+      },
+      {
+        "executionId": "a63d4d47-8125-453f-a4b2-d1dc0d2df1d5",
+        "chatSessionId": "sess_e24132a6-c84e-4b1d-a996-23129a70e8cd",
+        "timestamp": 1795994119209
+      }
+    ],
+    "2.6 Write unit tests for the helpers": [
+      {
+        "executionId": "a63d4d47-8125-453f-a4b2-d1dc0d2df1d5",
+        "chatSessionId": "sess_e24132a6-c84e-4b1d-a996-23129a70e8cd",
+        "timestamp": 1795993998185
+      },
+      {
+        "executionId": "a63d4d47-8125-453f-a4b2-d1dc0d2df1d5",
+        "chatSessionId": "sess_e24132a6-c84e-4b1d-a996-23129a70e8cd",
+        "timestamp": 1795994121353
+      }
+    ],
+    "2. Implement pure helpers in `medium.ts`": [
+      {
+        "executionId": "a63d4d47-8125-453f-a4b2-d1dc0d2df1d5",
+        "chatSessionId": "sess_e24132a6-c84e-4b1d-a996-23129a70e8cd",
+        "timestamp": 1795994121398
+      }
+    ],
+    "5.2 Write property test for monotonicity": [
+      {
+        "executionId": "a63d4d47-8125-453f-a4b2-d1dc0d2df1d5",
+        "chatSessionId": "sess_e24132a6-c84e-4b1d-a996-23129a70e8cd",
+        "timestamp": 1795994124101
+      },
+      {
+        "executionId": "a63d4d47-8125-453f-a4b2-d1dc0d2df1d5",
+        "chatSessionId": "sess_e24132a6-c84e-4b1d-a996-23129a70e8cd",
+        "timestamp": 1795994192293
+      }
+    ],
+    "5.3 Write property test for lone `medium.incoherent`": [
+      {
+        "executionId": "a63d4d47-8125-453f-a4b2-d1dc0d2df1d5",
+        "chatSessionId": "sess_e24132a6-c84e-4b1d-a996-23129a70e8cd",
+        "timestamp": 1795994124891
+      },
+      {
+        "executionId": "a63d4d47-8125-453f-a4b2-d1dc0d2df1d5",
+        "chatSessionId": "sess_e24132a6-c84e-4b1d-a996-23129a70e8cd",
+        "timestamp": 1795994192165
+      }
+    ],
+    "3.3 Write property test for cache behaviour": [
+      {
+        "executionId": "a63d4d47-8125-453f-a4b2-d1dc0d2df1d5",
+        "chatSessionId": "sess_e24132a6-c84e-4b1d-a996-23129a70e8cd",
+        "timestamp": 1795994125467
+      },
+      {
+        "executionId": "a63d4d47-8125-453f-a4b2-d1dc0d2df1d5",
+        "chatSessionId": "sess_e24132a6-c84e-4b1d-a996-23129a70e8cd",
+        "timestamp": 1795994193891
+      }
+    ],
+    "3.4 Write property test for offline replay": [
+      {
+        "executionId": "a63d4d47-8125-453f-a4b2-d1dc0d2df1d5",
+        "chatSessionId": "sess_e24132a6-c84e-4b1d-a996-23129a70e8cd",
+        "timestamp": 1795994125937
+      },
+      {
+        "executionId": "a63d4d47-8125-453f-a4b2-d1dc0d2df1d5",
+        "chatSessionId": "sess_e24132a6-c84e-4b1d-a996-23129a70e8cd",
+        "timestamp": 1795994192551
+      }
+    ],
+    "3.5 Write property test for the timeout": [
+      {
+        "executionId": "a63d4d47-8125-453f-a4b2-d1dc0d2df1d5",
+        "chatSessionId": "sess_e24132a6-c84e-4b1d-a996-23129a70e8cd",
+        "timestamp": 1795994126212
+      },
+      {
+        "executionId": "a63d4d47-8125-453f-a4b2-d1dc0d2df1d5",
+        "chatSessionId": "sess_e24132a6-c84e-4b1d-a996-23129a70e8cd",
+        "timestamp": 1795994193100
+      }
+    ],
+    "5. Judge invariant I3 tests": [
+      {
+        "executionId": "a63d4d47-8125-453f-a4b2-d1dc0d2df1d5",
+        "chatSessionId": "sess_e24132a6-c84e-4b1d-a996-23129a70e8cd",
+        "timestamp": 1795994192341
+      }
+    ],
+    "3.6 Write property test for the signal condition": [
+      {
+        "executionId": "a63d4d47-8125-453f-a4b2-d1dc0d2df1d5",
+        "chatSessionId": "sess_e24132a6-c84e-4b1d-a996-23129a70e8cd",
+        "timestamp": 1795994194406
+      },
+      {
+        "executionId": "a63d4d47-8125-453f-a4b2-d1dc0d2df1d5",
+        "chatSessionId": "sess_e24132a6-c84e-4b1d-a996-23129a70e8cd",
+        "timestamp": 1795994598570
+      }
+    ],
+    "3.7 Write property test for invalid answers through `collect`": [
+      {
+        "executionId": "a63d4d47-8125-453f-a4b2-d1dc0d2df1d5",
+        "chatSessionId": "sess_e24132a6-c84e-4b1d-a996-23129a70e8cd",
+        "timestamp": 1795994194951
+      },
+      {
+        "executionId": "a63d4d47-8125-453f-a4b2-d1dc0d2df1d5",
+        "chatSessionId": "sess_e24132a6-c84e-4b1d-a996-23129a70e8cd",
+        "timestamp": 1795994598677
+      }
+    ],
+    "3.8 Write property test for fail-safe behaviour": [
+      {
+        "executionId": "a63d4d47-8125-453f-a4b2-d1dc0d2df1d5",
+        "chatSessionId": "sess_e24132a6-c84e-4b1d-a996-23129a70e8cd",
+        "timestamp": 1795994195498
+      },
+      {
+        "executionId": "a63d4d47-8125-453f-a4b2-d1dc0d2df1d5",
+        "chatSessionId": "sess_e24132a6-c84e-4b1d-a996-23129a70e8cd",
+        "timestamp": 1795994598841
+      }
+    ],
+    "3.9 Write unit tests for `collect`": [
+      {
+        "executionId": "a63d4d47-8125-453f-a4b2-d1dc0d2df1d5",
+        "chatSessionId": "sess_e24132a6-c84e-4b1d-a996-23129a70e8cd",
+        "timestamp": 1795994195798
+      },
+      {
+        "executionId": "a63d4d47-8125-453f-a4b2-d1dc0d2df1d5",
+        "chatSessionId": "sess_e24132a6-c84e-4b1d-a996-23129a70e8cd",
+        "timestamp": 1795994599155
+      }
+    ],
+    "3. Implement I/O helpers and `collect`": [
+      {
+        "executionId": "a63d4d47-8125-453f-a4b2-d1dc0d2df1d5",
+        "chatSessionId": "sess_e24132a6-c84e-4b1d-a996-23129a70e8cd",
+        "timestamp": 1795994599206
+      }
+    ],
+    "6. Wire up and run quality gates": [
+      {
+        "executionId": "a63d4d47-8125-453f-a4b2-d1dc0d2df1d5",
+        "chatSessionId": "sess_e24132a6-c84e-4b1d-a996-23129a70e8cd",
+        "timestamp": 1795994674243
+      }
+    ]
+  }
+}

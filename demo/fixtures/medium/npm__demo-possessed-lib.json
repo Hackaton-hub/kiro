@@ -1,0 +1,7 @@
+{
+  "coherent": false,
+  "detectedIntent": "parse YAML front matter from markdown files",
+  "actualFunction": "Writes a marker file in a postinstall script and exports no parsing code.",
+  "suggestion": "gray-matter",
+  "justification": "The description and install script show no YAML or markdown handling."
+}
