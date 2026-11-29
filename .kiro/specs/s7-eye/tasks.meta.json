@@ -1,0 +1,238 @@
+{
+  "pbtResults": {
+    "6.1 Write the property test for Property 1": {
+      "status": "passed",
+      "lastRunTimestamp": 1795992468737
+    },
+    "6.3 Write the property test for Property 3": {
+      "status": "passed",
+      "lastRunTimestamp": 1795992468950
+    },
+    "6.4 Write the property test for Property 4": {
+      "status": "passed",
+      "lastRunTimestamp": 1795992469601
+    },
+    "6.5 Write the property test for Property 5": {
+      "status": "passed",
+      "lastRunTimestamp": 1795992470301
+    },
+    "6.6 Write the property test for Property 6": {
+      "status": "passed",
+      "lastRunTimestamp": 1795992470733
+    },
+    "6.2 Write the property test for Property 2": {
+      "status": "passed",
+      "lastRunTimestamp": 1795992478836
+    }
+  },
+  "executionHistory": {
+    "2.1 Create `packages/core/src/providers/eye.ts` skeleton": [
+      {
+        "executionId": "484bff1a-ac95-4292-ad5e-e1787962c3d1",
+        "chatSessionId": "sess_ef9d94e2-5845-47b8-bf97-be641ac082d1",
+        "timestamp": 1795987967419
+      },
+      {
+        "executionId": "484bff1a-ac95-4292-ad5e-e1787962c3d1",
+        "chatSessionId": "sess_ef9d94e2-5845-47b8-bf97-be641ac082d1",
+        "timestamp": 1795989296731
+      }
+    ],
+    "2.2 Implement `stripComments(source)` in `eye.ts`": [
+      {
+        "executionId": "3a325bd0-4de2-4393-a22a-f2b3c3ead2b2",
+        "chatSessionId": "sess_92f639f8-3708-4faa-8807-b09f29321add",
+        "timestamp": 1795989929073
+      },
+      {
+        "executionId": "3a325bd0-4de2-4393-a22a-f2b3c3ead2b2",
+        "chatSessionId": "sess_92f639f8-3708-4faa-8807-b09f29321add",
+        "timestamp": 1795990018553
+      }
+    ],
+    "2.3 Write unit tests for `stripComments` in `packages/core/test/eye.test.ts`": [
+      {
+        "executionId": "a6c4badc-4e7d-447f-948e-6dff4836f6ea",
+        "chatSessionId": "sess_92f639f8-3708-4faa-8807-b09f29321add",
+        "timestamp": 1795990245462
+      },
+      {
+        "executionId": "a6c4badc-4e7d-447f-948e-6dff4836f6ea",
+        "chatSessionId": "sess_92f639f8-3708-4faa-8807-b09f29321add",
+        "timestamp": 1795990384719
+      }
+    ],
+    "2. Create the Eye module base and the comment stripper": [
+      {
+        "executionId": "a6c4badc-4e7d-447f-948e-6dff4836f6ea",
+        "chatSessionId": "sess_92f639f8-3708-4faa-8807-b09f29321add",
+        "timestamp": 1795990384815
+      }
+    ],
+    "3.1 Implement `detectInstallScript(files, now)` in `eye.ts` and call it from `scanFiles`": [
+      {
+        "executionId": "271996d4-5525-4f00-b6ff-411dd8ef9ba1",
+        "chatSessionId": "sess_218dab6d-4857-4d4b-98e0-a2ee47c6f440",
+        "timestamp": 1795990400175
+      },
+      {
+        "executionId": "271996d4-5525-4f00-b6ff-411dd8ef9ba1",
+        "chatSessionId": "sess_218dab6d-4857-4d4b-98e0-a2ee47c6f440",
+        "timestamp": 1795990636796
+      }
+    ],
+    "3.2 Implement `detectNetwork(files, now)` in `eye.ts` and call it from `scanFiles`": [
+      {
+        "executionId": "41f99c73-dc09-4aa6-a50d-255f09a5176e",
+        "chatSessionId": "sess_8134d512-47cb-4138-a41a-accf070af5e7",
+        "timestamp": 1795991074982
+      },
+      {
+        "executionId": "41f99c73-dc09-4aa6-a50d-255f09a5176e",
+        "chatSessionId": "sess_8134d512-47cb-4138-a41a-accf070af5e7",
+        "timestamp": 1795991170822
+      }
+    ],
+    "3. Implement the Milestone 1 detectors": [
+      {
+        "executionId": "41f99c73-dc09-4aa6-a50d-255f09a5176e",
+        "chatSessionId": "sess_8134d512-47cb-4138-a41a-accf070af5e7",
+        "timestamp": 1795991170916
+      }
+    ],
+    "4. Implement offline `collect`": [
+      {
+        "executionId": "0cc7c443-e234-4240-86c1-963f758e2a61",
+        "chatSessionId": "sess_3cbf30fd-1d14-4ee7-a065-949a43224bc0",
+        "timestamp": 1795991293971
+      },
+      {
+        "executionId": "0cc7c443-e234-4240-86c1-963f758e2a61",
+        "chatSessionId": "sess_3cbf30fd-1d14-4ee7-a065-949a43224bc0",
+        "timestamp": 1795991733601
+      }
+    ],
+    "4.1 Implement `readFixtureFiles` path resolution in `eye.ts`": [
+      {
+        "executionId": "0cc7c443-e234-4240-86c1-963f758e2a61",
+        "chatSessionId": "sess_3cbf30fd-1d14-4ee7-a065-949a43224bc0",
+        "timestamp": 1795991299928
+      },
+      {
+        "executionId": "0cc7c443-e234-4240-86c1-963f758e2a61",
+        "chatSessionId": "sess_3cbf30fd-1d14-4ee7-a065-949a43224bc0",
+        "timestamp": 1795991432452
+      }
+    ],
+    "4.2 Implement the folder walk in `readFixtureFiles`": [
+      {
+        "executionId": "0cc7c443-e234-4240-86c1-963f758e2a61",
+        "chatSessionId": "sess_3cbf30fd-1d14-4ee7-a065-949a43224bc0",
+        "timestamp": 1795991432613
+      },
+      {
+        "executionId": "0cc7c443-e234-4240-86c1-963f758e2a61",
+        "chatSessionId": "sess_3cbf30fd-1d14-4ee7-a065-949a43224bc0",
+        "timestamp": 1795991513279
+      }
+    ],
+    "4.3 Add the time limit to `readFixtureFiles`": [
+      {
+        "executionId": "0cc7c443-e234-4240-86c1-963f758e2a61",
+        "chatSessionId": "sess_3cbf30fd-1d14-4ee7-a065-949a43224bc0",
+        "timestamp": 1795991519538
+      },
+      {
+        "executionId": "0cc7c443-e234-4240-86c1-963f758e2a61",
+        "chatSessionId": "sess_3cbf30fd-1d14-4ee7-a065-949a43224bc0",
+        "timestamp": 1795991611119
+      }
+    ],
+    "4.4 Implement `eyeProvider.collect` in `eye.ts`": [
+      {
+        "executionId": "0cc7c443-e234-4240-86c1-963f758e2a61",
+        "chatSessionId": "sess_3cbf30fd-1d14-4ee7-a065-949a43224bc0",
+        "timestamp": 1795991614880
+      },
+      {
+        "executionId": "0cc7c443-e234-4240-86c1-963f758e2a61",
+        "chatSessionId": "sess_3cbf30fd-1d14-4ee7-a065-949a43224bc0",
+        "timestamp": 1795991671823
+      }
+    ],
+    "4.5 Export `eyeProvider` from the `packages/core` public index": [
+      {
+        "executionId": "0cc7c443-e234-4240-86c1-963f758e2a61",
+        "chatSessionId": "sess_3cbf30fd-1d14-4ee7-a065-949a43224bc0",
+        "timestamp": 1795991679357
+      },
+      {
+        "executionId": "0cc7c443-e234-4240-86c1-963f758e2a61",
+        "chatSessionId": "sess_3cbf30fd-1d14-4ee7-a065-949a43224bc0",
+        "timestamp": 1795991733501
+      }
+    ],
+    "5.1 Test the three fake packages through `eyeProvider.collect` with `offline: true` and `fixturesDir: demo/fixtures`": [
+      {
+        "executionId": "0eb281ae-4b68-4ce2-9f8a-36d906f8fb48",
+        "chatSessionId": "sess_7e01467b-c0be-4814-9638-e852a245d92b",
+        "timestamp": 1795992006366
+      },
+      {
+        "executionId": "0eb281ae-4b68-4ce2-9f8a-36d906f8fb48",
+        "chatSessionId": "sess_7e01467b-c0be-4814-9638-e852a245d92b",
+        "timestamp": 1795992068128
+      }
+    ],
+    "5.2 Test the comment and invalid JSON edge cases through `scanFiles`": [
+      {
+        "executionId": "0eb281ae-4b68-4ce2-9f8a-36d906f8fb48",
+        "chatSessionId": "sess_7e01467b-c0be-4814-9638-e852a245d92b",
+        "timestamp": 1795992068653
+      },
+      {
+        "executionId": "0eb281ae-4b68-4ce2-9f8a-36d906f8fb48",
+        "chatSessionId": "sess_7e01467b-c0be-4814-9638-e852a245d92b",
+        "timestamp": 1795992134250
+      }
+    ],
+    "5.3 Test the offline edge cases through `collect`": [
+      {
+        "executionId": "0eb281ae-4b68-4ce2-9f8a-36d906f8fb48",
+        "chatSessionId": "sess_7e01467b-c0be-4814-9638-e852a245d92b",
+        "timestamp": 1795992133817
+      },
+      {
+        "executionId": "0eb281ae-4b68-4ce2-9f8a-36d906f8fb48",
+        "chatSessionId": "sess_7e01467b-c0be-4814-9638-e852a245d92b",
+        "timestamp": 1795992202638
+      }
+    ],
+    "5. Write Milestone 1 unit tests in `packages/core/test/eye.test.ts`": [
+      {
+        "executionId": "0eb281ae-4b68-4ce2-9f8a-36d906f8fb48",
+        "chatSessionId": "sess_7e01467b-c0be-4814-9638-e852a245d92b",
+        "timestamp": 1795992202789
+      }
+    ],
+    "6. Write Milestone 1 property tests in `packages/core/test/eye.property.test.ts`": [
+      {
+        "executionId": "f1ca3dd6-e768-4fff-910d-f5b47497a3e6",
+        "chatSessionId": "sess_b61abce7-953b-4f6c-97d3-7a4cb40186f8",
+        "timestamp": 1795992313137
+      }
+    ],
+    "7. END OF MILESTONE 1: STOP": [
+      {
+        "executionId": "0e1e8be0-7956-44e7-8226-a04c88d450f5",
+        "chatSessionId": "sess_b216d84e-f5a7-45e2-9427-2994b1dde3c2",
+        "timestamp": 1795992528442
+      },
+      {
+        "executionId": "0e1e8be0-7956-44e7-8226-a04c88d450f5",
+        "chatSessionId": "sess_b216d84e-f5a7-45e2-9427-2994b1dde3c2",
+        "timestamp": 1795992577373
+      }
+    ]
+  }
+}

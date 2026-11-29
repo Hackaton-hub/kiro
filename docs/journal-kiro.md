@@ -253,3 +253,46 @@ Proof      : docs/preuves/2026-11-28-cedric-spike-hook-panel.png
              docs/preuves/2026-11-28-cedric-spike-ide-prompt.png
              docs/preuves/2026-11-28-cedric-spike-ide-payload.png
              docs/preuves/2026-11-28-cedric-spike-block-ide.png
+
+## 2026-11-29 · Ange · [spec · PBT]
+Goal       : Build milestone 1 of the Eye (S7): three harmless fake packages,
+             then static detection of install scripts and network access, with
+             file:line evidence, without ever running package code.
+In Kiro    : Spec mode ("Build a Feature", requirements first), Supervised, Auto
+             model. requirements.md, design.md and tasks.md generated, each
+             reviewed and fixed with targeted prompts (".ssh" as a path segment,
+             URLs in comments ignored, decompression bomb caps, npm only online,
+             Property 12 and 13 added for milestone 3). Tasks run with
+             "Start task", one sub-task at a time, up to "END OF MILESTONE 1: STOP".
+             PR: [S7] feat: install-script and network detection (milestone 1)
+Result     : demo/fixtures/eye/ holds demo-healthy-lib, demo-possessed-lib
+             (postinstall that writes a marker, fetch to a .invalid host on
+             line 7) and demo-snooper-lib (reads a fake ~/.ssh key that says
+             "Not a real key"). eyeProvider reads them as text only and returns:
+             healthy -> nothing; possessed -> eye.install_script
+             (package.json:7) + eye.network (scripts/postinstall.js:7).
+             149 tests pass, including 6 fast-check properties.
+             Found in review and fixed with Kiro prompts: a regex literal such as
+             /'/ hid the rest of the line from the detectors (an evasion, not
+             just a "missed detection"); only the first install hook was
+             reported; package text (ANSI codes, bidi overrides) went straight
+             into evidence that the hook prints in a terminal.
+             Fixed by hand: a URL passed to any call (console.log in an install
+             banner) counted as network access; 4 review tests added; properties
+             3 and 6 made exact instead of "at least / at most".
+Measure    : 45.74 credits for S7 milestone 1 (spec ~7.4, implementation
+             ~38.4) · about 25 prompts · 1 code line and 4 tests changed by hand
+Surprise   : 1) Kiro added protections nobody asked for: it refuses package
+             names like ../../etc, checks symlinks twice (during the walk and
+             again right before reading) and skips files that are not valid
+             UTF-8.
+             2) The "known limitation" Kiro wrote in the design ("regex literals
+             can only cause a missed detection") was in fact a bypass: one /'/
+             before a fetch hid it. It took a human review to see it; Kiro then
+             fixed it with a regex state in the lexer.
+Proof      : docs/preuves/2026-11-29-ange-s7-spec-requirements.png
+             docs/preuves/2026-11-29-ange-s7-spec-design.png
+             docs/preuves/2026-11-29-ange-s7-spec-tasks.png
+             docs/preuves/2026-11-29-ange-s7-kiro-tasks.png
+             docs/preuves/2026-11-29-ange-s7-checkpoint.png
+             docs/preuves/2026-11-29-ange-s7-tests.png
