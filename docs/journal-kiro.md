@@ -297,3 +297,11 @@ Surprise   : 1) Kiro ran the test tasks through sub-agents, in parallel when the
              4) No property failed on the parser; one failure in task 3.3 came
              from a bug in a throwaway test, not in the parser.
 Proof      : docs/preuves/2026-11-29-cedric-parser-spec.png
+
+## 2026-11-29 · Juste · [spec · PBT]
+Goal       : S6 Medium before the end of development.
+In Kiro    : Quick Spec in a new session. Auto was rate limited, switched to Claude Sonnet 5.5 (1.3x) to finish.
+Result     : mediumProvider (Groq client injected, strict JSON output, package content passed as delimited data, disk cache in demo/fixtures/medium/, offline = cache only). 330/330 tests, lint clean. I3 checked with fast-check against the real judge.
+Measure    : ~25 min, ~41 credits (8.5 spec + 32.4 tasks)
+Surprise   : Kiro found on its own that the real registry fixtures keep data under a `body` key, so the prompt would have had an empty description; it fixed it and added a regression test.
+Proof      : docs/preuves/2026-11-29-juste-s6-medium.png, docs/preuves/2026-11-29-juste-s5-clock.png
