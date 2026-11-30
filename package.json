@@ -12,6 +12,9 @@
     "seance": "pnpm --filter @phantom/cli seance",
     "demo:build": "pnpm --filter @phantom/cli demo:build"
   },
+  "dependencies": {
+    "@phantom/core": "workspace:*"
+  },
   "devDependencies": {
     "@types/node": "^20.14.0",
     "fast-check": "^3.22.0",

@@ -4,14 +4,16 @@
 
 The autopsy page is a static Vite + TypeScript page in `apps/web` (no framework). It shows one `Verdict` for one package so a judge understands the result in 30 seconds: one verdict, one reason, one fix. The page only displays a `Verdict` produced elsewhere. It never recomputes a verdict and never calls a provider.
 
-Delivery is phased. Milestone 1 (first night) delivers only the verdict card for three example packages, read from three hand-written Verdict files. Milestone 2 adds the seam badges, name normalization in the lookup and self-hosted fonts. The haunted house, the timeline and online mode come in later milestones.
+Delivery is phased. Milestone 1 (first night) delivers only the verdict card for three example packages, read from three hand-written Verdict files. Milestone 2 adds the seam badges, name normalization in the lookup and self-hosted fonts. The haunted house and the timeline come in milestone 3. Online mode comes in milestone 4, with one serverless function that runs the engine and a page that can call it.
 
 ## Glossary
 
 - **Autopsy_Page**: The web page in `apps/web`.
 - **Verdict**: The type imported from `@phantom/core` (`packages/core/src/types.ts`). It is never redefined in `apps/web`.
 - **Demo_Mode**: Mode where the Autopsy_Page reads Verdicts from `demo/verdicts/<ecosystem>__<name>.json` and makes no outgoing network call.
-- **Online_Mode**: Mode where the Autopsy_Page sends `POST /api/check` with `{ ecosystem, name }` and receives a Verdict.
+- **Online_Mode**: Mode where the Autopsy_Page sends `POST /api/check` with `{ ecosystem, name }` and receives a Verdict. It is enabled only when the build sets `import.meta.env.VITE_PHANTOM_ONLINE` to exactly `"1"`. Every other build (flag unset, `"0"`, `"true"`, ...) is Demo_Mode.
+- **Check_Endpoint**: The Vercel Node function `api/check.ts` at the repository root. It is a thin adapter over `handleCheck` in `api/_lib/handleCheck.ts`, which calls `check` from `@phantom/core`.
+- **Handler**: The pure function `handleCheck(method, body, deps)` that returns `{ status, body }`. `deps.check` is injectable so tests use no network.
 - **Verdict_Card**: The block showing the action word, icon, color, headline, reasons and suggestion.
 - **Seam_Badge**: A "stitch" badge for one `Seam` of the Verdict, showing the display name of its organ and its two `worlds`, for example `Eye · static code analysis × package install scripts`. The only place organ names appear.
 - **Organ_Display_Name**: The fixed display name of an organ in a Seam_Badge: registry → Registry, osv → OSV, name → Name, grimoire → Grimoire, ledger → Ledger, clock → Clock, medium → Medium, eye → Eye.
@@ -162,9 +164,18 @@ In Demo_Mode, the Verdicts are included in the build and are not read by request
 
 #### Acceptance Criteria
 
-1. WHERE Online_Mode is enabled, WHEN a visitor submits a package name, THE Autopsy_Page SHALL send `POST /api/check` with `{ ecosystem, name }`.
-2. WHERE Online_Mode is enabled, WHEN the response is a valid Verdict, THE Autopsy_Page SHALL display it with the same components as Demo_Mode.
-3. IF the `/api/check` request fails, times out or returns an invalid body, THEN THE Autopsy_Page SHALL display the error state and no ALLOW.
+1. WHERE Online_Mode is enabled, WHEN a visitor submits a typed package name, THE Autopsy_Page SHALL send exactly one same-origin `POST /api/check` with the JSON body `{ "ecosystem": "npm", "name": <name as typed> }`.
+2. WHERE Online_Mode is enabled, WHEN the response has status 200 and a body that is a valid Verdict, THE Autopsy_Page SHALL display it with the same components as Demo_Mode (Verdict_Card, Seam_Badges, Haunted_House, Timeline, Text_Chronology).
+3. IF the `/api/check` request fails, times out, returns a status other than 200 or returns an invalid body, THEN THE Autopsy_Page SHALL display the existing error state with its Retry button, and SHALL NOT display ALLOW, a LIVING tag or a green color.
+4. A valid Verdict for criterion 10.2 SHALL have `action` in ALLOW, REVIEW, BLOCK, `diagnosis` in LIVING, GHOST, POSSESSED, CURSED, FOG, a string `headline`, and `reasons`, `signals` and `seams` as arrays, as checked by the existing `isVerdict` guard.
+5. WHILE the request is in flight, THE Autopsy_Page SHALL display the loading state with the message "Summoning…".
+6. IF the request has not completed 15 seconds after it started, THEN THE Autopsy_Page SHALL abort it and display the error state of criterion 10.3.
+7. WHEN a visitor starts a new submission while a request is in flight, THE Autopsy_Page SHALL abort the earlier request, and a late response of the earlier request SHALL NOT change the page.
+8. WHERE Online_Mode is enabled, WHEN a visitor activates an Example_Button, THE Autopsy_Page SHALL load the demo Verdict and call fetch zero times.
+9. WHERE Online_Mode is enabled, WHEN a visitor activates the suggestion or Retry, THE Autopsy_Page SHALL use the same source (online or demo) as the submission that produced the displayed state.
+10. WHERE Online_Mode is not enabled, THE Autopsy_Page SHALL behave exactly as in milestones 1 to 3 and Requirement 8 SHALL hold unchanged.
+11. FOR ALL responses (any status, any body), THE Autopsy_Page SHALL display the ALLOW action only when the status is 200 and the body is a valid Verdict whose action is ALLOW.
+12. THE Autopsy_Page SHALL set the flag of Online_Mode at build time only. No runtime setting, query parameter or stored value SHALL enable it.
 
 ### Requirement 11: Delivery phasing
 
@@ -175,7 +186,7 @@ In Demo_Mode, the Verdicts are included in the build and are not read by request
 1. THE first milestone SHALL deliver only Requirements 1, 2 (except 2.5), 3 (except 3.7 and 3.8, and the Seam_Badge and house content), 7, 8 and 9 (except 9.5 and 9.6).
 2. THE second milestone SHALL deliver Requirement 4, criteria 2.5 and 2.7, criteria 3.7, 3.8 and 3.13, and criteria 9.5 and 9.6.
 3. THE third milestone SHALL deliver Requirements 5, 6, 12 and 13.
-4. THE fourth milestone SHALL deliver Requirement 10.
+4. THE fourth milestone SHALL deliver Requirements 10 and 14.
 
 ### Requirement 12: Demo verdict fixtures for the haunted house (Milestone 3)
 
@@ -206,3 +217,24 @@ The page is served with `style-src 'self'` (see `vercel.json`). Inline styles ar
 5. THE new views SHALL use no animation loop: no SMIL `<animate*>` element, no `requestAnimationFrame` loop, no CSS animation with an infinite iteration count. The only CSS animations allowed are the one-time light-on and flicker of Requirement 5.4, and `styles.css` SHALL disable them under `prefers-reduced-motion: reduce`.
 6. THE `button` rule in `styles.css` SHALL set `font: inherit`, so buttons use the page font.
 7. THE new views SHALL keep text on a colored fill in Night and SHALL use only palette colors.
+
+### Requirement 14: Check endpoint (Milestone 4)
+
+**User Story:** As a visitor of the deployed page, I want the page to run the real engine on any package name, so that the verdict is not limited to the demo files.
+
+#### Acceptance Criteria
+
+1. THE Check_Endpoint SHALL be `api/check.ts`, a thin adapter that reads the request, calls the Handler and writes `{ status, body }` to the response. All decisions SHALL live in `handleCheck` in `api/_lib/handleCheck.ts`.
+2. THE Handler SHALL take `deps.check`, defaulting to `check` from `@phantom/core`, so tests inject a stub and use no network.
+3. IF the method is not POST, THEN THE Handler SHALL return status 405 with a generic message.
+4. IF the body is not a JSON object, or its `ecosystem` is not `"npm"` or `"pypi"`, or its `name` is not a string of 1 to 214 characters, THEN THE Handler SHALL return status 400 with a generic message that does not repeat the input.
+5. IF `normalize(ecosystem, name)` returns an empty string, THEN THE Handler SHALL return status 400 as in criterion 14.4 and SHALL NOT call `check`.
+6. THE Handler SHALL build the `PackageRef` with `normalize` from `@phantom/core/normalize`: `name` as received, `normalizedName` from `normalize`, `source` `"web"`.
+7. THE Handler SHALL call `check` with `now` set to the current time, `offline` false, `timeoutMs` 4000 and no `fixturesDir`. As a result the Medium never contacts Groq and nothing is written to disk.
+8. WHEN `check` returns, THE Handler SHALL return status 200 with the Verdict unchanged as the body.
+9. IF `check` throws, THEN THE Handler SHALL return status 500 with a generic message, with no stack trace and no error text.
+10. THE Check_Endpoint SHALL send `Content-Type: application/json`, `Cache-Control: no-store` and `X-Content-Type-Options: nosniff` on every response, including errors.
+11. THE Check_Endpoint and the Handler SHALL NOT log the request body or any part of it.
+12. FOR ALL request bodies, THE Handler SHALL NOT throw, and SHALL NOT return an ALLOW action that `check` did not return. Every non-200 body SHALL contain no Verdict.
+13. THE Check_Endpoint SHALL install, import or execute no analysed package.
+14. THE file `vercel.json` SHALL declare `"functions": { "api/check.ts": { "includeFiles": "{data,grimoire}/**", "maxDuration": 20 } }` and SHALL keep its existing headers unchanged. The CSP `connect-src 'self'` already covers `/api/check`.

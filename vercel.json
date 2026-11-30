@@ -4,6 +4,12 @@
   "installCommand": "pnpm install --frozen-lockfile",
   "buildCommand": "pnpm --filter @phantom/web build",
   "outputDirectory": "apps/web/dist",
+  "functions": {
+    "api/check.ts": {
+      "includeFiles": "{data,grimoire}/**",
+      "maxDuration": 20
+    }
+  },
   "headers": [
     {
       "source": "/(.*)",
