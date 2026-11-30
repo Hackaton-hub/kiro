@@ -9,7 +9,8 @@
     "lint": "tsc -p tsconfig.json --noEmit",
     "test": "vitest run",
     "demo": "pnpm --filter @phantom/cli demo",
-    "seance": "pnpm --filter @phantom/cli seance"
+    "seance": "pnpm --filter @phantom/cli seance",
+    "demo:build": "pnpm --filter @phantom/cli demo:build"
   },
   "devDependencies": {
     "@types/node": "^20.14.0",
