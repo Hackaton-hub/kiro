@@ -258,7 +258,9 @@ function stripRoot(path: string, root: string): string {
 /** Converts one tar entry. Binaries are only sniffed on 4 bytes, never parsed. */
 function toFileEntry(entry: TarEntry, root: string): FileEntry | undefined {
   const path = stripRoot(entry.path, root);
-  if (path === "") return undefined;
+  // Check again after stripping: `package//etc/passwd` is safe as a whole, but
+  // becomes the absolute path `/etc/passwd` once the root folder is removed.
+  if (!isSafeEntryPath(path)) return undefined;
   if (TEXT_EXTENSION.test(path)) {
     if (entry.data.length > MAX_FILE_BYTES) return undefined;
     try {
