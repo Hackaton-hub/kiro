@@ -253,11 +253,18 @@ describe('eyeProvider.collect offline edge cases', () => {
     expect(signals.map((s) => s.id)).toContain('eye.network');
   });
 
-  it('skips a symlink to a JS file with network access', async () => {
+  it('skips a symlink to a JS file with network access', async (testCtx) => {
     const { fixturesDir, pkgDir, root } = await makeFixture('tmp-lib');
     const target = join(root, 'outside.js');
     await writeFile(target, networkCode);
-    await symlink(target, join(pkgDir, 'linked.js'));
+    try {
+      await symlink(target, join(pkgDir, 'linked.js'));
+    } catch (error) {
+      // Windows needs admin rights or Developer Mode to create symlinks (EPERM).
+      // The guard is still covered on Linux and macOS, so skip instead of failing.
+      if ((error as NodeJS.ErrnoException).code === 'EPERM') testCtx.skip();
+      throw error;
+    }
     const signals = await eyeProvider.collect(refFor('tmp-lib'), { ...ctx, fixturesDir });
     expect(signals).toEqual([]);
   });

@@ -446,3 +446,93 @@ Surprise   : The code matched its spec and every property passed, yet against
              inside a string). The spec itself was too naive; only a review with
              real-world examples showed it.
 Proof      : docs/preuves/2026-11-30-ange-s7-m2-checkpoint.png
+## 2026-11-30 · Ange · [agent]
+Goal       : Create the two custom agents of the plan: security-reviewer (reads a
+             diff and flags violations of the security steering and of I6, I7,
+             I8) and qa-replay (replays the demo path and the invariants and
+             writes a report), then use each one once for real.
+In Kiro    : One Vibe prompt, Supervised. Kiro checked the agent format in its
+             docs and wrote .kiro/agents/security-reviewer.md and qa-replay.md
+             (Markdown + YAML front matter, tools and permission rules).
+             security-reviewer: read only, git read commands only, no file
+             write, no pnpm/npm/node, no web access. qa-replay: an allow list of
+             pnpm commands, may write only docs/qa/<date>-replay.md.
+             PR: [setup] feat: Kiro agents security-reviewer and qa-replay
+Result     : security-reviewer on the haunted-house PR (#53): verdict FIX FIRST,
+             nothing blocking, 3 checks. Two were already fine (clock source date,
+             reasons match signals); the third was real: a failure in
+             autopsyView silently showed nothing. Fixed in #53 (the page now says
+             "Autopsy details are unavailable"). It also said it could not read
+             images and asked for a human check of the screenshots: the IDE
+             terminal showed the local user name, so 10 captures were masked (#54).
+             qa-replay: 11 steps, no failure, 3 "not available yet" (snooper
+             verdict not merged yet, no CLI check command, no /api/check).
+             Fixed by hand after review: qa-replay marked "Eye (I7)" as pass
+             although no test covers I7 yet; I7 is now a separate step that only
+             counts tests naming I7.
+Measure    : 3.79 credits (131.93 -> 135.72) · 1 prompt to create, 2 runs
+             (0.97 and 0.80) · 1 agent rule changed by hand
+Surprise   : The security agent found a real defect in a PR that 507 tests
+             passed (a silent failure path), and it was honest about its limits:
+             it said it could not read images and asked for a human look, which
+             is how we found the user name in our screenshots.
+Proof      : docs/preuves/2026-11-30-ange-agents.png
+             docs/preuves/2026-11-30-ange-agent-security.png
+             docs/preuves/2026-11-30-ange-agent-qa.png
+             docs/qa/2026-11-30-replay.md
+## 2026-11-30 · Ange · [spec · PBT · deploy]
+Goal       : Put the demo page online, then build milestone 3 of the autopsy
+             page (S8): a haunted house where the rooms light up for each
+             eye.* finding, the "model memory ▸ package birth" timeline and a
+             text chronology.
+In Kiro    : Deploy without Kiro (Vercel config only). S8 spec extended for
+             milestone 3 in Spec mode (requirements 12 and 13 added: demo
+             fixtures aligned with the real Eye output, safe rendering under the
+             strict CSP), tasks run with "Start task", one at a time.
+             PRs: [S8] chore: Vercel deploy config (#48) and
+             [S8] feat: haunted house, timeline and chronology (milestone 3)
+Result     : https://kiro-web-xi.vercel.app/ serves the demo page with a strict
+             Content-Security-Policy, so the browser itself blocks any outgoing
+             call from the demo page (I6).
+             Milestone 3: the possessed demo verdict now carries the exact Eye
+             evidence (package.json:7, scripts/postinstall.js:7) and a real-shaped
+             clock.born_after_cutoff signal; a new demo-snooper-lib verdict lights
+             the bedroom. 447 tests pass, including Property 3 (each eye signal
+             lights exactly its room) and Property 4 (the chronology contains
+             every value shown), and smoke tests that forbid innerHTML, style
+             attributes and infinite animations.
+             The house was drawn three times. Kiro's first version met the whole
+             spec but was a table of coloured boxes with a triangle on top. A
+             compact side view was still too small and plain. The final version
+             (a floor plan seen from above, in a moonlit garden, with light
+             leaking through the doors and a one-time light-on animation that
+             respects prefers-reduced-motion) was drawn by hand outside Kiro, and
+             the spec was updated to match (requirements 5.4, 5.11-5.13, 13.4,
+             13.5, design, tasks 8.10, 8.16, 8.23).
+             Also fixed by hand: demo summaries and the snooper reason made
+             factual, timelineView keeps only string dates, legend list numbering,
+             side-room titles overflowing.
+Measure    : 59.99 credits (71.94 -> 131.93) for the S8 milestone 3 spec, two
+             redesign specs and 23 tasks · deploy 0 credits · house drawing,
+             its CSS and 6 small fixes by hand
+Surprise   : 1) Kiro noticed on its own that the new "script" evidence (no line
+             number) would break an older test, and added a task (8.3) to relax
+             it to "at least one file:line per eye signal", the real intent of
+             requirement 1.5.
+             2) The first drawing met every acceptance criterion and was still
+             ugly: a spec says what to show, not how good it looks. It took two
+             redesigns driven by human eyes.
+             3) Without being asked, Kiro's Verdict generator for the property
+             tests injects real XSS payloads (<img onerror>, </svg><style>,
+             javascript:), so every render test also checks that markup stays
+             text.
+Proof      : docs/preuves/2026-11-29-ange-deploy.png
+             docs/preuves/2026-11-29-ange-deploy-possessed.png
+             docs/preuves/2026-11-30-ange-s8-house-v1.png
+             docs/preuves/2026-11-30-ange-s8-house-v1-snooper.png
+             docs/preuves/2026-11-30-ange-s8-chronology.png
+             docs/preuves/2026-11-30-ange-s8-house-after.png
+             docs/preuves/2026-11-30-ange-s8-house-after-legend.png
+             docs/preuves/2026-11-30-ange-s8-house-snooper.png
+             docs/preuves/2026-11-30-ange-s8-house-snooper-card.png
+             docs/preuves/2026-11-30-ange-s8-house-lights.mp4
