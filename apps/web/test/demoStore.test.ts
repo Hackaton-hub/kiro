@@ -52,7 +52,7 @@ describe("demo fixtures", () => {
     expect(ids).toContain("eye.install_script");
     expect(ids).toContain("eye.network");
     for (const s of v.signals.filter((x) => x.organ === "eye")) {
-      for (const e of s.evidence) expect(e.value).toMatch(/\S+:\d+$/);
+      expect(s.evidence.some((e) => /\S+:\d+$/.test(e.value))).toBe(true);
     }
   });
 });

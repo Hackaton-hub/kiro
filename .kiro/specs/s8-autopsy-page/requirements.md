@@ -14,8 +14,9 @@ Delivery is phased. Milestone 1 (first night) delivers only the verdict card for
 - **Online_Mode**: Mode where the Autopsy_Page sends `POST /api/check` with `{ ecosystem, name }` and receives a Verdict.
 - **Verdict_Card**: The block showing the action word, icon, color, headline, reasons and suggestion.
 - **Seam_Badge**: A badge showing the organ names of one `Seam`. The only place organ names appear.
-- **Haunted_House**: A static SVG with one room per `eye.*` signal.
-- **Timeline**: The "model memory ▸ package birth" display built from `clock.*` signal evidence.
+- **Haunted_House**: A static SVG floor plan of the house seen from above, in a moonlit garden, as wide as the page. It always draws five rooms, one per `eye.*` signal id: entrance (with the front door), attic, bedroom, study and cellar, each with its name, its topic and simple furniture. A room is lit when its signal is present in the Verdict and dark otherwise.
+- **House_Legend**: An HTML ordered list (`<ol class="house-legend">`) shown beside the Haunted_House. It carries the Evidence text that does not fit in the drawing.
+- **Timeline**: The "model memory ▸ package birth" display built from the "training cutoff" and "first published" evidence of the `clock.born_after_cutoff` signal.
 - **Text_Chronology**: An accessible text list repeating the information of the Haunted_House and the Timeline.
 - **Example_Button**: One of three buttons: `demo-healthy-lib`, `demo-ghost-lib`, `demo-possessed-lib` (all npm).
 - **Night**, **Mist**, **Pumpkin**, **Ectoplasm**, **Candle**, **Blood**: Palette colors defined in the design-theme steering.
@@ -83,11 +84,19 @@ Delivery is phased. Milestone 1 (first night) delivers only the verdict card for
 
 #### Acceptance Criteria
 
-1. THE Haunted_House SHALL contain one room per `eye.*` signal of the Verdict, mapped as follows: `eye.secret_access` to bedroom, `eye.network` to attic, `eye.install_script` to entrance, `eye.obfuscation` to cellar, `eye.unexpected_binary` to study.
-2. THE Haunted_House SHALL show, for each room, the label and value of the Evidence items of its signal.
+1. THE Haunted_House SHALL always draw five rooms, mapped as follows: `eye.install_script` to entrance, `eye.network` to attic, `eye.secret_access` to bedroom, `eye.obfuscation` to cellar, `eye.unexpected_binary` to study.
+2. WHEN the Verdict contains the signal of a room, THE Haunted_House SHALL light that room: its floor glows with the verdict color (halo and light gradient), its outline is thick and in the verdict color, and it shows a number badge. The numbers are 1, 2, ... in room order (entrance, attic, bedroom, cellar, study), counting only lit rooms. THE House_Legend SHALL list that room under the same number, with the label and value of the Evidence items of that signal.
 3. IF the Verdict contains no `eye.*` signal, THEN THE Autopsy_Page SHALL display a text stating that no static-analysis finding is available, and no room.
-4. THE Haunted_House SHALL be an SVG generated from the Verdict, with no animation loop.
-5. THE Haunted_House SHALL provide a text alternative for each room.
+4. THE Haunted_House SHALL be an SVG generated from the Verdict. Its only motion SHALL be a one-time light-on effect when the verdict appears: lit rooms fade in one after the other, then flicker gently at most twice, all within 5 seconds, with no infinite loop and no more than one change per second. WHEN the visitor asks for reduced motion (`prefers-reduced-motion: reduce`), THE Haunted_House SHALL show the final state with no motion.
+5. THE Haunted_House SHALL provide a text alternative for each room: a `<title>` inside the room element, and one sentence per room in the SVG `<desc>`.
+6. WHEN the Verdict contains no signal for a room, THE Haunted_House SHALL keep that room dark: dim floor, thin Mist outline, faded name and the marker "○". THE Haunted_House SHALL NOT draw the text "Nothing found". THE House_Legend SHALL end with one line "○ Nothing found in: <rooms>" that names the dark rooms, and SHALL omit that line when no room is dark.
+7. THE Haunted_House SVG SHALL have `role="img"`, a `<title>` and a `<desc>`.
+8. THE Haunted_House and the House_Legend SHALL NOT rely on color alone. A lit room SHALL show its number and a thick outline in the SVG, and the marker "●" with the same number in the House_Legend. A dark room SHALL show the marker "○" and a thin outline in the SVG, and the marker "○" in the House_Legend.
+9. THE Haunted_House, the House_Legend, the Timeline and the Text_Chronology SHALL describe findings in plain words ("install script", "network call", "secret file access", "obfuscated code", "unexpected binary") and SHALL show no organ name.
+10. IF a lit room has more than 3 Evidence items, THEN THE House_Legend SHALL show the first 3 as "label: value", then "+N more, see chronology" where N is the number of items not shown, and THE Text_Chronology SHALL still list every Evidence item (see 6.3).
+11. THE Haunted_House SHALL draw, as decoration marked `aria-hidden`, a garden around the plan (moonlight, fence, path, graves, dead trees, pumpkins, mist), the outer walls with the front door and inner door gaps, and furniture in each room, using palette colors only. Room names and topics come from code, never from the Verdict.
+12. THE Haunted_House SHALL place the rooms on the plan as defined in design.md: bedroom and attic at the back, study, entrance and cellar at the front, the front door opening from the entrance onto the garden path.
+13. THE Haunted_House SHALL take the full width of the page, and THE House_Legend SHALL sit below it as one card per lit room, the cards wrapping on a narrow screen.
 
 ### Requirement 6: Timeline and text chronology (Milestone 3)
 
@@ -95,10 +104,12 @@ Delivery is phased. Milestone 1 (first night) delivers only the verdict card for
 
 #### Acceptance Criteria
 
-1. WHERE the Verdict contains `clock.born_after_cutoff` evidence, THE Timeline SHALL show "model memory ▸ package birth" with the dates taken from that evidence.
+1. WHERE the Verdict contains `clock.born_after_cutoff` evidence, THE Timeline SHALL show "model memory ▸ package birth" with the "training cutoff" date at the left end and the "first published" date at the right end, both taken from that evidence.
 2. IF the Verdict contains no `clock.*` signal, THEN THE Autopsy_Page SHALL omit the Timeline.
-3. THE Text_Chronology SHALL list, in order, every Timeline date and every Haunted_House finding of the Verdict.
+3. THE Text_Chronology SHALL list, in order, every Timeline date and every Haunted_House finding of the Verdict: first "training cutoff", then "first published", then the lit rooms in the order entrance, attic, bedroom, cellar, study, each with the label and value of its Evidence items.
 4. FOR ALL Verdicts, THE Text_Chronology SHALL contain every Evidence value shown in the Haunted_House and the Timeline.
+5. IF the Verdict has no Timeline and no lit room, THEN THE Autopsy_Page SHALL omit the Text_Chronology.
+6. THE Timeline SHALL name both of its ends with words, so it does not rely on position or color. IF one of the two dates is missing from the evidence, THEN THE Timeline SHALL show "unknown" for that end.
 
 ### Requirement 7: Page states and fail-safe (Milestone 1)
 
@@ -153,5 +164,35 @@ In Demo_Mode, the Verdicts are included in the build and are not read by request
 
 1. THE first milestone SHALL deliver only Requirements 1, 2 (except 2.5), 3 (except 3.7 and 3.8, and the Seam_Badge and house content), 7, 8 and 9 (except 9.5).
 2. THE second milestone SHALL deliver Requirement 4, criterion 2.5, criteria 3.7 and 3.8, and criterion 9.5.
-3. THE third milestone SHALL deliver Requirements 5 and 6.
+3. THE third milestone SHALL deliver Requirements 5, 6, 12 and 13.
 4. THE fourth milestone SHALL deliver Requirement 10.
+
+### Requirement 12: Demo verdict fixtures for the haunted house (Milestone 3)
+
+**User Story:** As a judge, I want demo verdicts that look like real output of the engine, so that the house and the timeline show true data.
+
+#### Acceptance Criteria
+
+1. THE possessed file SHALL keep action BLOCK and diagnosis POSSESSED, and SHALL contain `eye.install_script` evidence aligned with the Eye output: label "script" with value "node scripts/postinstall.js", and label "location" with value "package.json:7", both with source `demo/fixtures/eye/demo-possessed-lib/package.json`.
+2. THE possessed file SHALL contain `eye.network` evidence with label "network access", value "scripts/postinstall.js:7" and source `demo/fixtures/eye/demo-possessed-lib/scripts/postinstall.js`.
+3. THE possessed file SHALL contain one `clock.born_after_cutoff` signal (organ `clock`, strength `weak`) shaped like the output of `packages/core/src/providers/clock.ts`, with two Evidence items: label "training cutoff" with value "2024-06" and source equal to the `source` of the `openai/gpt-oss-120b` row of `data/clock.json`; label "first published" with value "2026-11-24T08:15:00.000Z" and source `demo/fixtures/registry/possessed.json`.
+4. THE file `demo/verdicts/npm__demo-snooper-lib.json` SHALL contain a Verdict with action BLOCK, diagnosis POSSESSED and one `eye.secret_access` signal (strength `decisive`) with Evidence label "secret file access", value "index.js:5" and source `demo/fixtures/eye/demo-snooper-lib/index.js`.
+5. THE snooper file SHALL conform to the Verdict type, with `contractVersion`, `demo` set to true, a headline of at most 80 characters and 1 to 3 reasons.
+6. THE Autopsy_Page SHALL NOT add an Example_Button for `demo-snooper-lib`. A visitor reaches it by typing the exact name `demo-snooper-lib`.
+7. THE updated possessed file SHALL keep Requirements 1.4 and 1.5 true: it still has one `eye.install_script` signal and one `eye.network` signal, and each `eye.*` signal has at least one Evidence value that names a file and a line.
+
+### Requirement 13: Safe rendering and style (Milestone 3)
+
+**User Story:** As a maintainer, I want the new views to work under the strict Content-Security-Policy, so that the page stays safe and does not break in production.
+
+The page is served with `style-src 'self'` (see `vercel.json`). Inline styles are blocked.
+
+#### Acceptance Criteria
+
+1. THE Haunted_House, the House_Legend, the Timeline and the Text_Chronology SHALL be built with `document.createElementNS` (SVG) or `document.createElement` (HTML), and every text SHALL be set with `textContent`.
+2. THE Autopsy_Page SHALL NOT use `innerHTML`, `outerHTML` or `insertAdjacentHTML` to render any Verdict data.
+3. THE rendered page SHALL contain no element with a `style` attribute and no `<style>` element, inside or outside the SVG.
+4. THE appearance of the new views SHALL come only from classes defined in `apps/web/src/styles.css`, except static SVG `<defs>` (one sky gradient, one light gradient, one blur filter) referenced through `fill` and `filter` attributes. These attributes are fixed in code and never built from Verdict data.
+5. THE new views SHALL use no animation loop: no SMIL `<animate*>` element, no `requestAnimationFrame` loop, no CSS animation with an infinite iteration count. The only CSS animations allowed are the one-time light-on and flicker of Requirement 5.4, and `styles.css` SHALL disable them under `prefers-reduced-motion: reduce`.
+6. THE `button` rule in `styles.css` SHALL set `font: inherit`, so buttons use the page font.
+7. THE new views SHALL keep text on a colored fill in Night and SHALL use only palette colors.

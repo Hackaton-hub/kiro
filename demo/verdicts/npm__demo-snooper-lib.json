@@ -1,0 +1,45 @@
+{
+  "contractVersion": "1.0.0",
+  "package": {
+    "ecosystem": "npm",
+    "name": "demo-snooper-lib",
+    "normalizedName": "demo-snooper-lib",
+    "version": "1.0.0",
+    "source": "web"
+  },
+  "action": "BLOCK",
+  "diagnosis": "POSSESSED",
+  "headline": "Possessed: this package reads your private key file.",
+  "reasons": [
+    "Its code reads a private key file from a .ssh folder (index.js, line 5).",
+    "Nothing in a normal library needs to read that file."
+  ],
+  "signals": [
+    {
+      "id": "eye.secret_access",
+      "organ": "eye",
+      "strength": "decisive",
+      "summary": "This package contains code that reads a private key file.",
+      "evidence": [
+        {
+          "label": "secret file access",
+          "value": "index.js:5",
+          "source": "demo/fixtures/eye/demo-snooper-lib/index.js",
+          "observedAt": "2026-11-27T10:00:00.000Z"
+        }
+      ]
+    }
+  ],
+  "seams": [
+    {
+      "organ": "eye",
+      "worlds": [
+        "static code analysis",
+        "secret file access"
+      ]
+    }
+  ],
+  "policyVersion": "0.1.0",
+  "checkedAt": "2026-11-27T10:00:00.000Z",
+  "demo": true
+}

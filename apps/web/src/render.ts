@@ -1,11 +1,16 @@
-import type { VerdictView } from "./verdictView";
+import type { AutopsyView } from "./autopsyView";
+import type { ChronologyEntry } from "./chronology";
+import type { HouseView } from "./houseView";
+import { buildHouseSvg, roomNumbers } from "./houseSvg";
+import type { TimelineView } from "./timelineView";
+import type { ColorToken, VerdictView } from "./verdictView";
 
 export type PageState =
   | { kind: "empty" }
   | { kind: "loading" }
   | { kind: "unknown"; name: string }
   | { kind: "error"; message: string }
-  | { kind: "verdict"; view: VerdictView };
+  | { kind: "verdict"; view: VerdictView; autopsy?: AutopsyView };
 
 export interface Handlers {
   onSubmit(name: string): void;
@@ -95,6 +100,102 @@ function renderCard(view: VerdictView, page: Page): HTMLElement {
   return card;
 }
 
+function timelineEnd(word: string, value: string | undefined): HTMLElement {
+  const end = el("div", undefined, "timeline-end");
+  end.append(
+    el("span", word, "timeline-word"),
+    " ",
+    el("span", value ?? "unknown", "mono"),
+  );
+  return end;
+}
+
+// Words, a separator and values: meaning never depends on color or layout.
+export function renderTimeline(t: TimelineView): HTMLElement {
+  const figure = el("figure", undefined, "timeline");
+  const arrow = el("span", "▸");
+  arrow.setAttribute("aria-hidden", "true");
+  figure.append(
+    el("figcaption", "model memory ▸ package birth"),
+    timelineEnd("training cutoff", t.cutoff),
+    arrow,
+    timelineEnd("first published", t.firstPublished),
+  );
+  return figure;
+}
+
+// Dates and findings as plain text lines; the mono span keeps the li text unchanged.
+export function renderChronology(entries: ChronologyEntry[]): HTMLElement {
+  const section = el("section", undefined, "chronology");
+  const list = el("ol");
+  for (const entry of entries) {
+    const item = el("li");
+    item.append(`${entry.where}: ${entry.label} = `, el("span", entry.value, "mono"));
+    list.append(item);
+  }
+  section.append(el("h3", "Chronology"), list);
+  return section;
+}
+
+const LEGEND_MAX_EVIDENCE = 3;
+
+// Evidence text lives here, not in the SVG, so long values wrap with normal CSS.
+export function renderHouseLegend(house: HouseView, color: ColorToken): HTMLOListElement {
+  const list = el("ol", undefined, `house-legend house-${color}`);
+  const numbers = roomNumbers(house);
+  const dark: string[] = [];
+  for (const room of house.rooms) {
+    const n = numbers.get(room.room);
+    if (!room.lit || n === undefined) {
+      dark.push(room.roomName);
+      continue;
+    }
+    const item = el("li", undefined, "legend-item");
+    const head = el("p", undefined, "legend-head");
+    head.append(el("span", "●", "legend-mark"), ` ${n} ${room.roomName} · ${room.topic}`);
+    const evidence = el("ul", undefined, "legend-evidence");
+    if (room.evidence.length === 0) {
+      evidence.append(el("li", "No evidence recorded"));
+    } else {
+      for (const e of room.evidence.slice(0, LEGEND_MAX_EVIDENCE)) {
+        evidence.append(el("li", `${e.label}: ${e.value}`));
+      }
+      const hidden = room.evidence.length - LEGEND_MAX_EVIDENCE;
+      if (hidden > 0) evidence.append(el("li", `+${hidden} more, see chronology`, "legend-more"));
+    }
+    item.append(head, evidence);
+    list.append(item);
+  }
+  if (dark.length > 0) {
+    list.append(el("li", `○ Nothing found in: ${dark.join(", ")}`, "legend-dark"));
+  }
+  return list;
+}
+
+// Nodes placed after the card: house (or the no-finding text), timeline, chronology.
+export function renderAutopsy(view: VerdictView, autopsy: AutopsyView): HTMLElement[] {
+  const nodes: HTMLElement[] = [];
+  if (autopsy.failed) {
+    nodes.push(el("p", "Autopsy details are unavailable for this verdict.", "autopsy-failed"));
+    return nodes;
+  }
+  if (autopsy.house) {
+    const section = el("section", undefined, "house-section");
+    const layout = el("div", undefined, "house-layout");
+    layout.append(
+      buildHouseSvg(autopsy.house, { packageName: view.packageName, color: view.actionColor }),
+      renderHouseLegend(autopsy.house, view.actionColor),
+    );
+    section.append(el("h3", "Where it misbehaves"), layout);
+    nodes.push(section);
+  } else {
+    nodes.push(el("p", "No static-analysis finding is available for this package."));
+  }
+  if (autopsy.timeline) nodes.push(renderTimeline(autopsy.timeline));
+  if (autopsy.chronology.length > 0) nodes.push(renderChronology(autopsy.chronology));
+  return nodes;
+}
+
 function stateContent(state: PageState, page: Page): HTMLElement {
   switch (state.kind) {
     case "empty":
@@ -113,7 +214,13 @@ function stateContent(state: PageState, page: Page): HTMLElement {
       return alert;
     }
     case "verdict":
-      return renderCard(state.view, page);
+    {
+      const card = renderCard(state.view, page);
+      if (!state.autopsy) return card;
+      const wrap = el("div", undefined, "verdict-wrap");
+      wrap.append(card, ...renderAutopsy(state.view, state.autopsy));
+      return wrap;
+    }
   }
 }
 
