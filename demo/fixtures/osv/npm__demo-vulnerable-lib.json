@@ -1,0 +1,12 @@
+{
+  "status": 200,
+  "body": {
+    "vulns": [
+      {
+        "id": "GHSA-demo-0000-0001",
+        "summary": "Fake fixture. Harmless demo advisory for a fictional vulnerable package.",
+        "modified": "2026-10-15T00:00:00Z"
+      }
+    ]
+  }
+}

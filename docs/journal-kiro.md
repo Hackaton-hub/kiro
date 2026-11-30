@@ -347,3 +347,53 @@ Result     : mediumProvider (Groq client injected, strict JSON output, package c
 Measure    : ~25 min, ~41 credits (8.5 spec + 32.4 tasks)
 Surprise   : Kiro found on its own that the real registry fixtures keep data under a `body` key, so the prompt would have had an empty description; it fixed it and added a regression test.
 Proof      : docs/preuves/2026-11-29-juste-s6-medium.png, docs/preuves/2026-11-29-juste-s5-clock.png
+
+## 2026-11-30 · Cédric · [spec · PBT · sub-agents]
+Goal       : Implement S2: registryProvider (npm, PyPI) and osvProvider, with a
+             shared HTTP client, offline fixtures and property-based tests.
+In Kiro    : Spec "s2-registries" (Build a Feature, supervised), each document
+             reviewed. Unit-test tasks run with Start task; property-test tasks
+             delegated to the sub-agent with explicit rules: write the properties
+             one by one, run the file after each, stop on the first failure
+             without fixing, and return the raw output.
+Result     : Before writing the spec, we read the existing fixtures: format
+             { status, weeklyDownloads, body }, naming <ecosystem>__<name>.json,
+             no PyPI or OSV fixture yet. Thresholds set from them: young < 30
+             days, low downloads < 100/week.
+             Six fixes at spec review, all before any code:
+             - requirements: PyPI `==X` / `===X` counts as an exact version (our
+               parser keeps the operator); offline evidence source is relative
+               (`fixtures:registry/<file>`), never an absolute path such as
+               C:\Users\…; registry fixtures added for the malware and
+               vulnerable demos, otherwise they would show FOG instead of CURSED.
+             - design: factories createRegistryProvider / createOsvProvider so
+               tests can inject a fake fetch without changing the contract;
+               scoped npm names encoded as %2F; OSV only receives a bare exact
+               version, never a range.
+             Result: http.ts (timeout, User-Agent, per-session cache), registry.ts,
+             osv.ts, 7 new fixtures, 9 + 8 property tests, unit and smoke tests.
+             442 tests pass; pnpm lint passes. The only failure is the known
+             Eye symlink test (EPERM on Windows), owned by Ange.
+Measure    : 53.82 credits (spec 8.09, tasks + fixtures + HTTP + registry
+             24.32, OSV + wiring + smoke tests 21.41) · 2h14 (00:56 → 03:10) ·
+             6 spec fixes · 1 test fix · 0 provider fixes
+Surprise   : 1) In a spec session, the main agent is a coordinator with no
+             file-writing tools: it delegates all code and tests to the
+             "spec-task-execution" sub-agent. This explained why it could not
+             tell us yesterday whether a property had failed.
+             2) PBT found a counterexample on property 8, shrunk 6 times to
+             `@a/a`, status 200, `{"versions":{}}`. The bug was in the test (it
+             required at least one signal), not in the provider. It also showed
+             a real gap: an npm package with no versions (unpublished) gets no
+             signal. Noted as a possible improvement.
+             3) The "raw output" goes through the coordinator, which retypes it:
+             it corrected one mistyped stack line on its own. For truly raw
+             proof, run the command yourself.
+             4) An open editor tab with auto-save kept conflicting with the
+             sub-agent ("content of the file is newer"); closing the tab and
+             turning off auto-save fixed it.
+             5) The PBT status tool exists only for the sub-agent. Two parallel
+             calls collided while writing tasks.meta.json; one retry alone worked.
+             Kiro refused to claim it had recorded a status it could not record.
+Proof      : docs/preuves/2026-11-30-cedric-s2-spec.png
+             docs/preuves/2026-11-30-cedric-s2-pbt-counterexample.png
