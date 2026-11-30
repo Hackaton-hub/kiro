@@ -245,6 +245,19 @@ describe("readArchiveFiles wiring", () => {
     expect(ids(signals)).toEqual(expect.arrayContaining(["eye.install_script", "eye.network"]));
   });
 
+  // Review: a path that is safe as a whole can become absolute once the shared root
+  // folder is stripped. Found by Property 13 with the prefix " " and the name "/etc/passwd".
+  it.each([
+    ["a double slash after the root", [{ name: "package//etc/passwd", content: "x" }]],
+    ["a space prefix before an absolute name", [{ name: "/etc/passwd", prefix: " ", content: "x" }]],
+    ["a root followed by `..`", [{ name: "package/../../x.js", content: "x" }]],
+  ])("never yields an unsafe path after stripping the root: %s", async (_label, entries) => {
+    const fake = fakeFetch(buildTarGz(entries));
+    const files = await readArchiveFiles(npmRef, onlineCtx, fake.impl);
+    for (const file of files) expect(isSafeEntryPath(file.path)).toBe(true);
+    expect(files.map((f) => f.path)).not.toContain("/etc/passwd");
+  });
+
   // The root folder name must not matter: some archives use "node/" instead of "package/".
   it("still emits eye.install_script when the root folder is `node/`", async () => {
     const fake = fakeFetch(buildTarGz(withRoot("node")));
