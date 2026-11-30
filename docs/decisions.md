@@ -10,3 +10,4 @@
 | 2026-11-28 | One hook in .kiro/hooks/ protects both IDE and CLI | Cédric | Spike #33 |
 | 2026-11-28 | Match only install commands (via the S1 parser), never any command containing a name | Cédric | Spike: `npm view` was wrongly blocked |
 | 2026-11-29 | data/clock.json holds only gpt-oss-120b and gpt-oss-20b (2024-06, OpenAI model pages). qwen/qwen3.8-27b is omitted: the model exists (Hugging Face, Qwen/Qwen3.8-27B) but its official model card states no training cutoff, and third-party sites are not accepted as sources | Clock spec (task 1.1) | Cutoffs must come from an official provider page; never estimated |
+| 2026-11-30 | A bare PyPI version (2.31) counts as exact in isExactVersion; the parser never produces it | Cédric | Harmless, correct for OSV |

@@ -18,7 +18,7 @@ const ref: PackageRef = { ecosystem: 'npm', name: 'left-pad', normalizedName: 'l
 const ctx: CheckContext = { now: new Date(0), offline: true, timeoutMs: 4000 };
 
 describe('core', () => {
-  const providers = Object.entries(core).filter(([k]) => k.endsWith('Provider')) as [string, SignalProvider][];
+  const providers = Object.entries(core).filter(([k]) => k.endsWith('Provider') && !k.startsWith('create')) as [string, SignalProvider][];
 
   it('exports the eight providers', () => {
     expect(providers.map(([k]) => k).sort()).toEqual(Object.keys(expectedOrgans).sort());
@@ -28,6 +28,12 @@ describe('core', () => {
     expect(p.organ).toBe(expectedOrgans[key]);
     const result = p.collect(ref, ctx);
     expect(result).toBeInstanceOf(Promise);
+    if (key === 'registryProvider') {
+      // Offline without fixturesDir is unverifiable, never an empty "safe" result.
+      const signals = await result;
+      expect(signals.map((s) => s.id)).toEqual(['net.unreachable']);
+      return;
+    }
     await expect(result).resolves.toEqual([]);
   });
 

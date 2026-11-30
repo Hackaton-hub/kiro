@@ -1,0 +1,204 @@
+{
+  "pbtResults": {
+    "3.2 Write property tests for `registryProvider` (fast-check, fake fetch via `createRegistryProvider`)": {
+      "status": "passed",
+      "lastRunTimestamp": 1796007014831
+    },
+    "5.2 Write property tests for `osvProvider` (fast-check, fake fetch via `createOsvProvider`)": {
+      "status": "passed",
+      "lastRunTimestamp": 1796007017868
+    }
+  },
+  "executionHistory": {
+    "1. Add demo fixtures": [
+      {
+        "executionId": "26613d9f-af79-4090-82ea-03413110b7e7",
+        "chatSessionId": "sess_e7345b23-f44d-4d91-ba47-91242617cdb5",
+        "timestamp": 1796002135517
+      },
+      {
+        "executionId": "26613d9f-af79-4090-82ea-03413110b7e7",
+        "chatSessionId": "sess_e7345b23-f44d-4d91-ba47-91242617cdb5",
+        "timestamp": 1796002372239
+      }
+    ],
+    "2.1 Create `packages/core/src/providers/http.ts` with `createSession(ctx, fetchImpl)`": [
+      {
+        "executionId": "2423cf70-0ffe-49f8-af3e-121a283a43e7",
+        "chatSessionId": "sess_e7345b23-f44d-4d91-ba47-91242617cdb5",
+        "timestamp": 1796002535669
+      },
+      {
+        "executionId": "2423cf70-0ffe-49f8-af3e-121a283a43e7",
+        "chatSessionId": "sess_e7345b23-f44d-4d91-ba47-91242617cdb5",
+        "timestamp": 1796002656433
+      }
+    ],
+    "2. Implement the shared HTTP client": [
+      {
+        "executionId": "2423cf70-0ffe-49f8-af3e-121a283a43e7",
+        "chatSessionId": "sess_e7345b23-f44d-4d91-ba47-91242617cdb5",
+        "timestamp": 1796002656509
+      }
+    ],
+    "2.2 Write unit tests for `http.ts`": [
+      {
+        "executionId": "89a62cb0-8c09-46fe-a4d9-7b49d5f5687a",
+        "chatSessionId": "sess_e7345b23-f44d-4d91-ba47-91242617cdb5",
+        "timestamp": 1796002734045
+      },
+      {
+        "executionId": "89a62cb0-8c09-46fe-a4d9-7b49d5f5687a",
+        "chatSessionId": "sess_e7345b23-f44d-4d91-ba47-91242617cdb5",
+        "timestamp": 1796002801271
+      }
+    ],
+    "3.1 Replace `registry.ts` with `createRegistryProvider`, `registryProvider`, `registryFixturePath`, `evaluateRegistry`, `isExactVersion`": [
+      {
+        "executionId": "f5373a4e-e867-4ce4-8952-fcc4519f5d8d",
+        "chatSessionId": "sess_e7345b23-f44d-4d91-ba47-91242617cdb5",
+        "timestamp": 1796003339068
+      },
+      {
+        "executionId": "f5373a4e-e867-4ce4-8952-fcc4519f5d8d",
+        "chatSessionId": "sess_e7345b23-f44d-4d91-ba47-91242617cdb5",
+        "timestamp": 1796003986378
+      }
+    ],
+    "3.2 Write property tests for `registryProvider` (fast-check, fake fetch via `createRegistryProvider`)": [
+      {
+        "executionId": "44303072-c366-45c9-b5c3-02c4e29b1bb9",
+        "chatSessionId": "sess_e7345b23-f44d-4d91-ba47-91242617cdb5",
+        "timestamp": 1796004315201
+      },
+      {
+        "executionId": "0fa4d645-b6d2-47f2-b80f-e54f501d7c1b",
+        "chatSessionId": "sess_e7345b23-f44d-4d91-ba47-91242617cdb5",
+        "timestamp": 1796005239856
+      }
+    ],
+    "3.3 Write unit tests for `registryProvider`": [
+      {
+        "executionId": "ab0ca1a1-5ad2-4441-9501-3f9c6047ac8a",
+        "chatSessionId": "sess_c6c57277-235c-4a90-9493-31b112cf3ed0",
+        "timestamp": 1796005715289
+      },
+      {
+        "executionId": "ab0ca1a1-5ad2-4441-9501-3f9c6047ac8a",
+        "chatSessionId": "sess_c6c57277-235c-4a90-9493-31b112cf3ed0",
+        "timestamp": 1796005839961
+      },
+      {
+        "executionId": "ec3b9284-d9ca-44fe-a079-edf2b894b7e6",
+        "chatSessionId": "sess_c6c57277-235c-4a90-9493-31b112cf3ed0",
+        "timestamp": 1796005871107
+      },
+      {
+        "executionId": "ec3b9284-d9ca-44fe-a079-edf2b894b7e6",
+        "chatSessionId": "sess_c6c57277-235c-4a90-9493-31b112cf3ed0",
+        "timestamp": 1796006068667
+      }
+    ],
+    "3. Implement `registryProvider`": [
+      {
+        "executionId": "ab0ca1a1-5ad2-4441-9501-3f9c6047ac8a",
+        "chatSessionId": "sess_c6c57277-235c-4a90-9493-31b112cf3ed0",
+        "timestamp": 1796005840085
+      }
+    ],
+    "5.1 Replace `osv.ts` with `createOsvProvider`, `osvProvider`, `osvFixturePath`, `evaluateOsv`": [
+      {
+        "executionId": "68110826-dd83-452e-914a-860757ee96fc",
+        "chatSessionId": "sess_bcefbf76-7f2f-49b9-b84e-85408dc3f939",
+        "timestamp": 1796006213805
+      },
+      {
+        "executionId": "68110826-dd83-452e-914a-860757ee96fc",
+        "chatSessionId": "sess_bcefbf76-7f2f-49b9-b84e-85408dc3f939",
+        "timestamp": 1796006417069
+      }
+    ],
+    "5.2 Write property tests for `osvProvider` (fast-check, fake fetch via `createOsvProvider`)": [
+      {
+        "executionId": "553eebad-a614-4af1-9257-0bdc84d0afac",
+        "chatSessionId": "sess_bcefbf76-7f2f-49b9-b84e-85408dc3f939",
+        "timestamp": 1796006516536
+      },
+      {
+        "executionId": "553eebad-a614-4af1-9257-0bdc84d0afac",
+        "chatSessionId": "sess_bcefbf76-7f2f-49b9-b84e-85408dc3f939",
+        "timestamp": 1796006909344
+      },
+      {
+        "executionId": "57c00b44-99e8-4e63-97f6-7fa077743c56",
+        "chatSessionId": "sess_bcefbf76-7f2f-49b9-b84e-85408dc3f939",
+        "timestamp": 1796007002896
+      },
+      {
+        "executionId": "57c00b44-99e8-4e63-97f6-7fa077743c56",
+        "chatSessionId": "sess_bcefbf76-7f2f-49b9-b84e-85408dc3f939",
+        "timestamp": 1796007023311
+      }
+    ],
+    "5.3 Write unit tests for `osvProvider`": [
+      {
+        "executionId": "56f0f402-6bc7-4f17-97ad-48ffaf65f807",
+        "chatSessionId": "sess_c0c80d7a-0e09-41f2-8345-8c7905a7e7ad",
+        "timestamp": 1796007128799
+      },
+      {
+        "executionId": "56f0f402-6bc7-4f17-97ad-48ffaf65f807",
+        "chatSessionId": "sess_c0c80d7a-0e09-41f2-8345-8c7905a7e7ad",
+        "timestamp": 1796007272818
+      },
+      {
+        "executionId": "33e9982d-02c6-4a2e-8f3a-b50ec73f54d1",
+        "chatSessionId": "sess_c0c80d7a-0e09-41f2-8345-8c7905a7e7ad",
+        "timestamp": 1796007288159
+      },
+      {
+        "executionId": "33e9982d-02c6-4a2e-8f3a-b50ec73f54d1",
+        "chatSessionId": "sess_c0c80d7a-0e09-41f2-8345-8c7905a7e7ad",
+        "timestamp": 1796007334458
+      }
+    ],
+    "5. Implement `osvProvider`": [
+      {
+        "executionId": "56f0f402-6bc7-4f17-97ad-48ffaf65f807",
+        "chatSessionId": "sess_c0c80d7a-0e09-41f2-8345-8c7905a7e7ad",
+        "timestamp": 1796007272963
+      }
+    ],
+    "6.1 Export both providers from the core index and confirm existing consumers still compile": [
+      {
+        "executionId": "d9ed17e3-c0d5-40fc-9b54-271c356c4223",
+        "chatSessionId": "sess_5cf41598-bbfc-4c32-89e9-ca30796fe7e3",
+        "timestamp": 1796007574152
+      },
+      {
+        "executionId": "d9ed17e3-c0d5-40fc-9b54-271c356c4223",
+        "chatSessionId": "sess_5cf41598-bbfc-4c32-89e9-ca30796fe7e3",
+        "timestamp": 1796007646891
+      }
+    ],
+    "6.2 Write smoke test for fixtures": [
+      {
+        "executionId": "30466676-2b3f-4ed3-b8c8-32e178dc5930",
+        "chatSessionId": "sess_182d5b3d-e116-4ed5-b1fa-a4690ccf1021",
+        "timestamp": 1796007797820
+      },
+      {
+        "executionId": "30466676-2b3f-4ed3-b8c8-32e178dc5930",
+        "chatSessionId": "sess_182d5b3d-e116-4ed5-b1fa-a4690ccf1021",
+        "timestamp": 1796008046543
+      }
+    ],
+    "6. Wire providers and verify fixtures": [
+      {
+        "executionId": "30466676-2b3f-4ed3-b8c8-32e178dc5930",
+        "chatSessionId": "sess_182d5b3d-e116-4ed5-b1fa-a4690ccf1021",
+        "timestamp": 1796008046686
+      }
+    ]
+  }
+}
