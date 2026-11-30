@@ -1,4 +1,5 @@
 import "./styles.css";
+import { autopsyView } from "./autopsyView";
 import { lookup } from "./demoStore";
 import { render, type Handlers, type PageState } from "./render";
 import { verdictView } from "./verdictView";
@@ -18,7 +19,11 @@ function resolve(name: string): PageState {
   const result = lookup(name);
   switch (result.kind) {
     case "found":
-      return { kind: "verdict", view: verdictView(result.verdict) };
+      return {
+        kind: "verdict",
+        view: verdictView(result.verdict),
+        autopsy: autopsyView(result.verdict),
+      };
     case "unknown":
       return { kind: "unknown", name };
     case "invalid":

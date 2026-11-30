@@ -19,11 +19,17 @@
       "id": "eye.install_script",
       "organ": "eye",
       "strength": "strong",
-      "summary": "The package runs an install script automatically after download.",
+      "summary": "This package runs a postinstall script when it is installed.",
       "evidence": [
         {
-          "label": "postinstall script",
-          "value": "scripts/postinstall.js:3",
+          "label": "script",
+          "value": "node scripts/postinstall.js",
+          "source": "demo/fixtures/eye/demo-possessed-lib/package.json",
+          "observedAt": "2026-11-27T10:00:00.000Z"
+        },
+        {
+          "label": "location",
+          "value": "package.json:7",
           "source": "demo/fixtures/eye/demo-possessed-lib/package.json",
           "observedAt": "2026-11-27T10:00:00.000Z"
         }
@@ -33,12 +39,32 @@
       "id": "eye.network",
       "organ": "eye",
       "strength": "strong",
-      "summary": "The install script contacts a remote host.",
+      "summary": "This package contains code that can reach the network.",
       "evidence": [
         {
-          "label": "network call",
+          "label": "network access",
           "value": "scripts/postinstall.js:7",
           "source": "demo/fixtures/eye/demo-possessed-lib/scripts/postinstall.js",
+          "observedAt": "2026-11-27T10:00:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": "clock.born_after_cutoff",
+      "organ": "clock",
+      "strength": "weak",
+      "summary": "demo-possessed-lib was created on 2026-11-24, after the 2024-06 training cutoff of openai/gpt-oss-120b.",
+      "evidence": [
+        {
+          "label": "training cutoff",
+          "value": "2024-06",
+          "source": "https://developers.openai.com/api/docs/models/gpt-oss-120b",
+          "observedAt": "2026-11-27T10:00:00.000Z"
+        },
+        {
+          "label": "first published",
+          "value": "2026-11-24T08:15:00.000Z",
+          "source": "demo/fixtures/registry/possessed.json",
           "observedAt": "2026-11-27T10:00:00.000Z"
         }
       ]
@@ -47,7 +73,10 @@
   "seams": [
     {
       "organ": "eye",
-      "worlds": ["static code analysis", "package install scripts"]
+      "worlds": [
+        "static code analysis",
+        "package install scripts"
+      ]
     }
   ],
   "policyVersion": "0.1.0",

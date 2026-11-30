@@ -16,3 +16,5 @@ Values are cumulative credits used since the start.
 | 2026-11-29 | ~68.5 |        |      | Juste: S4 design + tasks + tasks 1-9 (40.2), S5 clock quick spec + tasks (23) — estimate from Kiro chat totals |
 | 2026-11-29 |       | 53.37  |      | Cédric: spec + parser S1 + 8 PBT (35.54) |
 | 2026-11-30 |       | 107.19 |      | Cédric: S2 registry + OSV providers (spec, code, 17 PBT) (53.82) || 2026-11-30 |       |        | 135.72 | Ange: agents security-reviewer + qa-replay, created and run once (3.79) |
+| 2026-11-30 |       | 107.19 |      | Cédric: S2 registry + OSV providers (spec, code, 17 PBT) (53.82) |
+| 2026-11-30 |       |        | 131.93 | Ange: S8 milestone 3 haunted house, timeline, chronology (59.99); Vercel deploy without Kiro |
