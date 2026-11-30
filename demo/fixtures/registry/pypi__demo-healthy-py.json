@@ -1,0 +1,15 @@
+{
+  "status": 200,
+  "weeklyDownloads": null,
+  "body": {
+    "info": {
+      "name": "demo-healthy-py",
+      "version": "2.1.0",
+      "summary": "Fake fixture. A long-lived utility library."
+    },
+    "releases": {
+      "1.0.0": [{ "upload_time_iso_8601": "2016-05-10T08:00:00.000000Z" }],
+      "2.1.0": [{ "upload_time_iso_8601": "2026-07-01T12:00:00.000000Z" }]
+    }
+  }
+}
