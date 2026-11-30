@@ -2,6 +2,7 @@ import type { AutopsyView } from "./autopsyView";
 import type { ChronologyEntry } from "./chronology";
 import type { HouseView } from "./houseView";
 import { buildHouseSvg, roomNumbers } from "./houseSvg";
+import type { SeamBadgeView } from "./seamBadges";
 import type { TimelineView } from "./timelineView";
 import type { ColorToken, VerdictView } from "./verdictView";
 
@@ -10,7 +11,7 @@ export type PageState =
   | { kind: "loading" }
   | { kind: "unknown"; name: string }
   | { kind: "error"; message: string }
-  | { kind: "verdict"; view: VerdictView; autopsy?: AutopsyView };
+  | { kind: "verdict"; view: VerdictView; autopsy?: AutopsyView; seams?: SeamBadgeView[] };
 
 export interface Handlers {
   onSubmit(name: string): void;
@@ -172,6 +173,14 @@ export function renderHouseLegend(house: HouseView, color: ColorToken): HTMLOLis
   return list;
 }
 
+// Plain text list, no inline style: color and layout come from styles.css.
+export function renderSeamBadges(badges: SeamBadgeView[]): HTMLElement | undefined {
+  if (badges.length === 0) return undefined;
+  const list = el("ul", undefined, "seam-badges");
+  for (const badge of badges) list.append(el("li", badge.text, "seam-badge"));
+  return list;
+}
+
 // Nodes placed after the card: house (or the no-finding text), timeline, chronology.
 export function renderAutopsy(view: VerdictView, autopsy: AutopsyView): HTMLElement[] {
   const nodes: HTMLElement[] = [];
@@ -216,9 +225,12 @@ function stateContent(state: PageState, page: Page): HTMLElement {
     case "verdict":
     {
       const card = renderCard(state.view, page);
-      if (!state.autopsy) return card;
+      const badges = renderSeamBadges(state.seams ?? []);
+      if (!badges && !state.autopsy) return card;
       const wrap = el("div", undefined, "verdict-wrap");
-      wrap.append(card, ...renderAutopsy(state.view, state.autopsy));
+      wrap.append(card);
+      if (badges) wrap.append(badges);
+      if (state.autopsy) wrap.append(...renderAutopsy(state.view, state.autopsy));
       return wrap;
     }
   }

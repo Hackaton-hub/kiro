@@ -5,8 +5,9 @@
   --ectoplasm: #6ee7a8;
   --candle: #f2c14e;
   --blood: #ff5c6c;
-  --font-text: system-ui, sans-serif;
-  --font-mono: ui-monospace, monospace;
+  --font-text: "Inter", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+  --font-title: "Creepster", system-ui, sans-serif;
 }
 
 * {
@@ -29,6 +30,9 @@ main {
 
 h1 {
   color: var(--pumpkin);
+  font-family: var(--font-title);
+  font-size: 2.5rem;
+  font-weight: 400;
 }
 
 .mono {
@@ -148,12 +152,36 @@ input:focus-visible {
   margin-top: 0.5rem;
 }
 
+/* Seam badges: a dashed "stitch" outline, no fill, no verdict color. */
+.seam-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0.75rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.seam-badge {
+  padding: 0.15rem 0.6rem;
+  border: 1px dashed rgba(238, 232, 244, 0.6);
+  border-radius: 0.25rem;
+  background: transparent;
+  color: var(--mist);
+  font-size: 0.85rem;
+  overflow-wrap: anywhere;
+}
+
 /* Fills disappear in forced-colors mode, so keep a visible border. */
 @media (forced-colors: active) {
   .badge,
   .tag,
   button {
     border: 2px solid ButtonText;
+  }
+
+  .seam-badge {
+    border: 1px dashed ButtonText;
   }
 }
 

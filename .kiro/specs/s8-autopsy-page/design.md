@@ -456,18 +456,155 @@ Note on earlier wording: Requirements 2.3 and 7.3 say "the three demo Verdicts".
 
 The house never adds a favorable signal. A ghost or healthy Verdict gets the 5.3 text, never a house of dark rooms that could read as "scanned and clean".
 
+## Milestone 2 Design: seam badges, normalize, self-hosted fonts
+
+Milestone 2 adds the Seam_Badges under the card, replaces the as-typed lookup key with `normalize` from `@phantom/core`, and self-hosts the three fonts (Requirements 2.5, 2.7, 3.7, 3.8, 3.13, 4, 9.5, 9.6).
+
+### Decisions
+
+- **One new pure module for badges.** `seamBadges.ts` reads `verdict.seams`. `verdictView` is not changed, so it keeps its milestone 1 promise of never reading `signals` or `seams`. `PageState` gets an optional `seams` field on the `verdict` variant, like `autopsy`, so earlier tests that build a `verdict` state without it keep passing.
+- **Organ names live in one table.** The display names are a constant in `seamBadges.ts`. Organ names appear nowhere else in `apps/web/src` (Requirement 4.3).
+- **One normalization function, and it is not ours.** `demoStore.ts` imports `normalize` from `@phantom/core`. `apps/web` defines no normalization code (Requirements 2.6, 9.5, technical rule "one engine").
+- **Browser-safe import path.** The `@phantom/core` entry point re-exports the providers and the seance, which import `node:fs`, `node:path` and `node:zlib`. A probe build that imported `normalize` from the entry point failed (`"readFile" is not exported by "__vite-browser-external"`, from `registry.ts`). So `packages/core/package.json` gains one subpath export, `"./normalize": "./src/normalize.ts"`, and `apps/web` imports `normalize` from `@phantom/core/normalize`. `normalize.ts` has a single type import, and the probe build through the subpath was about 1 KB with no Node module. Type-only imports from the entry point are erased at build time and stay allowed (Requirement 9.6).
+- **No inlined fonts.** `apps/web/vite.config.ts` sets `build.assetsInlineLimit: 0`, so Vite never turns a small font file into a `data:` URL that CSP `font-src 'self'` would block.
+- **Fonts are npm packages.** `@fontsource/*` ships the `@font-face` rules and the woff2 files. Vite copies the files into `dist`, so the page loads fonts from its own origin (CSP `font-src 'self'`).
+
+### File layout (additions and changes)
+
+```
+apps/web/
+├── package.json          + @fontsource/inter, @fontsource/jetbrains-mono, @fontsource/creepster
+├── vite.config.ts        new: build.assetsInlineLimit 0
+├── src/
+│   ├── seamBadges.ts     new, pure: Verdict -> SeamBadgeView[]
+│   ├── demoStore.ts      lookup uses normalize("npm", name)
+│   ├── render.ts         + renderSeamBadges; verdict case places badges between card and autopsy
+│   ├── main.ts           + font imports; resolve passes seamBadges(verdict)
+│   └── styles.css        + font stacks, h1 font, seam badge classes
+└── test/
+    ├── seamBadges.test.ts       badge view and rendering tests
+    ├── demoStore.test.ts        lookup tests (updated)
+    ├── demoMode.test.ts         property 1 oracle updated
+    └── bundleSafety.test.ts     no remote font, no inlined font, browser-safe core imports
+
+packages/core/
+└── package.json          + "./normalize" subpath export (one line, nothing else)
+```
+
+### seamBadges.ts
+
+```ts
+import type { Organ, Verdict } from "@phantom/core";
+
+export const ORGAN_NAMES: Record<Organ, string> = {
+  registry: "Registry", osv: "OSV", name: "Name", grimoire: "Grimoire",
+  ledger: "Ledger", clock: "Clock", medium: "Medium", eye: "Eye",
+};
+
+export interface SeamBadgeView {
+  organ: Organ;
+  organName: string;           // ORGAN_NAMES[organ]
+  worlds: [string, string];    // verbatim
+  text: string;                // `${organName} · ${worlds[0]} × ${worlds[1]}`
+}
+
+export function seamBadges(v: Verdict): SeamBadgeView[];
+```
+
+Rules:
+
+- One entry per `Seam`, in Verdict order. No de-duplication.
+- `seams` empty or not an array returns `[]` (the guard `isVerdict` is shallow).
+- A seam whose organ is not in `ORGAN_NAMES`, or whose `worlds` is not two strings, is skipped. A badge is decoration, so a malformed one is dropped instead of shown half-built. The function never throws.
+- `worlds` are copied verbatim. They are text, never markup.
+
+### demoStore.ts (change)
+
+```ts
+import { normalize } from "@phantom/core/normalize";
+
+export function lookup(name: string): LookupResult {
+  const normalized = normalize("npm", name);
+  if (normalized === "") return { kind: "unknown" };
+  const key = `npm__${normalized}`;
+  // unchanged: store.has(key), isVerdict
+}
+```
+
+- `normalize` trims, lowercases and cuts a trailing `@version` for npm. `  Demo-Ghost-Lib ` and `demo-ghost-lib@1.0.0` both find `demo-ghost-lib`.
+- An empty result (empty or whitespace name, which `normalize` returns as `""`) gives `unknown` without a lookup (Requirement 2.7).
+- The `Map` still protects against prototype keys: `constructor` gives the key `npm__constructor`, which is absent.
+- This is the first runtime import from `@phantom/core` in `apps/web`, and it goes through the `@phantom/core/normalize` subpath (see Decisions). Earlier statements that milestone 1 uses `import type` only stay true for milestone 1. `@phantom/core` is already a `workspace:*` dependency of `apps/web`, so only `packages/core/package.json` changes, to add the subpath.
+- The button handlers still pass fixed lowercase names, so they are unaffected.
+
+### render.ts and main.ts (changes)
+
+```ts
+export type PageState = ... | { kind: "verdict"; view: VerdictView; autopsy?: AutopsyView; seams?: SeamBadgeView[] };
+
+export function renderSeamBadges(badges: SeamBadgeView[]): HTMLElement | undefined;
+```
+
+- `renderSeamBadges` returns `undefined` for an empty list, so no empty container exists (Requirement 4.4). Otherwise it builds `<ul class="seam-badges">` with `document.createElement`, and one `<li class="seam-badge">` per entry whose `textContent` is `badge.text`. The `<ul>` has no organ name in an attribute.
+- The `verdict` case of `stateContent` builds the wrapper when there are badges or an autopsy: card, then the badge list, then the autopsy nodes. With neither, it returns the card alone, as in milestone 1.
+- `main.ts` `resolve` adds `seams: seamBadges(result.verdict)`. Nothing else in `submit` changes.
+- `main.ts` also imports the font CSS, before `./styles.css` so the page rules win:
+
+```ts
+import "@fontsource/inter/400.css";
+import "@fontsource/inter/700.css";
+import "@fontsource/jetbrains-mono/400.css";
+import "@fontsource/creepster/400.css";
+import "./styles.css";
+```
+
+### Fonts
+
+- Packages: `@fontsource/inter`, `@fontsource/jetbrains-mono`, `@fontsource/creepster`, as `dependencies` of `apps/web`. The lockfile is updated and committed (CI uses `--frozen-lockfile`).
+- The weight files imported are Inter 400 and 700, JetBrains Mono 400 and Creepster 400. Each CSS file declares `@font-face` with `src: url(./files/...woff2)`. Vite resolves those URLs and emits the files into `dist/assets`.
+- `styles.css` tokens (the existing `--font-text` and `--font-mono` change, and one token is added):
+
+```css
+--font-text: "Inter", system-ui, sans-serif;
+--font-mono: "JetBrains Mono", ui-monospace, monospace;
+--font-title: "Creepster", system-ui, sans-serif;
+```
+
+- `h1 { font-family: var(--font-title); }` and a font size of at least 32px (`2.5rem`, which is 40px at the default root size). No other selector uses `--font-title`.
+- Package names, values and commands already use `.mono` and the mono token. The seam badge worlds are plain text and use the text font.
+- Fallbacks stay in each stack (Requirement 3.13).
+- The house SVG classes `.room-name`, `.room-topic` and the mark use `--font-text`, so they pick up Inter with no change to those rules.
+- Vite inlines assets smaller than 4 KiB as `data:` URLs by default, and some subset files (for example `latin-ext` of Creepster) can be that small. CSP `font-src 'self'` blocks `data:` fonts, so `vite.config.ts` sets `assetsInlineLimit: 0`. `bundleSafety.test.ts` checks that setting, and the milestone 2 checkpoint checks the built CSS for `data:font`.
+
+### Seam badge styling
+
+- `.seam-badges`: a flex row with wrap and a gap, no list marker, a small top margin.
+- `.seam-badge`: transparent background (no fill), `1px dashed` border in Mist at reduced opacity, rounded corners, Mist text on Night (15.3:1), `font-size: 0.85rem`, `overflow-wrap: anywhere`. The dashed border is the "stitch". No class uses a verdict color, so the Night-on-fill rule does not apply and no organ gets a colored badge.
+- `@media (forced-colors: active)`: `.seam-badge` keeps its border, so badges stay visible.
+- Classes only. No `style` attribute and no `<style>` element (Requirement 4.7, 13.3).
+
+### Error handling (milestone 2)
+
+| Situation | Behaviour |
+|---|---|
+| Verdict with no seams | No badge and no container (4.4) |
+| `seams` missing or not an array | Treated as empty |
+| Seam with an unknown organ or malformed `worlds` | Skipped |
+| Typed name empty after `normalize` | `unknown` state (2.7) |
+| Typed name with case, spaces or `@version` | Found when the normalized name matches a demo file (2.5) |
+
 ## Milestone Mapping
 
 Consistent with Requirement 11.
 
 | Milestone | Scope | Design impact |
 |---|---|---|
-| 1 | Requirements 1, 2 (except 2.5), 3 (except 3.7, 3.8, badges, house), 7, 8, 9 (except 9.5) | Everything above |
-| 2 | Requirement 4, 2.5, 3.7, 3.8, 9.5 | Add `seamBadges` to `verdictView`. Replace the as-typed key with `normalize(ecosystem, name)` imported at runtime from `@phantom/core`. Self-host fonts in `apps/web` |
+| 1 | Requirements 1, 2 (except 2.5), 3 (except 3.7, 3.8, badges, house), 7, 8, 9 (except 9.5, 9.6) | Everything above |
+| 2 | Requirements 4, 2.5, 2.7, 3.7, 3.8, 3.13, 9.5, 9.6 | New module `seamBadges`, `normalize` in the lookup, self-hosted fonts. See "Milestone 2 Design" |
 | 3 | Requirements 5, 6, 12, 13 | New modules `houseView`, `timelineView`, `chronology`, `autopsyView`, `houseSvg`, render functions, two fixtures and CSS. See "Milestone 3 Design" |
 | 4 | Requirement 10 | `submit` gains an async online path with `POST /api/check`. The demo path stays fetch-free |
 
-Milestones 1 and 3 are detailed. Milestones 2 and 4 are sketches.
+Milestones 1, 2 and 3 are detailed. Milestone 4 is a sketch.
 
 ## Correctness Properties
 
@@ -521,6 +658,23 @@ Unit tests (examples):
 - Smoke: `styles.css` and `index.html` contain no `http://` or `https://` font URL and no `@import`. `index.html` has `lang="en"`.
 
 PBT is not used for `render` (DOM output) or CSS. Those use example and smoke tests.
+
+### Milestone 2 tests
+
+Tools and rules are the same as above. DOM tests start with `// @vitest-environment happy-dom`.
+
+- `seamBadges.test.ts`:
+  - One badge per `Seam`, in order. Possessed fixture gives one badge with text `Eye · static code analysis × package install scripts`. Ghost fixture gives two badges (`Registry · ...`, `Name · ...`).
+  - The display name table covers the eight organs: registry, osv, name, grimoire, ledger, clock, medium and eye give Registry, OSV, Name, Grimoire, Ledger, Clock, Medium and Eye.
+  - A Verdict with `seams: []` gives no badge and `renderSeamBadges` returns `undefined`. Rendering the page for it has no `.seam-badges` element.
+  - Markup in `worlds` (for example `<img src=x onerror=1>`) stays text: the badge `textContent` contains the string and the root has no `<img>` and no `[style]` element.
+  - Organ names only in badges: render the four fixtures, remove every `.seam-badge` element, and assert the remaining `textContent` matches none of the eight display names (case-sensitive, word boundaries). The `<title>` and `<desc>` of the house SVG are part of that text.
+  - A seam with an unknown organ or malformed `worlds` is skipped and `seamBadges` does not throw.
+- `demoStore.test.ts` (updated): the milestone 1 test "uses the name exactly as typed" is replaced. `lookup("Demo-Ghost-Lib")` now returns `found` with the ghost verdict. New cases: `lookup("  demo-ghost-lib  ")` is `found`, `lookup("DEMO-HEALTHY-LIB")` is `found`, `lookup("")` and `lookup("   ")` are `unknown`, `lookup("constructor")` stays `unknown`. The test imports `normalize` from `@phantom/core/normalize` to compute the expected key, and defines no normalization of its own.
+- `demoMode.test.ts` (updated oracle): Property 1 still asserts zero `fetch` calls. Its "unknown unless it equals a demo name" check now compares `normalize("npm", value)` (imported from `@phantom/core/normalize`) to the demo names, and adds `demo-snooper-lib` to the list.
+- `bundleSafety.test.ts` (smoke, reads source files): `index.html`, `styles.css` and `main.ts` contain neither `fonts.googleapis.com` nor `fonts.gstatic.com`. `main.ts` imports the four font CSS files, `styles.css` has no `@import` and no `http://` or `https://` URL, and `vite.config.ts` sets `assetsInlineLimit: 0`. No file in `apps/web/src` has a value import from the `@phantom/core` entry point (only `import type`, or `@phantom/core/normalize`), and `packages/core/src/normalize.ts` has no value import. Vitest runs under Node, where the entry point loads fine, so without this test a browser-breaking import would pass every test.
+
+PBT is not added for milestone 2. Property 1 already covers any typed string, and the badge and font checks are example and smoke tests.
 
 ### Milestone 3 tests
 

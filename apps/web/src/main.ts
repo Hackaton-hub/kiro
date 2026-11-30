@@ -1,7 +1,12 @@
+import "@fontsource/inter/400.css";
+import "@fontsource/inter/700.css";
+import "@fontsource/jetbrains-mono/400.css";
+import "@fontsource/creepster/400.css";
 import "./styles.css";
 import { autopsyView } from "./autopsyView";
 import { lookup } from "./demoStore";
 import { render, type Handlers, type PageState } from "./render";
+import { seamBadges } from "./seamBadges";
 import { verdictView } from "./verdictView";
 
 const root = document.getElementById("app");
@@ -23,6 +28,7 @@ function resolve(name: string): PageState {
         kind: "verdict",
         view: verdictView(result.verdict),
         autopsy: autopsyView(result.verdict),
+        seams: seamBadges(result.verdict),
       };
     case "unknown":
       return { kind: "unknown", name };

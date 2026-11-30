@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Verdict } from "@phantom/core";
+import { normalize } from "@phantom/core/normalize";
 import { isVerdict, lookup } from "../src/demoStore";
 
 function fixture(name: string): Verdict {
@@ -93,12 +94,32 @@ describe("isVerdict (I8)", () => {
 });
 
 describe("lookup", () => {
-  it("uses the name exactly as typed (7.4)", () => {
-    expect(lookup("Demo-Ghost-Lib")).toEqual({ kind: "unknown" });
+  it("normalizes the typed name before the lookup (2.5)", () => {
+    const expected = fixture("demo-ghost-lib");
+    expect(normalize("npm", "Demo-Ghost-Lib")).toBe("demo-ghost-lib");
+    expect(lookup("Demo-Ghost-Lib")).toEqual({ kind: "found", verdict: expected });
   });
 
-  it("returns unknown for an empty or prototype-like name (2.3)", () => {
-    expect(lookup("")).toEqual({ kind: "unknown" });
+  it("finds names with surrounding spaces or upper case (2.5, 2.6)", () => {
+    expect(normalize("npm", "  demo-ghost-lib  ")).toBe("demo-ghost-lib");
+    expect(lookup("  demo-ghost-lib  ")).toEqual({ kind: "found", verdict: fixture("demo-ghost-lib") });
+    expect(normalize("npm", "DEMO-HEALTHY-LIB")).toBe("demo-healthy-lib");
+    expect(lookup("DEMO-HEALTHY-LIB")).toEqual({ kind: "found", verdict: fixture("demo-healthy-lib") });
+  });
+
+  it("drops a trailing @version before the lookup (2.5)", () => {
+    expect(normalize("npm", "demo-possessed-lib@1.0.0")).toBe("demo-possessed-lib");
+    expect(lookup("demo-possessed-lib@1.0.0")).toEqual({
+      kind: "found",
+      verdict: fixture("demo-possessed-lib"),
+    });
+  });
+
+  it.each(["", "   "])("returns unknown for the empty name %j (2.6, 2.7)", (name) => {
+    expect(lookup(name)).toEqual({ kind: "unknown" });
+  });
+
+  it("returns unknown for a prototype-like name (2.3)", () => {
     expect(lookup("constructor")).toEqual({ kind: "unknown" });
   });
 });

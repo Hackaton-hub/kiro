@@ -2,7 +2,7 @@
 
 ## Overview
 
-TypeScript, Vite, no framework, in `apps/web`. Milestone 1 (tasks 1 to 6) ends when the verdict card shows for the three examples and `pnpm lint` and `pnpm test` pass. Milestone 3 (task 8) is detailed. Milestones 2 and 4 are short sketches, to be detailed later.
+TypeScript, Vite, no framework, in `apps/web`. Milestone 1 (tasks 1 to 6) ends when the verdict card shows for the three examples and `pnpm lint` and `pnpm test` pass. Milestone 2 (task 7) and milestone 3 (task 8) are detailed. Milestone 4 is a short sketch, to be detailed later.
 
 ## Tasks
 
@@ -84,10 +84,82 @@ TypeScript, Vite, no framework, in `apps/web`. Milestone 1 (tasks 1 to 6) ends w
   - Ensure `pnpm lint` and `pnpm test` pass, ask the user if questions arise.
   - _Requirements: 11.1_
 
-### MILESTONE 2: seam badges, normalize, fonts (sketch)
+### MILESTONE 2: seam badges, normalize, self-hosted fonts
 
-- [ ] 7. Milestone 2: add Seam_Badges, import `normalize` from `@phantom/core` for the lookup, self-host Inter, JetBrains Mono and Creepster in `apps/web`.
-  - _Requirements: 2.5, 3.7, 3.8, 4.1, 4.2, 9.5, 11.2_
+- [x] 7. Milestone 2: seam badges, `normalize` in the lookup, self-hosted fonts
+  - One task is one file or one function. Test sub-tasks are required, as in milestone 1
+  - Do not touch the milestone 1, 3 and 4 files except where a sub-task says so
+  - [x] 7.1 Add the font packages to `apps/web/package.json`
+    - Add `@fontsource/inter`, `@fontsource/jetbrains-mono` and `@fontsource/creepster` to `dependencies`
+    - Run `pnpm install` and commit the updated `pnpm-lock.yaml` (CI uses `--frozen-lockfile`)
+    - _Requirements: 3.7, 3.8_
+  - [x] 7.2 Add the `./normalize` subpath export to `packages/core/package.json`
+    - `"exports": { ".": "./src/index.ts", "./normalize": "./src/normalize.ts" }`; change nothing else in `packages/core`
+    - Why: the `@phantom/core` entry point also re-exports the providers and the seance, which import `node:fs`, `node:path` and `node:zlib`. Vite cannot bundle them for the browser (`"readFile" is not exported by "__vite-browser-external"`), so `vite build` fails. `normalize.ts` has only a type import, so the subpath bundles to about 1 KB
+    - _Requirements: 9.5, 9.6_
+  - [x] 7.3 Create `apps/web/vite.config.ts` with `build.assetsInlineLimit: 0`
+    - `import { defineConfig } from "vite"; export default defineConfig({ build: { assetsInlineLimit: 0 } });`
+    - Why: Vite inlines assets under 4 KiB as `data:` URLs, and some font subset files are that small. CSP `font-src 'self'` blocks `data:` fonts. With 0, every font is a file in `dist/assets`
+    - _Requirements: 3.8_
+  - [x] 7.4 Implement `apps/web/src/seamBadges.ts`
+    - `ORGAN_NAMES` table (registry → Registry, osv → OSV, name → Name, grimoire → Grimoire, ledger → Ledger, clock → Clock, medium → Medium, eye → Eye), `SeamBadgeView`, and pure `seamBadges(v)`
+    - `text` is `<Organ> · <world 1> × <world 2>`; one entry per `Seam` in Verdict order; empty or non-array `seams` gives `[]`; a seam with an unknown organ or malformed `worlds` is skipped; never throws
+    - _Requirements: 4.1, 4.2, 4.3, 4.4_
+  - [x] 7.5 Update `lookup` in `apps/web/src/demoStore.ts`
+    - Import `normalize` from `@phantom/core/normalize` (never from the `@phantom/core` entry point, see 7.2); compute `normalize("npm", name)`; return `{ kind: "unknown" }` when the result is empty; otherwise look up `npm__<normalized>`
+    - Define no normalization function in `apps/web`; update the comment above `lookup`, which still says "exactly as typed"
+    - _Requirements: 2.5, 2.6, 2.7, 9.5_
+  - [x] 7.6 Import the fonts in `apps/web/src/main.ts`
+    - Add `@fontsource/inter/400.css`, `@fontsource/inter/700.css`, `@fontsource/jetbrains-mono/400.css` and `@fontsource/creepster/400.css` before `./styles.css`
+    - _Requirements: 3.7, 3.8_
+  - [x] 7.7 Implement `renderSeamBadges` in `apps/web/src/render.ts`
+    - Returns `undefined` for an empty list; otherwise `<ul class="seam-badges">` with one `<li class="seam-badge">` per badge, text set with `textContent`; no `style` attribute
+    - _Requirements: 4.1, 4.2, 4.4, 4.6, 4.7_
+  - [x] 7.8 Place the badges in the `verdict` case of `apps/web/src/render.ts`
+    - Add optional `seams?: SeamBadgeView[]` to the `verdict` variant of `PageState`
+    - Build the wrapper when there are badges or an autopsy, in this order: card, badges, autopsy nodes; with neither, return the card alone as before
+    - States other than `verdict` stay unchanged
+    - _Requirements: 4.1, 4.3_
+  - [x] 7.9 Add the font stacks and the title font in `apps/web/src/styles.css`
+    - `--font-text: "Inter", system-ui, sans-serif`, `--font-mono: "JetBrains Mono", ui-monospace, monospace`, new `--font-title: "Creepster", system-ui, sans-serif`
+    - `h1` uses `--font-title` with `font-size: 2.5rem` (at least 32px); no other rule uses `--font-title`
+    - No `@import` and no remote URL
+    - _Requirements: 3.7, 3.8, 3.13_
+  - [x] 7.10 Add the seam badge classes in `apps/web/src/styles.css`
+    - `.seam-badges` (flex, wrap, gap, no list marker) and `.seam-badge` (no fill, `1px dashed` Mist border at reduced opacity, Mist text, `overflow-wrap: anywhere`)
+    - Add `.seam-badge` to the existing `forced-colors` rule so the border stays
+    - _Requirements: 4.5, 4.7, 4.8_
+  - [x] 7.11 Update `resolve` in `apps/web/src/main.ts`
+    - Return `seams: seamBadges(result.verdict)` with the `verdict` state; nothing else changes
+    - _Requirements: 4.1, 9.2_
+  - [x] 7.12 Update `apps/web/test/demoStore.test.ts`
+    - Replace the test "uses the name exactly as typed" (it expects `Demo-Ghost-Lib` to be unknown): `lookup("Demo-Ghost-Lib")` now returns `found` with the ghost verdict
+    - Add: `"  demo-ghost-lib  "` and `"DEMO-HEALTHY-LIB"` are `found`; `""` and `"   "` are `unknown`; `"constructor"` stays `unknown`
+    - Import `normalize` from `@phantom/core/normalize` only to compute expected keys
+    - _Requirements: 2.5, 2.6, 2.7_
+  - [x] 7.13 Update the oracle in `apps/web/test/demoMode.test.ts`
+    - The "unknown unless it equals a demo name" check compares `normalize("npm", value)` (imported from `@phantom/core/normalize`) to the demo names, and adds `demo-snooper-lib` to the list
+    - Property 1 itself is unchanged: zero `fetch` calls, at least 100 runs
+    - _Requirements: 2.5, 8.1, 8.2_
+  - [x] 7.14 Write tests in `apps/web/test/seamBadges.test.ts`
+    - Starts with `// @vitest-environment happy-dom`
+    - One badge per seam in order: possessed gives `Eye · static code analysis × package install scripts`; ghost gives two badges, `Registry · ...` and `Name · ...`; all eight organs map to their display names
+    - Empty `seams`: `renderSeamBadges` returns `undefined` and the rendered page has no `.seam-badges` element
+    - Markup in `worlds` stays text: no `<img>` and no `[style]` element in the root
+    - Organ names only in badges: for the four fixtures, remove every `.seam-badge` and assert the remaining `textContent` has none of the eight display names (case-sensitive, word boundaries)
+    - Unknown organ or malformed `worlds` is skipped and does not throw
+    - _Requirements: 4.1, 4.2, 4.3, 4.4, 4.6, 4.7_
+  - [x] 7.15 Write the bundle safety smoke test in `apps/web/test/bundleSafety.test.ts`
+    - Fonts: `index.html`, `styles.css` and `main.ts` contain neither `fonts.googleapis.com` nor `fonts.gstatic.com`; `main.ts` imports the four font CSS files; `styles.css` has no `@import` and no `http://` or `https://` URL; `vite.config.ts` sets `assetsInlineLimit: 0`
+    - Core imports: no file in `apps/web/src` has a value import from the `@phantom/core` entry point (only `import type` from it, or a value import from `@phantom/core/normalize`)
+    - `packages/core/src/normalize.ts` has no value import (only `import type`), so the subpath stays free of Node modules
+    - _Requirements: 3.7, 3.8, 9.5, 9.6_
+  - [x] 7.16 **END OF MILESTONE 2: STOP**
+    - Ensure `pnpm lint` and `pnpm test` pass
+    - Run `pnpm --filter @phantom/web build`: it must succeed with no "externalized for browser compatibility" warning; `dist/assets` contains the woff2 files and no CSS file contains `data:font` (CSP `font-src 'self'`)
+    - Check by hand: possessed shows one `Eye · ...` badge under the card, ghost shows two, healthy shows one; typing `  Demo-Ghost-Lib ` shows the ghost verdict; the title uses Creepster, the rest Inter, package names JetBrains Mono; the network tab shows no request to another site
+    - **Stop here.** Do not start milestone 4. Ask the user if questions arise
+    - _Requirements: 11.2_
 
 ### MILESTONE 3: haunted house, timeline and text chronology
 
@@ -208,7 +280,7 @@ TypeScript, Vite, no framework, in `apps/web`. Milestone 1 (tasks 1 to 6) ends w
 ## Notes
 
 - Test sub-tasks in Milestone 1 are required, not optional, by team decision.
-- Milestones 2 and 4 are sketches and get a sub-task breakdown when they start. Milestone 3 is detailed.
+- Milestone 4 is a sketch and gets a sub-task breakdown when it starts. Milestones 2 and 3 are detailed.
 - Each task references specific requirements for traceability.
 - Milestone 3 house redesign: tasks 8.10, 8.13 and 8.16 were reopened and rewritten, and 8.25 (legend) was added. Task 8.9 (`wrapText`) was removed and its number is not reused, so other task numbers stay stable. Task 8.25 sits after 8.13 in the list but runs before it (see the dependency graph).
 
@@ -227,15 +299,20 @@ TypeScript, Vite, no framework, in `apps/web`. Milestone 1 (tasks 1 to 6) ends w
     { "id": 7, "tasks": ["5.3"] },
     { "id": 8, "tasks": ["5.4", "5.5"] },
     { "id": 9, "tasks": ["6"] },
-    { "id": 10, "tasks": ["7"] },
-    { "id": 11, "tasks": ["8.1", "8.2", "8.5", "8.6", "8.15", "8.17"] },
-    { "id": 12, "tasks": ["8.3", "8.4", "8.7", "8.10", "8.11", "8.16", "8.18"] },
-    { "id": 13, "tasks": ["8.8", "8.12", "8.19", "8.20", "8.25"] },
-    { "id": 14, "tasks": ["8.13", "8.21"] },
-    { "id": 15, "tasks": ["8.14"] },
-    { "id": 16, "tasks": ["8.22", "8.23"] },
-    { "id": 17, "tasks": ["8.24"] },
-    { "id": 18, "tasks": ["9"] }
+    { "id": 10, "tasks": ["7.1", "7.2", "7.3", "7.4", "7.9", "7.10"] },
+    { "id": 11, "tasks": ["7.5", "7.6", "7.7", "7.15"] },
+    { "id": 12, "tasks": ["7.8", "7.12", "7.13"] },
+    { "id": 13, "tasks": ["7.11"] },
+    { "id": 14, "tasks": ["7.14"] },
+    { "id": 15, "tasks": ["7.16"] },
+    { "id": 16, "tasks": ["8.1", "8.2", "8.5", "8.6", "8.15", "8.17"] },
+    { "id": 17, "tasks": ["8.3", "8.4", "8.7", "8.10", "8.11", "8.16", "8.18"] },
+    { "id": 18, "tasks": ["8.8", "8.12", "8.19", "8.20", "8.25"] },
+    { "id": 19, "tasks": ["8.13", "8.21"] },
+    { "id": 20, "tasks": ["8.14"] },
+    { "id": 21, "tasks": ["8.22", "8.23"] },
+    { "id": 22, "tasks": ["8.24"] },
+    { "id": 23, "tasks": ["9"] }
   ]
 }
 ```
