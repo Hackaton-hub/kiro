@@ -7,10 +7,13 @@ export interface AutopsyView {
   house?: HouseView;
   timeline?: TimelineView;
   chronology: ChronologyEntry[];
+  /** True when the autopsy could not be built: the page says so instead of showing nothing. */
+  failed?: boolean;
 }
 
 // Pure and DOM-free. Never throws: on any failure the autopsy sections are
-// simply omitted, so the verdict card still renders.
+// omitted and `failed` is set, so the verdict card still renders and the page
+// tells the visitor that the details are unavailable.
 export function autopsyView(v: Verdict): AutopsyView {
   try {
     const house = houseView(v);
@@ -20,6 +23,6 @@ export function autopsyView(v: Verdict): AutopsyView {
     if (timeline) view.timeline = timeline;
     return view;
   } catch {
-    return { chronology: [] };
+    return { chronology: [], failed: true };
   }
 }

@@ -3,7 +3,7 @@ import type { SignalId, Verdict } from "@phantom/core";
 import { beforeEach, describe, expect, it } from "vitest";
 import { autopsyView } from "../src/autopsyView";
 import { lookup } from "../src/demoStore";
-import { render, type Handlers } from "../src/render";
+import { render, renderAutopsy, type Handlers } from "../src/render";
 import { verdictView } from "../src/verdictView";
 
 const handlers: Handlers = {
@@ -167,5 +167,17 @@ describe("safe rendering (13.2, 13.3)", () => {
     );
     expect(withHandler).toHaveLength(0);
     expect(root.textContent).toContain(markup);
+  });
+});
+
+describe("autopsy failure is visible", () => {
+  it("says the details are unavailable instead of showing nothing", () => {
+    const nodes = renderAutopsy(
+      verdictView(fixture("demo-possessed-lib")),
+      { chronology: [], failed: true },
+    );
+    const text = nodes.map((n) => n.textContent ?? "").join(" ");
+    expect(text).toContain("Autopsy details are unavailable for this verdict.");
+    expect(nodes.some((n) => n.querySelector?.("svg"))).toBe(false);
   });
 });

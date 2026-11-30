@@ -175,6 +175,10 @@ export function renderHouseLegend(house: HouseView, color: ColorToken): HTMLOLis
 // Nodes placed after the card: house (or the no-finding text), timeline, chronology.
 export function renderAutopsy(view: VerdictView, autopsy: AutopsyView): HTMLElement[] {
   const nodes: HTMLElement[] = [];
+  if (autopsy.failed) {
+    nodes.push(el("p", "Autopsy details are unavailable for this verdict.", "autopsy-failed"));
+    return nodes;
+  }
   if (autopsy.house) {
     const section = el("section", undefined, "house-section");
     const layout = el("div", undefined, "house-layout");

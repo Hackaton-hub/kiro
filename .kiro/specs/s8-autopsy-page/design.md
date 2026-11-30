@@ -326,11 +326,12 @@ export interface AutopsyView {
   house?: HouseView;
   timeline?: TimelineView;
   chronology: ChronologyEntry[];
+  failed?: boolean;
 }
 export function autopsyView(v: Verdict): AutopsyView;
 ```
 
-Calls the three pure functions. It does not throw for any Verdict-shaped input.
+Calls the three pure functions. It does not throw for any Verdict-shaped input. If building the autopsy fails anyway, it returns `{ chronology: [], failed: true }` and `renderAutopsy` shows "Autopsy details are unavailable for this verdict." instead of a silent gap (security review finding, fixed after review). The verdict card is never affected.
 
 ### houseSvg.ts
 
