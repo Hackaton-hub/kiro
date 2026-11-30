@@ -148,71 +148,72 @@ Global rules for every task:
 
 ## Milestone 2: Secrets, obfuscation and binaries
 
-- [ ] 8. Secret access detection
-  - [ ] 8.1 Implement `detectSecretAccess(files, now)` in `eye.ts` and call it from `scanFiles`
-    - On comment-stripped JS: `.ssh`/`.aws` path segments (including `os.homedir()` joined to them), `.npmrc` reads, and whole `process.env` use (not `process.env.<identifier>`)
+- [x] 8. Secret access detection
+  - [x] 8.1 Implement `detectSecretAccess(files, now)` in `eye.ts` and call it from `scanFiles`
+    - On comment-stripped JS: `.ssh`/`.aws` path segments (including `os.homedir()` joined to them), `.npmrc` reads, and the whole `process.env` enumerated or serialized (`JSON.stringify`, `Object.keys/values/entries`, `for ... in`); not single reads, destructuring or `env: { ...process.env }`
     - One `eye.secret_access` signal, `path:line` evidence per match (max 10), never any file content
     - _Requirements: 7.1, 7.2, 7.3, 7.4, 7.5, 7.7, 5.3, 5.7_
 
-  - [ ] 8.2 Write unit tests for secret access in `eye.test.ts`
+  - [x] 8.2 Write unit tests for secret access in `eye.test.ts`
     - `demo-snooper-lib` emits `eye.secret_access` on the line reading `fake-home/.ssh/id_rsa`, and evidence does not contain the file content
-    - `.npmrc` read and whole `process.env` use are flagged; `process.env.NODE_ENV` alone is not
+    - `.npmrc` read and an enumerated or serialized `process.env` are flagged; `process.env.NODE_ENV`, destructuring and `env: { ...process.env }` are not
     - _Requirements: 7.1, 7.2, 7.3, 7.4, 7.6, 7.7_
 
-- [ ] 9. Obfuscation detection
-  - [ ] 9.1 Implement `detectObfuscation(files, now)` in `eye.ts` and call it from `scanFiles`
+- [x] 9. Obfuscation detection
+  - [x] 9.1 Implement `detectObfuscation(files, now)` in `eye.ts` and call it from `scanFiles`
     - Pattern A: `eval(` wrapping `Buffer.from`, `atob` or `fromCharCode`
     - Pattern B: a line over `MAX_OBFUSCATED_LINE_LENGTH` characters of base64/hex with no whitespace and no `;`, `{`, `}`
+    - Pattern C (after review): a quoted string of more than `MAX_OBFUSCATED_LINE_LENGTH` base64/hex characters; pattern A also covers `new Function(atob(...))`
     - One `eye.obfuscation` signal, `path:line` evidence per match (max 10)
     - _Requirements: 8.1, 8.2, 8.3, 8.4, 5.3, 5.7_
 
-  - [ ] 9.2 Write unit tests for obfuscation in `eye.test.ts`
+  - [x] 9.2 Write unit tests for obfuscation in `eye.test.ts`
     - `eval(Buffer.from(x, 'base64'))` is flagged; an encoded line over 2000 characters is flagged
     - A minified file without those patterns is not flagged
     - _Requirements: 8.1, 8.2, 8.3, 8.4_
 
-- [ ] 10. Unexpected binary detection
-  - [ ] 10.1 Add `magicNumber` to `FileEntry` and implement `detectUnexpectedBinary(files, now)` in `eye.ts`
+- [x] 10. Unexpected binary detection
+  - [x] 10.1 Add `magicNumber` to `FileEntry` and implement `detectUnexpectedBinary(files, now)` in `eye.ts`
     - Flag the extensions `.exe`, `.dll`, `.so`, `.dylib`, `.node` and any file with `magicNumber` of `ELF`, `PE` or `MACHO`
     - Call it from `scanFiles`; one `eye.unexpected_binary` signal with one evidence item per binary file (`value` is the path, max 10); never read `text` of binaries
     - _Requirements: 9.1, 9.2, 9.3, 5.3, 5.7_
 
-  - [ ] 10.2 Add first-bytes sniffing to `readFixtureFiles` in `eye.ts`
+  - [x] 10.2 Add first-bytes sniffing to `readFixtureFiles` in `eye.ts`
     - For files with an unknown extension, read only the first 4 bytes (`fs.open` + `read`) and set `magicNumber` for ELF, PE (`MZ`) and Mach-O; set `text` to `''` for them
     - Never parse or execute the file
     - _Requirements: 9.2, 9.4, 2.5, 2.6_
 
-  - [ ] 10.3 Write unit tests for unexpected binaries in `eye.test.ts`
+  - [x] 10.3 Write unit tests for unexpected binaries in `eye.test.ts`
     - A `.node` file is flagged; an extensionless file with ELF magic bytes (written to a temporary folder as bytes, never run) is flagged; a `.txt` file is not
     - _Requirements: 9.1, 9.2, 9.3, 9.4_
 
-- [ ] 11. Write Milestone 2 property tests in `eye.property.test.ts`
-  - [ ] 11.1 Write the property test for Property 7
+- [x] 11. Write Milestone 2 property tests in `eye.property.test.ts`
+  - [x] 11.1 Write the property test for Property 7
     - **Property 7: Single process.env property reads never trigger secret access**
     - Tag: `Feature: s7-eye, Property 7: Single process.env property reads never trigger secret access`; `numRuns >= 100`
     - **Validates: Requirements 7.4**
 
-  - [ ] 11.2 Write the property test for Property 8
-    - **Property 8: Whole-process.env access is always flagged, with no secret content leaked**
-    - Tag: `Feature: s7-eye, Property 8: Whole-process.env access is always flagged, with no secret content leaked`; `numRuns >= 100`
+  - [x] 11.2 Write the property test for Property 8
+    - **Property 8: An enumerated or serialized process.env is always flagged, common uses never are, and no secret content leaks**
+    - Tag: `Feature: s7-eye, Property 8: An enumerated or serialized process.env is always flagged, common uses never are, and no secret content leaks`; `numRuns >= 100`
     - **Validates: Requirements 7.3, 7.7**
 
-  - [ ] 11.3 Write the property test for Property 9
+  - [x] 11.3 Write the property test for Property 9
     - **Property 9: Minified-only code is never flagged as obfuscated**
     - Tag: `Feature: s7-eye, Property 9: Minified-only code is never flagged as obfuscated`; `numRuns >= 100`
     - **Validates: Requirements 8.4**
 
-  - [ ] 11.4 Write the property test for Property 10
+  - [x] 11.4 Write the property test for Property 10
     - **Property 10: Encoded eval or an overlong encoded line always triggers obfuscation**
     - Tag: `Feature: s7-eye, Property 10: Encoded eval or an overlong encoded line always triggers obfuscation`; `numRuns >= 100`
     - **Validates: Requirements 8.1, 8.2**
 
-  - [ ] 11.5 Write the property test for Property 11
+  - [x] 11.5 Write the property test for Property 11
     - **Property 11: Binary files are flagged by extension or magic number, evidence capped at 10**
     - Tag: `Feature: s7-eye, Property 11: Binary files are flagged by extension or magic number, evidence capped at 10`; `numRuns >= 100`
     - **Validates: Requirements 9.1, 9.2, 9.3**
 
-- [ ] 12. END OF MILESTONE 2: STOP
+- [x] 12. END OF MILESTONE 2: STOP
   - Run `pnpm lint` and `pnpm test`; both must pass
   - Stop here and wait for the user before starting Milestone 3
 

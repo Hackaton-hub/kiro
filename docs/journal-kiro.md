@@ -413,6 +413,39 @@ Measure    : 3 runs, 0.43 credits in total
 Surprise   : Same steering, three different choices on the same question: the IDE dropped "Séance", the CLI kept it and warned, the Web led with a different figure.
 Proof      : docs/preuves/2026-11-30-juste-surface-ide.png, docs/preuves/2026-11-30-juste-surface-cli.png, docs/preuves/2026-11-30-juste-surface-web.png
 
+## 2026-11-30 · Ange · [spec · PBT]
+Goal       : Milestone 2 of the Eye (S7): detect secret access, obfuscated code
+             and unexpected binaries, with Properties 7 to 11.
+In Kiro    : Existing S7 spec, tasks 8 to 12 run with "Start task", one at a
+             time, each reviewed against real-world code before the next one.
+             PR: [S7] feat: secret access, obfuscation and binary detection
+Result     : eye.secret_access (.ssh/.aws path segments, .npmrc, the whole
+             environment enumerated or serialized), eye.obfuscation (eval or
+             Function around a decoder, long encoded lines, long encoded strings),
+             eye.unexpected_binary (binary extensions, ELF/PE/Mach-O magic read
+             from the first 4 bytes only). 479 tests pass, Properties 7 to 11
+             included. demo-snooper-lib is now detected for real (index.js:5).
+             Changed after review, by hand, with the spec updated to match:
+             - Any use of process.env as a value counted as secret access, and
+               that signal is decisive: `env: { ...process.env }` for a child
+               process or `const { HOME } = process.env` would have blocked
+               healthy build tools. Now only JSON.stringify / Object.keys,
+               values, entries / for...in over process.env count. Property 8
+               now also checks that these common uses never trigger.
+             - Obfuscation only matched a line made entirely of base64; real
+               payloads sit in a string. Added long encoded strings and
+               new Function(atob(...)); data URIs still do not match.
+             - A test "evidence never contains the secret" passed vacuously
+               (no signal was produced at all); it now asserts the signal first.
+             - Added a test for a real non-UTF-8 .node file read from disk.
+Measure    : 23.43 credits (135.72 -> 159.15) · 14 tasks · 2 detection rules,
+             1 test and 4 new tests changed by hand
+Surprise   : The code matched its spec and every property passed, yet against
+             real packages it would have blocked thousands of healthy ones
+             (`env: { ...process.env }`) and missed real obfuscation (base64
+             inside a string). The spec itself was too naive; only a review with
+             real-world examples showed it.
+Proof      : docs/preuves/2026-11-30-ange-s7-m2-checkpoint.png
 ## 2026-11-30 · Ange · [agent]
 Goal       : Create the two custom agents of the plan: security-reviewer (reads a
              diff and flags violations of the security steering and of I6, I7,

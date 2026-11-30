@@ -136,12 +136,13 @@ Every Evidence value or path that comes from the package goes through `safeEvide
 - On stripped `.js`/`.cjs`/`.mjs` text, matches:
   - A string literal or path-building expression containing a `.ssh` or `.aws` path segment (regex over stripped text, e.g. `/[./]ssh[/'"`]/`-like patterns anchored to path separators, plus `os.homedir()` joined with `.ssh`/`.aws`).
   - A read of `.npmrc` (literal in a `fs.readFile`/`fs.readFileSync` call argument).
-  - Access to the whole `process.env` object used as a value (passed to a call, spread, `Object.keys(process.env)`, `JSON.stringify(process.env)`, etc.), not a single property read like `process.env.NODE_ENV` (Requirement 7.4). Implemented by matching `process.env` NOT immediately followed by `.` plus an identifier.
+  - The whole `process.env` object enumerated or serialized: `JSON.stringify(process.env)`, `Object.keys/values/entries/getOwnPropertyNames(process.env)`, `for (... in process.env)`. Single reads, destructuring and `env: { ...process.env }` for a child process do not match (changed after review: the first rule, any use of `process.env` as a value, would have blocked many healthy build tools, since this signal is decisive).
 - One `eye.secret_access` signal, Evidence_Location per match (cap 10). Evidence never includes file content beyond the matched line reference (Requirement 7.7) — the `value` is the location string, never the secret file's content.
 
 **`detectObfuscation(files, now)`** (Requirement 8, Milestone 2)
 - Pattern A: `eval(` combined with a decode call in the same statement (`Buffer.from(`, `.toString('base64'` / `'hex'`, `atob(`) — matched as `eval\s*\([^)]*\b(Buffer\.from|atob|fromCharCode)\b` over stripped text.
 - Pattern B: any single line of stripped text longer than `MAX_OBFUSCATED_LINE_LENGTH` characters that looks like encoded text (base64/hex alphabet only, no spaces) — minified-but-readable JS is excluded by also requiring the line to contain no whitespace and no `;`/`{`/`}` (so plain minification, which still has those tokens, is not flagged; Requirement 8.4).
+- Pattern C (added after review): a quoted string of more than `MAX_OBFUSCATED_LINE_LENGTH` base64 or hex characters, because real obfuscated code keeps its payload in a string and pattern B (the whole line is base64) almost never fires. Pattern A also accepts `Function(` (as in `new Function(atob(s))()`). Data URIs do not match because of their `data:` prefix.
 - One `eye.obfuscation` signal, Evidence_Location per match (cap 10).
 
 **`detectUnexpectedBinary(files, now)`** (Requirement 9, Milestone 2)
@@ -239,9 +240,9 @@ For all JavaScript snippets that only read single properties of `process.env` (`
 
 **Validates: Requirements 7.4**
 
-### Property 8: Whole-`process.env` access is always flagged, with no secret content leaked
+### Property 8: An enumerated or serialized `process.env` is always flagged, common uses never are, and no secret content leaks
 
-For all JavaScript snippets that use `process.env` as a whole value (spread, passed to a call, `Object.keys`, `JSON.stringify`, etc.) at least once, `scanFiles` emits one `eye.secret_access` signal whose evidence values are locations (`path:line`), never containing the string `process.env` resolved to any value or any file content.
+For all JavaScript snippets that enumerate or serialize the whole `process.env` (`JSON.stringify`, `Object.keys/values/entries`, `for ... in`) at least once, `scanFiles` emits one `eye.secret_access` signal whose evidence values are locations (`path:line`), never containing any text of the matched line or any file content. For all snippets that only read single properties, destructure `process.env` or pass it to a child process, `scanFiles` emits no `eye.secret_access`.
 
 **Validates: Requirements 7.3, 7.7**
 

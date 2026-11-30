@@ -19,7 +19,7 @@ No new `SignalId` is added and `types.ts` is not modified.
 - **Fixture_Package**: An uncompressed folder at `demo/fixtures/eye/<name>/`.
 - **Install_Script**: A `preinstall`, `install` or `postinstall` entry in the `scripts` field of `package.json`.
 - **Network_Access**: Use of the modules `http`, `https`, `net` or `dns`, a call to `fetch`, or a literal `http://` or `https://` URL passed to `new URL`; a URL passed to a non-network call such as `console.log` is not Network_Access. The Eye ignores JavaScript comments when looking for Network_Access.
-- **Secret_Access**: A read of a path that contains a ".ssh" or ".aws" directory segment (for example "~/.ssh", `os.homedir()` joined to ".ssh", "./fake-home/.ssh/id_rsa"), a read of `.npmrc`, or a read of the whole `process.env` object. A single property read such as `process.env.NODE_ENV` is not Secret_Access.
+- **Secret_Access**: A read of a path that contains a ".ssh" or ".aws" directory segment (for example "~/.ssh", `os.homedir()` joined to ".ssh", "./fake-home/.ssh/id_rsa"), a read of `.npmrc`, or the whole `process.env` object being enumerated or serialized (`JSON.stringify(process.env)`, `Object.keys/values/entries(process.env)`, `for ... in process.env`). Single property reads, destructuring (`const { HOME } = process.env`) and passing the environment to a child process (`env: { ...process.env }`) are common in healthy packages and are not Secret_Access.
 - **Evidence_Location**: An Evidence item whose `value` is `<relative file path>:<line>` (for example `scripts/postinstall.js:7`), whose `source` is the file path, and whose `observedAt` is `ctx.now` in ISO 8601.
 - **Judge**: `packages/core/src/judge.ts`, the only component that turns signals into a verdict.
 - **Archive**: The registry package tarball downloaded in online mode.
@@ -115,8 +115,8 @@ No new `SignalId` is added and `types.ts` is not modified.
 
 1. WHEN a JavaScript file reads a path that contains a ".ssh" or ".aws" directory segment (for example "~/.ssh", `os.homedir()` joined to ".ssh", or "./fake-home/.ssh/id_rsa"), THE Eye SHALL emit one `eye.secret_access` signal.
 2. WHEN a JavaScript file reads a `.npmrc` file, THE Eye SHALL emit one `eye.secret_access` signal.
-3. WHEN a JavaScript file reads the whole `process.env` object, THE Eye SHALL emit one `eye.secret_access` signal.
-4. WHEN a JavaScript file only reads single properties of `process.env`, THE Eye SHALL NOT emit `eye.secret_access` for that file.
+3. WHEN a JavaScript file enumerates or serializes the whole `process.env` object (`JSON.stringify(process.env)`, `Object.keys`, `Object.values`, `Object.entries` or `Object.getOwnPropertyNames` on it, or `for ... in process.env`), THE Eye SHALL emit one `eye.secret_access` signal.
+4. WHEN a JavaScript file only reads single properties of `process.env`, destructures it, or passes it to a child process, THE Eye SHALL NOT emit `eye.secret_access` for that file. (Review: `eye.secret_access` is decisive, so these common healthy uses must not block a package.)
 5. THE `eye.secret_access` signal SHALL carry an Evidence_Location for each match, up to 10 items.
 6. FOR the Fixture_Package `demo-snooper-lib`, THE Eye SHALL emit `eye.secret_access` with an Evidence_Location on the line that reads `fake-home/.ssh/id_rsa`.
 7. THE Eye SHALL NOT include the content of any secret file in the Evidence.
@@ -127,8 +127,8 @@ No new `SignalId` is added and `types.ts` is not modified.
 
 #### Acceptance Criteria
 
-1. WHEN a JavaScript file decodes a string and evaluates it (for example `eval(Buffer.from(..., 'base64'))`), THE Eye SHALL emit one `eye.obfuscation` signal.
-2. WHEN a JavaScript file contains a line longer than 2000 characters of encoded text, THE Eye SHALL emit one `eye.obfuscation` signal.
+1. WHEN a JavaScript file decodes a string and evaluates it (for example `eval(Buffer.from(..., 'base64'))` or `new Function(atob(...))`), THE Eye SHALL emit one `eye.obfuscation` signal.
+2. WHEN a JavaScript file contains a line longer than 2000 characters of encoded text, or a quoted string of more than 2000 base64 or hex characters, THE Eye SHALL emit one `eye.obfuscation` signal. A data URI (`data:...;base64,...`) does not count.
 3. THE `eye.obfuscation` signal SHALL carry an Evidence_Location for each match, up to 10 items.
 4. WHEN a JavaScript file is only minified and contains none of the patterns above, THE Eye SHALL NOT emit `eye.obfuscation`.
 
