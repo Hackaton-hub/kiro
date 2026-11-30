@@ -1,6 +1,6 @@
 import fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
-import { MAX_EVIDENCE_ITEMS, scanFiles } from '../src/providers/eye.js';
+import { MAX_EVIDENCE_ITEMS, MAX_OBFUSCATED_LINE_LENGTH, scanFiles } from '../src/providers/eye.js';
 import type { FileEntry } from '../src/providers/eye.js';
 import type { SignalId } from '../src/types.js';
 
@@ -212,6 +212,236 @@ describe('eye property tests (Milestone 1)', () => {
         // Every fetch line is a match, so the count is exactly the total, capped at the limit.
         const total = lineCounts.reduce((sum, count) => sum + count, 0);
         expect(found[0]!.evidence).toHaveLength(Math.min(total, MAX_EVIDENCE_ITEMS));
+      }),
+      { numRuns: NUM_RUNS },
+    );
+  });
+});
+
+describe('eye property tests (Milestone 2)', () => {
+  it('Property 7: Single process.env property reads never trigger secret access', () => {
+    // Feature: s7-eye, Property 7: Single process.env property reads never trigger secret access
+    // **Validates: Requirements 7.4**
+    const identifierArb = fc.stringMatching(/^[A-Za-z_][A-Za-z0-9_]{0,15}$/);
+    const readArb = fc
+      .tuple(identifierArb, fc.nat({ max: 3 }))
+      .map(([id, kind]) => {
+        switch (kind) {
+          case 0: return `const v = process.env.${id};`;
+          case 1: return `if (process.env.${id}) { run(); }`;
+          case 2: return `console.log(process.env.${id} || 'x');`;
+          default: return `const { a } = { a: process.env.${id} };`;
+        }
+      });
+    fc.assert(
+      fc.property(fc.array(readArb, { minLength: 1, maxLength: 10 }), (lines) => {
+        const ids = scanFiles([{ path: 'index.js', text: lines.join('\n') }], NOW).map((s) => s.id);
+        expect(ids).not.toContain('eye.secret_access');
+      }),
+      { numRuns: NUM_RUNS },
+    );
+  });
+
+  it('Property 8: An enumerated or serialized process.env is always flagged, common uses never are, and no secret content leaks', () => {
+    // Feature: s7-eye, Property 8: An enumerated or serialized process.env is always flagged, common uses never are, and no secret content leaks
+    // **Validates: Requirements 7.3, 7.7**
+    const identifierArb = fc.stringMatching(/^[A-Za-z_][A-Za-z0-9_]{0,15}$/);
+    const markerArb = fc.stringMatching(/^[a-z0-9]{12,24}$/).map((s) => `SECRETMARK_${s}`);
+    const dumpArb = fc
+      .tuple(identifierArb, fc.nat({ max: 6 }), markerArb)
+      .map(([id, kind, marker]) => {
+        const tail = ` const note = '${marker}';`;
+        const code = (() => {
+          switch (kind) {
+            case 0: return 'const d = JSON.stringify(process.env);';
+            case 1: return 'const d = Object.keys(process.env);';
+            case 2: return 'const d = Object.values(process.env);';
+            case 3: return 'const d = Object.entries(process.env);';
+            case 4: return 'const d = Object.getOwnPropertyNames(process.env);';
+            case 5: return `for (const ${id} in process.env) { use(${id}); }`;
+            default: return `for (${id} in process.env) { use(${id}); }`;
+          }
+        })();
+        return { line: `${code}${tail}`, marker };
+      });
+    const commonArb = fc.tuple(identifierArb, fc.nat({ max: 3 })).map(([id, kind]) => {
+      switch (kind) {
+        case 0: return `const v = process.env.${id};`;
+        case 1: return `const { ${id} } = process.env;`;
+        case 2: return "spawn('ls', [], { env: { ...process.env } });";
+        default: return `const { HOME, ${id} } = process.env;`;
+      }
+    });
+    const fillerArb = fc.constantFrom('const x = 1;', '', '// note');
+
+    fc.assert(
+      fc.property(
+        fc.array(dumpArb, { minLength: 1, maxLength: 6 }),
+        fc.array(commonArb, { maxLength: 6 }),
+        fc.array(fillerArb, { maxLength: 4 }),
+        (dumps, commons, fillers) => {
+          const text = [...fillers, ...dumps.map((d) => d.line), ...commons].join('\n');
+          const found = scanFiles([{ path: 'index.js', text }], NOW).filter(
+            (s) => s.id === 'eye.secret_access',
+          );
+          expect(found).toHaveLength(1);
+          const signal = found[0]!;
+          for (const item of signal.evidence) {
+            expect(item.value).toMatch(/^index\.js:\d+$/);
+          }
+          const serialized = JSON.stringify(signal);
+          for (const { marker } of dumps) expect(serialized).not.toContain(marker);
+          expect(serialized).not.toContain('process.env');
+        },
+      ),
+      { numRuns: NUM_RUNS },
+    );
+
+    fc.assert(
+      fc.property(fc.array(commonArb, { minLength: 1, maxLength: 10 }), (lines) => {
+        const ids = scanFiles([{ path: 'index.js', text: lines.join('\n') }], NOW).map((s) => s.id);
+        expect(ids).not.toContain('eye.secret_access');
+      }),
+      { numRuns: NUM_RUNS },
+    );
+  });
+});
+
+describe('eye property tests (Milestone 2, obfuscation)', () => {
+  it('Property 10: Encoded eval or an overlong encoded line always triggers obfuscation', () => {
+    // Feature: s7-eye, Property 10: Encoded eval or an overlong encoded line always triggers obfuscation
+    // **Validates: Requirements 8.1, 8.2**
+    const identifierArb = fc.stringMatching(/^[a-z][a-z0-9]{0,7}$/);
+    const payloadArb = fc.stringMatching(/^[A-Za-z0-9+/=]{0,16}$/);
+    // Pattern A: eval or Function wrapping a decode call.
+    const evalArb = fc
+      .tuple(fc.constantFrom('eval', 'Function'), fc.constantFrom('Buffer.from', 'atob', 'String.fromCharCode'), payloadArb)
+      .map(([wrapper, decoder, payload]) => `${wrapper}(${decoder}('${payload}'));`);
+    // Pattern B and C: more than MAX_OBFUSCATED_LINE_LENGTH base64/hex characters.
+    const alphabet = fc.constantFrom(...'ABCDEFabcdef0123456789+/=ghijXYZ'.split(''));
+    const blobArb = fc
+      .tuple(
+        fc.constantFrom(...'ABCabc019'.split('')),
+        fc.array(alphabet, { minLength: MAX_OBFUSCATED_LINE_LENGTH + 1, maxLength: MAX_OBFUSCATED_LINE_LENGTH + 200 }),
+      )
+      .map(([first, rest]) => first + rest.join(''));
+    const encodedLineArb = fc
+      .tuple(blobArb, fc.constantFrom('bare', 'single', 'double', 'template'), identifierArb)
+      .map(([blob, form, id]) => {
+        switch (form) {
+          case 'bare': return blob;
+          case 'single': return `var ${id}='${blob}';`;
+          case 'double': return `var ${id}="${blob}";`;
+          default: return `var ${id}=\`${blob}\`;`;
+        }
+      });
+    const triggerArb = fc.oneof(evalArb, encodedLineArb);
+    const fillerArb = fc.constantFrom('const x = 1;', '', '// note', "fetch('http://a.invalid/');");
+    fc.assert(
+      fc.property(
+        triggerArb,
+        fc.array(fillerArb, { maxLength: 4 }),
+        fc.array(fillerArb, { maxLength: 4 }),
+        (trigger, before, after) => {
+          const text = [...before, trigger, ...after].join('\n');
+          const found = scanFiles([{ path: 'index.js', text }], NOW).filter(
+            (s) => s.id === 'eye.obfuscation',
+          );
+          expect(found).toHaveLength(1);
+          expect(found[0]!.evidence.length).toBeGreaterThanOrEqual(1);
+        },
+      ),
+      { numRuns: NUM_RUNS },
+    );
+  });
+
+  it('Property 9: Minified-only code is never flagged as obfuscated', () => {
+    // Feature: s7-eye, Property 9: Minified-only code is never flagged as obfuscated
+    // **Validates: Requirements 8.4**
+    const identifierArb = fc.stringMatching(/^[a-z][a-z0-9]{0,7}$/);
+    const statementArb = fc
+      .tuple(identifierArb, identifierArb, fc.nat({ max: 999 }), fc.nat({ max: 5 }))
+      .map(([a, b, n, kind]) => {
+        switch (kind) {
+          case 0: return `var ${a}=${n};`;
+          case 1: return `function ${a}(${b}){return ${b}+${n}}`;
+          case 2: return `if(${a}>${n}){${b}()}`;
+          case 3: return `${a}.${b}=[${n},${n + 1}];`;
+          case 4: return `for(var ${a}=0;${a}<${n};${a}++){${b}(${a})}`;
+          default: return `const ${a}="${b}";`;
+        }
+      });
+    // Up to 400 statements gives lines well over 2000 characters.
+    const minifiedArb = fc
+      .array(statementArb, { minLength: 1, maxLength: 400 })
+      .map((statements) => statements.join(''));
+    fc.assert(
+      fc.property(fc.array(minifiedArb, { minLength: 1, maxLength: 3 }), (lines) => {
+        const text = lines.join('\n');
+        const ids = scanFiles([{ path: 'dist/app.min.js', text }], NOW).map((s) => s.id);
+        expect(ids).not.toContain('eye.obfuscation');
+      }),
+      { numRuns: NUM_RUNS },
+    );
+  });
+});
+
+describe('eye property tests (Milestone 3, binaries)', () => {
+  it('Property 11: Binary files are flagged by extension or magic number, evidence capped at 10', () => {
+    // Feature: s7-eye, Property 11: Binary files are flagged by extension or magic number, evidence capped at 10
+    // **Validates: Requirements 9.1, 9.2, 9.3**
+    interface Spec {
+      kind: 'ext' | 'magic' | 'plain';
+      ext: string;
+      magic: 'ELF' | 'PE' | 'MACHO';
+    }
+    const specArb: fc.Arbitrary<Spec> = fc.oneof(
+      fc.record({
+        kind: fc.constant('ext' as const),
+        ext: fc.constantFrom('.exe', '.dll', '.so', '.dylib', '.node'),
+        magic: fc.constantFrom('ELF' as const, 'PE' as const, 'MACHO' as const),
+      }),
+      fc.record({
+        kind: fc.constant('magic' as const),
+        ext: fc.constantFrom('.bin', '.dat', ''),
+        magic: fc.constantFrom('ELF' as const, 'PE' as const, 'MACHO' as const),
+      }),
+      fc.record({
+        kind: fc.constant('plain' as const),
+        ext: fc.constantFrom('.txt', '.md', '.js'),
+        magic: fc.constantFrom('ELF' as const, 'PE' as const, 'MACHO' as const),
+      }),
+    );
+    fc.assert(
+      fc.property(fc.array(specArb, { maxLength: 25 }), (specs) => {
+        const matching: string[] = [];
+        const plain: string[] = [];
+        const files: FileEntry[] = specs.map((spec, index) => {
+          // The index keeps paths unique.
+          const path = `files/f${index}${spec.ext}`;
+          if (spec.kind === 'ext') {
+            matching.push(path);
+            return { path, text: '' };
+          }
+          if (spec.kind === 'magic') {
+            matching.push(path);
+            return { path, text: '', magicNumber: spec.magic };
+          }
+          plain.push(path);
+          return { path, text: 'const x = 1;' };
+        });
+        const found = scanFiles(files, NOW).filter((s) => s.id === 'eye.unexpected_binary');
+        if (matching.length === 0) {
+          expect(found).toHaveLength(0);
+          return;
+        }
+        expect(found).toHaveLength(1);
+        const values = found[0]!.evidence.map((e) => e.value);
+        expect(values).toHaveLength(Math.min(matching.length, MAX_EVIDENCE_ITEMS));
+        for (const value of values) {
+          expect(matching).toContain(value);
+          expect(plain).not.toContain(value);
+        }
       }),
       { numRuns: NUM_RUNS },
     );

@@ -23,6 +23,14 @@
     "6.2 Write the property test for Property 2": {
       "status": "passed",
       "lastRunTimestamp": 1795992478836
+    },
+    "11.1 Write the property test for Property 7": {
+      "status": "passed",
+      "lastRunTimestamp": 1796034371842
+    },
+    "11.5 Write the property test for Property 11": {
+      "status": "passed",
+      "lastRunTimestamp": 1796034882226
     }
   },
   "executionHistory": {
@@ -232,6 +240,198 @@
         "executionId": "0e1e8be0-7956-44e7-8226-a04c88d450f5",
         "chatSessionId": "sess_b216d84e-f5a7-45e2-9427-2994b1dde3c2",
         "timestamp": 1795992577373
+      }
+    ],
+    "8.1 Implement `detectSecretAccess(files, now)` in `eye.ts` and call it from `scanFiles`": [
+      {
+        "executionId": "832993cd-77a4-4b05-a79d-96abefd40c5a",
+        "chatSessionId": "sess_36ee8e39-4f17-4fd8-9f19-c504e2907296",
+        "timestamp": 1796033463199
+      },
+      {
+        "executionId": "832993cd-77a4-4b05-a79d-96abefd40c5a",
+        "chatSessionId": "sess_36ee8e39-4f17-4fd8-9f19-c504e2907296",
+        "timestamp": 1796033532156
+      }
+    ],
+    "8.2 Write unit tests for secret access in `eye.test.ts`": [
+      {
+        "executionId": "55122ee2-1c7e-4ea1-80bf-3cd2be542187",
+        "chatSessionId": "sess_4ecb8f57-7737-4097-ba2c-740b73d83405",
+        "timestamp": 1796033543623
+      }
+    ],
+    "9.1 Implement `detectObfuscation(files, now)` in `eye.ts` and call it from `scanFiles`": [
+      {
+        "executionId": "2e3e4d2f-8c53-48b3-a4cc-f4790c16c6cf",
+        "chatSessionId": "sess_b1809d2d-de00-4b79-a4d4-f684bd7011fe",
+        "timestamp": 1796033616890
+      },
+      {
+        "executionId": "2d99b53b-7f8c-429e-b0ff-b0a8ba96649b",
+        "chatSessionId": "sess_f7bd272b-c7fc-420c-9ece-68d5c9c9a146",
+        "timestamp": 1796033798618
+      },
+      {
+        "executionId": "2d99b53b-7f8c-429e-b0ff-b0a8ba96649b",
+        "chatSessionId": "sess_f7bd272b-c7fc-420c-9ece-68d5c9c9a146",
+        "timestamp": 1796033848165
+      }
+    ],
+    "11.3 Write the property test for Property 9": [
+      {
+        "executionId": "156af978-f66e-4745-810a-d19de8b926d9",
+        "chatSessionId": "sess_f91406c8-53a5-420b-9775-56b537dbdb27",
+        "timestamp": 1796033651768
+      },
+      {
+        "executionId": "02004875-878b-474a-b11c-181ff8f9554d",
+        "chatSessionId": "sess_cabf11e8-9b5b-479d-bed3-caa802e67002",
+        "timestamp": 1796034651647
+      },
+      {
+        "executionId": "02004875-878b-474a-b11c-181ff8f9554d",
+        "chatSessionId": "sess_cabf11e8-9b5b-479d-bed3-caa802e67002",
+        "timestamp": 1796034697192
+      }
+    ],
+    "11.5 Write the property test for Property 11": [
+      {
+        "executionId": "68522503-7f14-4cc9-9408-49f42069352f",
+        "chatSessionId": "sess_50436011-4d6c-4d20-8291-b1e58a7e2390",
+        "timestamp": 1796033659403
+      },
+      {
+        "executionId": "7e38e7dd-bb7f-40cc-9e55-fe5ed1fa0de3",
+        "chatSessionId": "sess_52eb8077-9140-438c-a68d-c3ed84d5ffee",
+        "timestamp": 1796034842429
+      },
+      {
+        "executionId": "7e38e7dd-bb7f-40cc-9e55-fe5ed1fa0de3",
+        "chatSessionId": "sess_52eb8077-9140-438c-a68d-c3ed84d5ffee",
+        "timestamp": 1796034891588
+      }
+    ],
+    "9.2 Write unit tests for obfuscation in `eye.test.ts`": [
+      {
+        "executionId": "edee0138-65de-4812-b25d-04a0c2e861c5",
+        "chatSessionId": "sess_4d376e08-5ace-4090-a017-c99481bb1ab5",
+        "timestamp": 1796033858296
+      },
+      {
+        "executionId": "edee0138-65de-4812-b25d-04a0c2e861c5",
+        "chatSessionId": "sess_4d376e08-5ace-4090-a017-c99481bb1ab5",
+        "timestamp": 1796033909780
+      }
+    ],
+    "9. Obfuscation detection": [
+      {
+        "executionId": "edee0138-65de-4812-b25d-04a0c2e861c5",
+        "chatSessionId": "sess_4d376e08-5ace-4090-a017-c99481bb1ab5",
+        "timestamp": 1796033909868
+      }
+    ],
+    "10.1 Add `magicNumber` to `FileEntry` and implement `detectUnexpectedBinary(files, now)` in `eye.ts`": [
+      {
+        "executionId": "35585d2f-feb7-41db-9603-9e415c943ecd",
+        "chatSessionId": "sess_67ecd7e4-a54c-472d-b8be-800618207b35",
+        "timestamp": 1796033978462
+      },
+      {
+        "executionId": "35585d2f-feb7-41db-9603-9e415c943ecd",
+        "chatSessionId": "sess_67ecd7e4-a54c-472d-b8be-800618207b35",
+        "timestamp": 1796034024991
+      }
+    ],
+    "10.2 Add first-bytes sniffing to `readFixtureFiles` in `eye.ts`": [
+      {
+        "executionId": "3ba15d3d-cb9e-4139-a7e5-0dde43999651",
+        "chatSessionId": "sess_0f425103-ee8c-44a8-8137-4c1631ff5a92",
+        "timestamp": 1796034036296
+      },
+      {
+        "executionId": "3ba15d3d-cb9e-4139-a7e5-0dde43999651",
+        "chatSessionId": "sess_0f425103-ee8c-44a8-8137-4c1631ff5a92",
+        "timestamp": 1796034097399
+      }
+    ],
+    "10.3 Write unit tests for unexpected binaries in `eye.test.ts`": [
+      {
+        "executionId": "474a8c51-0005-4756-9bb4-3cccde0b6ba2",
+        "chatSessionId": "sess_4651fff0-1025-4082-99de-c21171c673e1",
+        "timestamp": 1796034109529
+      },
+      {
+        "executionId": "474a8c51-0005-4756-9bb4-3cccde0b6ba2",
+        "chatSessionId": "sess_4651fff0-1025-4082-99de-c21171c673e1",
+        "timestamp": 1796034157206
+      }
+    ],
+    "10. Unexpected binary detection": [
+      {
+        "executionId": "474a8c51-0005-4756-9bb4-3cccde0b6ba2",
+        "chatSessionId": "sess_4651fff0-1025-4082-99de-c21171c673e1",
+        "timestamp": 1796034157319
+      }
+    ],
+    "11.1 Write the property test for Property 7": [
+      {
+        "executionId": "f4cc8723-6083-4c92-8ee8-9bc20825f714",
+        "chatSessionId": "sess_3151a5d8-858b-45dc-b8ee-e917ad3d9f1f",
+        "timestamp": 1796034293501
+      },
+      {
+        "executionId": "22e983c3-1e9f-4420-ba71-a9969954cc16",
+        "chatSessionId": "sess_9b07a495-106e-4910-8cef-731866c6fd36",
+        "timestamp": 1796034315311
+      },
+      {
+        "executionId": "22e983c3-1e9f-4420-ba71-a9969954cc16",
+        "chatSessionId": "sess_9b07a495-106e-4910-8cef-731866c6fd36",
+        "timestamp": 1796034383228
+      }
+    ],
+    "11.2 Write the property test for Property 8": [
+      {
+        "executionId": "96fc3f87-3f9f-41b8-8ad3-1b03bcf2b8d2",
+        "chatSessionId": "sess_3b747e51-8f8b-494d-8d3b-b5fb8951fe21",
+        "timestamp": 1796034390859
+      },
+      {
+        "executionId": "96fc3f87-3f9f-41b8-8ad3-1b03bcf2b8d2",
+        "chatSessionId": "sess_3b747e51-8f8b-494d-8d3b-b5fb8951fe21",
+        "timestamp": 1796034498948
+      }
+    ],
+    "11.4 Write the property test for Property 10": [
+      {
+        "executionId": "16251294-b2e6-4ae8-873b-db5611164a70",
+        "chatSessionId": "sess_582aed08-f9d3-4c6d-90be-4ab5375c8f13",
+        "timestamp": 1796034773313
+      },
+      {
+        "executionId": "16251294-b2e6-4ae8-873b-db5611164a70",
+        "chatSessionId": "sess_582aed08-f9d3-4c6d-90be-4ab5375c8f13",
+        "timestamp": 1796034831153
+      }
+    ],
+    "11. Write Milestone 2 property tests in `eye.property.test.ts`": [
+      {
+        "executionId": "7e38e7dd-bb7f-40cc-9e55-fe5ed1fa0de3",
+        "chatSessionId": "sess_52eb8077-9140-438c-a68d-c3ed84d5ffee",
+        "timestamp": 1796034891699
+      }
+    ],
+    "12. END OF MILESTONE 2: STOP": [
+      {
+        "executionId": "a9675d1e-5137-4b9c-80b3-0a94acc1c90e",
+        "chatSessionId": "sess_31c28ef3-b618-42c9-a6c8-343708554b9d",
+        "timestamp": 1796034904618
+      },
+      {
+        "executionId": "a9675d1e-5137-4b9c-80b3-0a94acc1c90e",
+        "chatSessionId": "sess_31c28ef3-b618-42c9-a6c8-343708554b9d",
+        "timestamp": 1796034933393
       }
     ]
   }

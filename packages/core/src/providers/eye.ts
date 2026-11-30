@@ -1,5 +1,6 @@
 import type { Dirent } from 'node:fs';
-import { lstat, readdir, readFile } from 'node:fs/promises';
+import { lstat, open, readdir, readFile } from 'node:fs/promises';
+import type { FileHandle } from 'node:fs/promises';
 import { dirname, join, relative, resolve, sep } from 'node:path';
 import type {
   CheckContext,
@@ -289,6 +290,144 @@ function detectNetwork(files: FileEntry[], now: Date): Signal[] {
   ];
 }
 
+// Secret locations are matched as whole path segments so `config.ssh` or `ssh-keygen` never match.
+const SECRET_ACCESS_PATTERNS: RegExp[] = [
+  /(?:^|[\s'"`/\\,(+])\.(?:ssh|aws)(?=$|[/\\'"`,)+\s])/,
+  /(?:^|[\s'"`/\\,(+])\.npmrc(?![\w$-])/,
+  // The whole environment enumerated or serialized: the usual shape of a secret dump.
+  // Single reads (`process.env.NODE_ENV`, `process.env['X']`), destructuring
+  // (`const { HOME } = process.env`) and passing the environment to a child process
+  // (`env: { ...process.env }`) are common in healthy packages and do not match.
+  /\bJSON\.stringify\s*\(\s*process\.env\s*[,)]/,
+  /\bObject\.(?:keys|values|entries|getOwnPropertyNames)\s*\(\s*process\.env\s*\)/,
+  /\bfor\s*\(\s*(?:const|let|var)?\s*[\w$]+\s+in\s+process\.env\s*\)/,
+];
+
+// Emits one signal for the whole package, with one path:line evidence item per matching line.
+// Evidence holds locations only, never the text of the line or of any file.
+function detectSecretAccess(files: FileEntry[], now: Date): Signal[] {
+  const observedAt = now.toISOString();
+  const evidence: Signal['evidence'] = [];
+  for (const file of files) {
+    if (!JS_EXTENSION.test(file.path)) continue;
+    const lines = stripComments(file.text).split('\n');
+    for (let index = 0; index < lines.length; index += 1) {
+      if (evidence.length >= MAX_EVIDENCE_ITEMS) break;
+      const line = lines[index] as string;
+      if (!SECRET_ACCESS_PATTERNS.some((pattern) => pattern.test(line))) continue;
+      evidence.push({
+        label: 'secret access',
+        value: `${safeEvidenceText(file.path)}:${index + 1}`,
+        source: safeEvidenceText(file.path),
+        observedAt,
+      });
+    }
+    if (evidence.length >= MAX_EVIDENCE_ITEMS) break;
+  }
+  if (evidence.length === 0) return [];
+  return [
+    {
+      id: 'eye.secret_access',
+      organ: 'eye',
+      strength: SIGNAL_STRENGTH['eye.secret_access'],
+      summary: 'This package contains code that reads SSH keys, cloud credentials, npm tokens or environment secrets.',
+      evidence,
+    },
+  ];
+}
+
+// Pattern A: eval wrapping a decode call.
+const ENCODED_EVAL_PATTERN = /\b(?:eval|Function)\s*\([^)]*\b(?:Buffer\.from|atob|fromCharCode)\b/;
+// Pattern C (added after review): real obfuscated code keeps its payload in a string,
+// so a quoted string of more than MAX_OBFUSCATED_LINE_LENGTH base64 or hex characters
+// counts too. Data URIs ("data:...;base64,") do not match because of their prefix.
+const ENCODED_STRING_PATTERN = new RegExp(
+  `(['"\`])[A-Za-z0-9+/=]{${MAX_OBFUSCATED_LINE_LENGTH + 1},}\\1`,
+);
+// Pattern B: base64/hex alphabet only. No whitespace, `;`, `{` or `}` is allowed, so plain
+// minified JS (which still has those tokens) never matches.
+const ENCODED_LINE_PATTERN = /^[A-Za-z0-9+/=]+$/;
+
+// A base64 line can contain "//", which the comment stripper would blank. Pattern B therefore
+// reads the raw line, unless the stripper found nothing but a comment there.
+function isEncodedBlob(raw: string, stripped: string): boolean {
+  if (raw.length <= MAX_OBFUSCATED_LINE_LENGTH) return false;
+  const trimmed = raw.trim();
+  if (trimmed.length <= MAX_OBFUSCATED_LINE_LENGTH) return false;
+  if (stripped.trim() === '') return false;
+  return ENCODED_LINE_PATTERN.test(trimmed);
+}
+
+// Emits one signal for the whole package, with one path:line evidence item per matching line.
+// Evidence holds locations only, never the text of the line or of any file.
+function detectObfuscation(files: FileEntry[], now: Date): Signal[] {
+  const observedAt = now.toISOString();
+  const evidence: Signal['evidence'] = [];
+  for (const file of files) {
+    if (!JS_EXTENSION.test(file.path)) continue;
+    const rawLines = file.text.split('\n');
+    const lines = stripComments(file.text).split('\n');
+    for (let index = 0; index < lines.length; index += 1) {
+      if (evidence.length >= MAX_EVIDENCE_ITEMS) break;
+      const line = lines[index] as string;
+      const raw = rawLines[index] as string;
+      if (
+        !ENCODED_EVAL_PATTERN.test(line) &&
+        !isEncodedBlob(raw, line) &&
+        !(line.length > MAX_OBFUSCATED_LINE_LENGTH && ENCODED_STRING_PATTERN.test(line))
+      ) {
+        continue;
+      }
+      evidence.push({
+        label: 'obfuscated code',
+        value: `${safeEvidenceText(file.path)}:${index + 1}`,
+        source: safeEvidenceText(file.path),
+        observedAt,
+      });
+    }
+    if (evidence.length >= MAX_EVIDENCE_ITEMS) break;
+  }
+  if (evidence.length === 0) return [];
+  return [
+    {
+      id: 'eye.obfuscation',
+      organ: 'eye',
+      strength: SIGNAL_STRENGTH['eye.obfuscation'],
+      summary: 'This package contains encoded code that is decoded and run, which hides what it does.',
+      evidence,
+    },
+  ];
+}
+
+const BINARY_EXTENSION = /\.(?:exe|dll|so|dylib|node)$/i;
+const BINARY_MAGIC = new Set(['ELF', 'PE', 'MACHO']);
+
+// Looks only at the path and the sniffed magic number, never at `text`.
+// Emits one signal for the whole package, with one evidence item per binary file.
+function detectUnexpectedBinary(files: FileEntry[], now: Date): Signal[] {
+  const observedAt = now.toISOString();
+  const evidence: Signal['evidence'] = [];
+  for (const file of files) {
+    if (evidence.length >= MAX_EVIDENCE_ITEMS) break;
+    const isBinary =
+      BINARY_EXTENSION.test(file.path) ||
+      (file.magicNumber !== undefined && BINARY_MAGIC.has(file.magicNumber));
+    if (!isBinary) continue;
+    const path = safeEvidenceText(file.path);
+    evidence.push({ label: 'binary file', value: path, source: path, observedAt });
+  }
+  if (evidence.length === 0) return [];
+  return [
+    {
+      id: 'eye.unexpected_binary',
+      organ: 'eye',
+      strength: SIGNAL_STRENGTH['eye.unexpected_binary'],
+      summary: 'This package ships compiled binary files.',
+      evidence,
+    },
+  ];
+}
+
 // A normalized name is used as a folder name, so it must not be able to leave the
 // `eye/` fixtures folder: no parent segments, no path separators, no NUL, not empty.
 function isSafeFixtureName(name: string): boolean {
@@ -330,6 +469,53 @@ async function readTextFile(file: string): Promise<string | undefined> {
   }
 }
 
+const TEXT_EXTENSION = /\.(?:js|cjs|mjs|json|md|txt|ts|cts|mts|jsx|tsx|yml|yaml|html|css|map)$/i;
+
+// Magic numbers of native executables, compared on the first 4 bytes only.
+function magicFromBytes(b: Uint8Array): FileEntry['magicNumber'] {
+  if (b.length >= 4 && b[0] === 0x7f && b[1] === 0x45 && b[2] === 0x4c && b[3] === 0x46) return 'ELF';
+  if (b.length >= 2 && b[0] === 0x4d && b[1] === 0x5a) return 'PE';
+  if (b.length >= 4) {
+    const word = ((b[0] as number) << 24) | ((b[1] as number) << 16) | ((b[2] as number) << 8) | (b[3] as number);
+    if ([0xfeedface, 0xcefaedfe, 0xfeedfacf, 0xcffaedfe].includes(word >>> 0)) return 'MACHO';
+  }
+  return undefined;
+}
+
+// Reads only the first 4 bytes of a regular file. Never parses or runs it.
+// Returns undefined when the file cannot be read, so the caller skips it.
+async function sniffMagic(file: string): Promise<{ magic: FileEntry['magicNumber'] } | undefined> {
+  let handle: FileHandle | undefined;
+  try {
+    const info = await lstat(file);
+    if (!info.isFile()) return undefined;
+    handle = await open(file, 'r');
+    const buffer = Buffer.alloc(4);
+    const { bytesRead } = await handle.read(buffer, 0, 4, 0);
+    return { magic: magicFromBytes(buffer.subarray(0, bytesRead)) };
+  } catch {
+    return undefined;
+  } finally {
+    await handle?.close().catch(() => undefined);
+  }
+}
+
+// Reads one file into an entry. Known text extensions are read as text. Other files are
+// sniffed first: native executables get no text, the rest are read as text as before.
+async function readEntry(full: string, path: string): Promise<FileEntry | undefined> {
+  if (TEXT_EXTENSION.test(path)) {
+    const text = await readTextFile(full);
+    return text === undefined ? undefined : { path, text };
+  }
+  const sniffed = await sniffMagic(full);
+  if (sniffed === undefined) return undefined;
+  if (sniffed.magic !== undefined) return { path, text: '', magicNumber: sniffed.magic };
+  // Binary extensions are flagged by path alone, so keep them even when not valid text.
+  if (BINARY_EXTENSION.test(path)) return { path, text: '' };
+  const text = await readTextFile(full);
+  return text === undefined ? undefined : { path, text };
+}
+
 // Depth-first walk in a stable (sorted) order so results are reproducible.
 // Symlinks are skipped, never followed. Stops once MAX_FILES files are collected
 // or `isExpired` reports the time limit has passed (checked before each entry).
@@ -354,9 +540,8 @@ async function walkFolder(
     if (entry.isDirectory()) {
       await walkFolder(root, full, out, isExpired);
     } else if (entry.isFile()) {
-      const text = await readTextFile(full);
-      if (text === undefined) continue;
-      out.push({ path: relative(root, full).split(sep).join('/'), text });
+      const entryFile = await readEntry(full, relative(root, full).split(sep).join('/'));
+      if (entryFile !== undefined) out.push(entryFile);
     }
   }
 }
@@ -378,7 +563,13 @@ export async function readFixtureFiles(
 }
 
 export function scanFiles(files: FileEntry[], now: Date): Signal[] {
-  return [...detectInstallScript(files, now), ...detectNetwork(files, now)];
+  return [
+    ...detectInstallScript(files, now),
+    ...detectNetwork(files, now),
+    ...detectSecretAccess(files, now),
+    ...detectObfuscation(files, now),
+    ...detectUnexpectedBinary(files, now),
+  ];
 }
 
 export const eyeProvider: SignalProvider = {
