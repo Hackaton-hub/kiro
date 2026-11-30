@@ -16,4 +16,4 @@ Vulnerability databases only know about packages that exist and were reported. A
 
 ## How it was run
 
-A small script read the harvest cache in `.local/seance/`, kept the names with `exists: false`, sent one OSV batch query and one deps.dev lookup per name, and printed counts only.
+A small script read the harvest cache in `.local/seance/`, kept the names with `exists: false`, sent one OSV batch query and one deps.dev lookup per name, and printed counts only. For Phantom Imports, a second script ran `registryProvider` then `judge` on the same 23 names, live against npm and PyPI: 23 × BLOCK · GHOST.
