@@ -1,34 +1,53 @@
-// SPIKE 2: minimal endpoint over the bundled engine, to verify the Vercel path.
-// Replaced by the real adapter in task 9.4; must not be merged as is.
-import type { Ecosystem, PackageRef, Verdict, check as CheckFn } from "@phantom/core";
+// Thin adapter: loads the bundled engine and delegates everything to handleCheck.
+// Type-only imports from core: a value import would crash on Vercel.
+import type { check as CheckFn } from "@phantom/core";
 import type { normalize as NormalizeFn } from "@phantom/core/normalize";
+import { handleCheck } from "./_lib/handleCheck.js";
 
 interface Engine {
   check: typeof CheckFn;
   normalize: typeof NormalizeFn;
 }
 
-// A variable specifier keeps tsc from resolving the generated file;
-// vercel.json includeFiles ships it with the function.
-const ENGINE_PATH = "./_lib/engine/dist/engine.mjs";
-
-interface ApiRequest {
+interface Req {
   method?: string;
   body?: unknown;
 }
 
-interface ApiResponse {
-  status(code: number): ApiResponse;
-  json(body: unknown): void;
+interface Res {
+  status(code: number): Res;
+  setHeader(name: string, value: string): unknown;
+  send(body: string): unknown;
 }
 
-function isEcosystem(value: unknown): value is Ecosystem {
-  return value === "npm" || value === "pypi";
+// A variable specifier keeps tsc from resolving the generated file;
+// vercel.json includeFiles ships it with the function.
+const ENGINE_PATH = "./_lib/engine/dist/engine.mjs";
+
+let engine: Engine | undefined;
+
+async function loadEngine(): Promise<Engine> {
+  if (engine === undefined) {
+    // Assigned only on success, so a failed load is retried on the next request.
+    engine = (await import(ENGINE_PATH)) as Engine;
+  }
+  return engine;
 }
 
-export default async function handler(req: ApiRequest, res: ApiResponse): Promise<void> {
-  if (req.method !== "POST") {
-    res.status(405).json({ error: "Method not allowed" });
+function reply(res: Res, status: number, body: unknown): void {
+  res.setHeader("Content-Type", "application/json");
+  res.setHeader("Cache-Control", "no-store");
+  res.setHeader("X-Content-Type-Options", "nosniff");
+  if (status === 405) res.setHeader("Allow", "POST");
+  res.status(status).send(JSON.stringify(body));
+}
+
+export default async function handler(req: Req, res: Res): Promise<void> {
+  let loaded: Engine;
+  try {
+    loaded = await loadEngine();
+  } catch {
+    reply(res, 500, { error: "Check failed" });
     return;
   }
   let body: unknown;
@@ -37,14 +56,6 @@ export default async function handler(req: ApiRequest, res: ApiResponse): Promis
   } catch {
     body = undefined;
   }
-  const record = (typeof body === "object" && body !== null ? body : {}) as Record<string, unknown>;
-  const { ecosystem, name } = record;
-  if (!isEcosystem(ecosystem) || typeof name !== "string" || name.trim() === "") {
-    res.status(400).json({ error: "Invalid request" });
-    return;
-  }
-  const engine = (await import(ENGINE_PATH)) as Engine;
-  const ref: PackageRef = { ecosystem, name, normalizedName: engine.normalize(ecosystem, name), source: "web" };
-  const verdict: Verdict = await engine.check(ref, { now: new Date(), offline: false, timeoutMs: 4000 });
-  res.status(200).json(verdict);
+  const result = await handleCheck(req.method, body, { check: loaded.check, normalize: loaded.normalize });
+  reply(res, result.status, result.body);
 }

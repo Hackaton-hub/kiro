@@ -12,8 +12,9 @@ Delivery is phased. Milestone 1 (first night) delivers only the verdict card for
 - **Verdict**: The type imported from `@phantom/core` (`packages/core/src/types.ts`). It is never redefined in `apps/web`.
 - **Demo_Mode**: Mode where the Autopsy_Page reads Verdicts from `demo/verdicts/<ecosystem>__<name>.json` and makes no outgoing network call.
 - **Online_Mode**: Mode where the Autopsy_Page sends `POST /api/check` with `{ ecosystem, name }` and receives a Verdict. It is enabled only when the build sets `import.meta.env.VITE_PHANTOM_ONLINE` to exactly `"1"`. Every other build (flag unset, `"0"`, `"true"`, ...) is Demo_Mode.
-- **Check_Endpoint**: The Vercel Node function `api/check.ts` at the repository root. It is a thin adapter over `handleCheck` in `api/_lib/handleCheck.ts`, which calls `check` from `@phantom/core`.
-- **Handler**: The pure function `handleCheck(method, body, deps)` that returns `{ status, body }`. `deps.check` is injectable so tests use no network.
+- **Check_Endpoint**: The Vercel Node function `api/check.ts` at the repository root. It is a thin adapter over `handleCheck` in `api/_lib/handleCheck.ts`, which receives `check` and `normalize` from the Engine_Bundle.
+- **Handler**: The pure function `handleCheck(method, body, deps)` that returns `{ status, body }`. `deps` is `{ check, normalize }`, required and with no default value, so tests inject a stub `check` and use no network.
+- **Engine_Bundle**: The single file `api/_lib/engine/dist/engine.mjs`, built by `scripts/build-engine.mjs` from `api/_lib/engine/entry.ts`. It contains `check` and `normalize` from `@phantom/core` as plain JavaScript that Node runs without a TypeScript loader.
 - **Verdict_Card**: The block showing the action word, icon, color, headline, reasons and suggestion.
 - **Seam_Badge**: A "stitch" badge for one `Seam` of the Verdict, showing the display name of its organ and its two `worlds`, for example `Eye · static code analysis × package install scripts`. The only place organ names appear.
 - **Organ_Display_Name**: The fixed display name of an organ in a Seam_Badge: registry → Registry, osv → OSV, name → Name, grimoire → Grimoire, ledger → Ledger, clock → Clock, medium → Medium, eye → Eye.
@@ -225,11 +226,11 @@ The page is served with `style-src 'self'` (see `vercel.json`). Inline styles ar
 #### Acceptance Criteria
 
 1. THE Check_Endpoint SHALL be `api/check.ts`, a thin adapter that reads the request, calls the Handler and writes `{ status, body }` to the response. All decisions SHALL live in `handleCheck` in `api/_lib/handleCheck.ts`.
-2. THE Handler SHALL take `deps.check`, defaulting to `check` from `@phantom/core`, so tests inject a stub and use no network.
+2. THE Handler SHALL take a required `deps` argument `{ check, normalize }` with no default value, and no file in `api/` SHALL make a value import from `@phantom/core` or `@phantom/core/normalize` (type-only imports are allowed), except `api/_lib/engine/entry.ts`, the only source of the Engine_Bundle. Tests inject `normalize` from `@phantom/core/normalize` and a stub `check`, and use no network.
 3. IF the method is not POST, THEN THE Handler SHALL return status 405 with a generic message.
 4. IF the body is not a JSON object, or its `ecosystem` is not `"npm"` or `"pypi"`, or its `name` is not a string of 1 to 214 characters, THEN THE Handler SHALL return status 400 with a generic message that does not repeat the input.
 5. IF `normalize(ecosystem, name)` returns an empty string, THEN THE Handler SHALL return status 400 as in criterion 14.4 and SHALL NOT call `check`.
-6. THE Handler SHALL build the `PackageRef` with `normalize` from `@phantom/core/normalize`: `name` as received, `normalizedName` from `normalize`, `source` `"web"`.
+6. THE Handler SHALL build the `PackageRef` with `deps.normalize`: `name` as received, `normalizedName` from `normalize`, `source` `"web"`.
 7. THE Handler SHALL call `check` with `now` set to the current time, `offline` false, `timeoutMs` 4000 and no `fixturesDir`. As a result the Medium never contacts Groq and nothing is written to disk.
 8. WHEN `check` returns, THE Handler SHALL return status 200 with the Verdict unchanged as the body.
 9. IF `check` throws, THEN THE Handler SHALL return status 500 with a generic message, with no stack trace and no error text.
@@ -237,4 +238,7 @@ The page is served with `style-src 'self'` (see `vercel.json`). Inline styles ar
 11. THE Check_Endpoint and the Handler SHALL NOT log the request body or any part of it.
 12. FOR ALL request bodies, THE Handler SHALL NOT throw, and SHALL NOT return an ALLOW action that `check` did not return. Every non-200 body SHALL contain no Verdict.
 13. THE Check_Endpoint SHALL install, import or execute no analysed package.
-14. THE file `vercel.json` SHALL declare `"functions": { "api/check.ts": { "includeFiles": "{data,grimoire}/**", "maxDuration": 20 } }` and SHALL keep its existing headers unchanged. The CSP `connect-src 'self'` already covers `/api/check`.
+14. THE file `vercel.json` SHALL declare `"installCommand": "pnpm install --frozen-lockfile && node scripts/build-engine.mjs"` and `"functions": { "api/check.ts": { "includeFiles": "{data,grimoire,api/_lib/engine/dist}/**", "maxDuration": 20 } }`, and SHALL keep its existing headers unchanged. The CSP `connect-src 'self'` already covers `/api/check`.
+15. THE Engine_Bundle SHALL be built at install time, before any Vercel build step, SHALL NOT be committed (the `dist/` folder is git-ignored), and SHALL run under Node alone, with no `tsx`, no Vitest and no TypeScript loader.
+16. THE Engine_Bundle SHALL stay exactly four folders below the repository root, so that the Grimoire path `../../../../grimoire/grimoire.json` computed from `import.meta.url` resolves to `grimoire/grimoire.json` at the root. The Clock and the Grimoire SHALL find their data files from the bundle on Vercel.
+17. THE Check_Endpoint SHALL load the Engine_Bundle with a dynamic import, once, and IF the bundle fails to load, THEN THE Check_Endpoint SHALL return status 500 with the generic message `Check failed`, with no error text and no path.

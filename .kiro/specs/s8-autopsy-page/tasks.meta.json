@@ -1,5 +1,14 @@
 {
-  "pbtResults": {},
+  "pbtResults": {
+    "9.8 Write property test for the handler": {
+      "status": "passed",
+      "lastRunTimestamp": 1796055497385
+    },
+    "9.16 Write property test for the page": {
+      "status": "passed",
+      "lastRunTimestamp": 1796056313751
+    }
+  },
   "executionHistory": {
     "1. Set up apps/web": [
       {
@@ -767,6 +776,217 @@
         "executionId": "c55a8a6a-8434-4a69-9536-c0769e148b8b",
         "chatSessionId": "sess_03aa66ad-4172-4d9f-ad71-fd5a8312de4a",
         "timestamp": 1796052088340
+      }
+    ],
+    "9.2 Implement `parseCheckBody` in `api/_lib/handleCheck.ts`": [
+      {
+        "executionId": "87638f0a-688e-4b85-a909-40bf7611366c",
+        "chatSessionId": "sess_8a03aab5-2c33-4308-ade1-1b0e5a5225fe",
+        "timestamp": 1796054990142
+      },
+      {
+        "executionId": "87638f0a-688e-4b85-a909-40bf7611366c",
+        "chatSessionId": "sess_8a03aab5-2c33-4308-ade1-1b0e5a5225fe",
+        "timestamp": 1796055092381
+      }
+    ],
+    "9.3 Implement `handleCheck` in `api/_lib/handleCheck.ts`": [
+      {
+        "executionId": "e529c3ad-21a4-4810-9180-41a9ab9fd765",
+        "chatSessionId": "sess_b0aae54c-4f4b-43c8-a29b-277c0fe2477a",
+        "timestamp": 1796055102477
+      },
+      {
+        "executionId": "e529c3ad-21a4-4810-9180-41a9ab9fd765",
+        "chatSessionId": "sess_b0aae54c-4f4b-43c8-a29b-277c0fe2477a",
+        "timestamp": 1796055139943
+      }
+    ],
+    "9.4 Replace `api/check.ts` with the thin adapter": [
+      {
+        "executionId": "801bc7b3-b657-4594-a314-b460a664aade",
+        "chatSessionId": "sess_9940a6be-543f-45f2-986d-7399009ffb6e",
+        "timestamp": 1796055150150
+      },
+      {
+        "executionId": "801bc7b3-b657-4594-a314-b460a664aade",
+        "chatSessionId": "sess_9940a6be-543f-45f2-986d-7399009ffb6e",
+        "timestamp": 1796055195458
+      }
+    ],
+    "9.5 Add `api/**/*.test.ts` to `include` in `vitest.config.ts`": [
+      {
+        "executionId": "7fbde59a-8f9c-47fc-90d7-2379f117a075",
+        "chatSessionId": "sess_819ff24d-9b93-4868-88d1-7b8b39aaf2ff",
+        "timestamp": 1796055235033
+      },
+      {
+        "executionId": "7fbde59a-8f9c-47fc-90d7-2379f117a075",
+        "chatSessionId": "sess_819ff24d-9b93-4868-88d1-7b8b39aaf2ff",
+        "timestamp": 1796055289904
+      }
+    ],
+    "9.6 Add `\"api\"` to `include` in `tsconfig.json`": [
+      {
+        "executionId": "1087ec71-8c44-4705-887c-79021f2ac537",
+        "chatSessionId": "sess_908f3d4b-8db1-46fb-8895-d99e8ba7878a",
+        "timestamp": 1796055300044
+      },
+      {
+        "executionId": "1087ec71-8c44-4705-887c-79021f2ac537",
+        "chatSessionId": "sess_908f3d4b-8db1-46fb-8895-d99e8ba7878a",
+        "timestamp": 1796055346072
+      }
+    ],
+    "9.7 Write unit tests in `api/_lib/handleCheck.test.ts`": [
+      {
+        "executionId": "c952f209-6302-4221-a817-1a2bcb7f6b6c",
+        "chatSessionId": "sess_0ccce866-bd3d-4c0b-b07c-cad7a8201809",
+        "timestamp": 1796055353791
+      },
+      {
+        "executionId": "c952f209-6302-4221-a817-1a2bcb7f6b6c",
+        "chatSessionId": "sess_0ccce866-bd3d-4c0b-b07c-cad7a8201809",
+        "timestamp": 1796055428722
+      }
+    ],
+    "9.8 Write property test for the handler": [
+      {
+        "executionId": "67595a24-4f80-40eb-8f9b-8c315f7a18e3",
+        "chatSessionId": "sess_fd61d3b4-e3a9-4c42-8fca-59c11369b425",
+        "timestamp": 1796055444404
+      },
+      {
+        "executionId": "67595a24-4f80-40eb-8f9b-8c315f7a18e3",
+        "chatSessionId": "sess_fd61d3b4-e3a9-4c42-8fca-59c11369b425",
+        "timestamp": 1796055508486
+      }
+    ],
+    "9.9 Write smoke tests in `api/_lib/apiSafety.test.ts`": [
+      {
+        "executionId": "1839c2f7-2c67-467e-b123-b93b184d36a0",
+        "chatSessionId": "sess_4211c3d8-8f46-464a-bf13-a07137906d17",
+        "timestamp": 1796055518945
+      },
+      {
+        "executionId": "1839c2f7-2c67-467e-b123-b93b184d36a0",
+        "chatSessionId": "sess_4211c3d8-8f46-464a-bf13-a07137906d17",
+        "timestamp": 1796055641406
+      }
+    ],
+    "9.10 Implement `isOnlineMode` and `ONLINE_TIMEOUT_MS` in `apps/web/src/onlineClient.ts`": [
+      {
+        "executionId": "99910de2-d287-40e2-890c-51956636e56b",
+        "chatSessionId": "sess_67d4cc91-d040-4e3b-99b0-68843ce109ec",
+        "timestamp": 1796055653396
+      },
+      {
+        "executionId": "99910de2-d287-40e2-890c-51956636e56b",
+        "chatSessionId": "sess_67d4cc91-d040-4e3b-99b0-68843ce109ec",
+        "timestamp": 1796055710355
+      }
+    ],
+    "9.11 Implement `fetchVerdict` in `apps/web/src/onlineClient.ts`": [
+      {
+        "executionId": "efbf8030-3814-4ea6-9db1-71d18c22dc42",
+        "chatSessionId": "sess_ce06241c-9d41-4a56-a0a4-4bc9c990a378",
+        "timestamp": 1796055723930
+      },
+      {
+        "executionId": "efbf8030-3814-4ea6-9db1-71d18c22dc42",
+        "chatSessionId": "sess_ce06241c-9d41-4a56-a0a4-4bc9c990a378",
+        "timestamp": 1796055774190
+      }
+    ],
+    "9.12 Add the online path to `apps/web/src/main.ts`": [
+      {
+        "executionId": "760520b0-112b-4f0d-bcdd-ac57365e4832",
+        "chatSessionId": "sess_e41d2ccb-29be-4b4e-b8e7-a90db5391531",
+        "timestamp": 1796055783421
+      },
+      {
+        "executionId": "760520b0-112b-4f0d-bcdd-ac57365e4832",
+        "chatSessionId": "sess_e41d2ccb-29be-4b4e-b8e7-a90db5391531",
+        "timestamp": 1796055837423
+      }
+    ],
+    "9.13 Document the flag in `.env.example`": [
+      {
+        "executionId": "e8397f9b-6076-4108-b427-a93c3038818b",
+        "chatSessionId": "sess_f95f5efa-e688-4405-aa55-0d1e40a211a2",
+        "timestamp": 1796055847321
+      },
+      {
+        "executionId": "e8397f9b-6076-4108-b427-a93c3038818b",
+        "chatSessionId": "sess_f95f5efa-e688-4405-aa55-0d1e40a211a2",
+        "timestamp": 1796055889634
+      }
+    ],
+    "9.14 Write unit tests in `apps/web/test/onlineClient.test.ts`": [
+      {
+        "executionId": "12f38a66-48c2-4c71-bd44-2ea227ba3b28",
+        "chatSessionId": "sess_f33634d0-6846-476a-a94e-107579d182c1",
+        "timestamp": 1796055898251
+      },
+      {
+        "executionId": "12f38a66-48c2-4c71-bd44-2ea227ba3b28",
+        "chatSessionId": "sess_f33634d0-6846-476a-a94e-107579d182c1",
+        "timestamp": 1796055943010
+      }
+    ],
+    "9.15 Write page tests in `apps/web/test/onlineMode.test.ts`": [
+      {
+        "executionId": "00c9759b-1bca-4a97-914a-485bca9b05bf",
+        "chatSessionId": "sess_64bc4293-885d-4def-b85e-66f78a26d74e",
+        "timestamp": 1796055971891
+      },
+      {
+        "executionId": "00c9759b-1bca-4a97-914a-485bca9b05bf",
+        "chatSessionId": "sess_64bc4293-885d-4def-b85e-66f78a26d74e",
+        "timestamp": 1796056156858
+      }
+    ],
+    "9.16 Write property test for the page": [
+      {
+        "executionId": "ca869e1a-bc3f-495c-95b4-ca3cb6c4b9ff",
+        "chatSessionId": "sess_b36dd612-aa7d-4133-af63-502a6666b1f0",
+        "timestamp": 1796056168035
+      },
+      {
+        "executionId": "ca869e1a-bc3f-495c-95b4-ca3cb6c4b9ff",
+        "chatSessionId": "sess_b36dd612-aa7d-4133-af63-502a6666b1f0",
+        "timestamp": 1796056322540
+      }
+    ],
+    "9.18 Write the bundle test in `api/_lib/engine/engine.test.ts`": [
+      {
+        "executionId": "432121bb-9b93-4ca8-953b-5f9cf4c55e83",
+        "chatSessionId": "sess_72c2788a-aff4-4c4b-8491-737ab046b281",
+        "timestamp": 1796056331905
+      },
+      {
+        "executionId": "432121bb-9b93-4ca8-953b-5f9cf4c55e83",
+        "chatSessionId": "sess_72c2788a-aff4-4c4b-8491-737ab046b281",
+        "timestamp": 1796056404458
+      }
+    ],
+    "9.17 **END OF MILESTONE 4: STOP**": [
+      {
+        "executionId": "872a06e2-204a-4f9e-8daf-13de84c86d87",
+        "chatSessionId": "sess_b9c52041-a385-4faa-89b8-734a05f68063",
+        "timestamp": 1796056428706
+      },
+      {
+        "executionId": "872a06e2-204a-4f9e-8daf-13de84c86d87",
+        "chatSessionId": "sess_b9c52041-a385-4faa-89b8-734a05f68063",
+        "timestamp": 1796056516345
+      }
+    ],
+    "9. Milestone 4: check endpoint (`api/check.ts`) and online mode in the page": [
+      {
+        "executionId": "872a06e2-204a-4f9e-8daf-13de84c86d87",
+        "chatSessionId": "sess_b9c52041-a385-4faa-89b8-734a05f68063",
+        "timestamp": 1796056516446
       }
     ]
   }
