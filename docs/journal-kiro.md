@@ -666,3 +666,49 @@ Surprise   : 1) Every test was green while the page could not be built for the
 Proof      : docs/preuves/2026-11-30-ange-s8-m2-checkpoint.png
              docs/preuves/2026-11-30-ange-s8-m2-badges.png
              docs/preuves/2026-11-30-ange-s8-m2-normalize.png
+
+## 2026-11-30 · Ange · [spec · PBT · deploy]
+Goal       : Milestone 4 of the autopsy page (S8): a Vercel function POST /api/check
+             that runs check() from @phantom/core, and an online mode of the page
+             that calls it, while demo mode stays fetch-free.
+In Kiro    : Existing S8 spec. Milestone 4 detailed in Spec mode, then updated a
+             second time after the spike (plan B). Tasks 9.1 to 9.18 run with
+             "Start task".
+             PR: [S8] feat: check endpoint and online mode (milestone 4)
+Result     : api/_lib/handleCheck.ts (pure: 405, 400, 500 "Check failed" with no
+             detail, 200 with the Verdict unchanged; ref built with normalize,
+             offline false, no fixturesDir so the Medium never calls Groq and
+             nothing is written to disk), api/check.ts (thin adapter, three
+             security headers), onlineClient.ts (POST /api/check, 15 s abort,
+             isVerdict check) and the online path in main.ts (stale responses
+             ignored, examples always demo). Online mode only when the build sets
+             VITE_PHANTOM_ONLINE to exactly "1" (Vercel Preview only for now).
+             Property 5: the handler never invents an ALLOW. Property 6: the page
+             shows ALLOW only for status 200 and a valid ALLOW Verdict.
+             Spike, as planned in task 9.1.4: the first preview crashed at startup
+             (ERR_MODULE_NOT_FOUND .../node_modules/@phantom/core/src/index.ts):
+             Vercel compiles api/*.ts but not the TypeScript of a workspace
+             package. Plan B, done by hand and checked locally before pushing:
+             scripts/build-engine.mjs bundles the engine with esbuild at install
+             time into api/_lib/engine/dist/engine.mjs, 4 folders deep so the
+             Grimoire path still resolves. No file in api/ value-imports
+             @phantom/core. Second preview: demo-healthy-lib BLOCK GHOST (940 ms
+             cold), left-pad ALLOW LIVING (306 ms), GET 405, bad JSON 400.
+             Fixed by hand in review: imports moved to the top of main.ts,
+             requirement labels in onlineClient.test.ts, the bundle test made
+             Windows-safe (pathToFileURL instead of "file://" + path).
+Measure    : 44.97 credits (214.26 -> 259.23) · 2 spec passes + 21 tasks ·
+             753 tests · 2 Vercel previews · 1 spike by hand
+Surprise   : 1) Every local test was green while the function could not start on
+             Vercel. Only the spike on a real preview showed it, which is why the
+             spec stopped at 9.1.4 before writing the rest.
+             2) Kiro tested its own "late response" case: submit A, submit B,
+             answer A last, and the page must still show B.
+             3) The first online run showed that the Judge only knows GHOST and
+             FOG: axios came back ALLOW with a decisive osv.malware signal. The
+             organs work; the Judge rules are missing. Online mode stays on
+             Preview until Cédric adds them (directives sent).
+Proof      : docs/preuves/2026-11-30-ange-s8-m4-spike1-startup-error.png
+             docs/preuves/2026-11-30-ange-s8-m4-spike.png
+             docs/preuves/2026-11-30-ange-s8-m4-online-example-no-fetch.png
+             docs/preuves/2026-11-30-ange-s8-m4-online-express.png
