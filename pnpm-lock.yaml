@@ -7,10 +7,17 @@ settings:
 importers:
 
   .:
+    dependencies:
+      '@phantom/core':
+        specifier: workspace:*
+        version: link:packages/core
     devDependencies:
       '@types/node':
         specifier: ^20.14.0
         version: 20.19.43
+      esbuild:
+        specifier: 0.21.5
+        version: 0.21.5
       fast-check:
         specifier: ^3.22.0
         version: 3.23.2

@@ -1,9 +1,15 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": null,
-  "installCommand": "pnpm install --frozen-lockfile",
+  "installCommand": "pnpm install --frozen-lockfile && node scripts/build-engine.mjs",
   "buildCommand": "pnpm --filter @phantom/web build",
   "outputDirectory": "apps/web/dist",
+  "functions": {
+    "api/check.ts": {
+      "includeFiles": "{data,grimoire,api/_lib/engine/dist}/**",
+      "maxDuration": 20
+    }
+  },
   "headers": [
     {
       "source": "/(.*)",

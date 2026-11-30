@@ -4,7 +4,9 @@
   "version": "0.0.0",
   "type": "module",
   "packageManager": "pnpm@9.15.9",
-  "engines": { "node": ">=20" },
+  "engines": {
+    "node": ">=20"
+  },
   "scripts": {
     "lint": "tsc -p tsconfig.json --noEmit",
     "test": "vitest run",
@@ -12,8 +14,12 @@
     "seance": "pnpm --filter @phantom/cli seance",
     "demo:build": "pnpm --filter @phantom/cli demo:build"
   },
+  "dependencies": {
+    "@phantom/core": "workspace:*"
+  },
   "devDependencies": {
     "@types/node": "^20.14.0",
+    "esbuild": "0.21.5",
     "fast-check": "^3.22.0",
     "tsx": "^4.19.0",
     "typescript": "^5.6.0",

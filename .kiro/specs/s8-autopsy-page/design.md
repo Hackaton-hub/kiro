@@ -593,6 +593,211 @@ import "./styles.css";
 | Typed name empty after `normalize` | `unknown` state (2.7) |
 | Typed name with case, spaces or `@version` | Found when the normalized name matches a demo file (2.5) |
 
+## Milestone 4 Design: online mode and check endpoint
+
+Milestone 4 adds one serverless function that runs the engine, and an online path in the page. Demo mode is untouched (Requirements 10 and 14).
+
+### Decisions
+
+- **One engine.** The function runs `check` from `@phantom/core`, through the Engine_Bundle (see "Engine bundle"). It reimplements no check and builds no verdict (technical rule "one engine").
+- **No value import from core in `api/`.** Vercel does not compile the TypeScript of `@phantom/core`, so a value import from `@phantom/core` or `@phantom/core/normalize` in any `api/` file crashes the function at startup. The only exception is `api/_lib/engine/entry.ts`, the source of the bundle. `handleCheck` receives `check` and `normalize` as a required `deps` argument.
+- **Thin adapter, pure handler.** `api/check.ts` only reads the request and writes the response. `api/_lib/handleCheck.ts` holds the logic as a pure function with an injectable `check`, so no test touches the network. The `_lib` folder starts with an underscore, so Vercel does not publish it as a route.
+- **Same origin.** The page calls `/api/check` on its own origin. CSP `connect-src 'self'` already allows it, so `vercel.json` headers stay as they are. No CORS header is needed.
+- **Build-time flag.** Online mode exists only when `import.meta.env.VITE_PHANTOM_ONLINE === "1"` at build. Any other value is demo mode, so Property 1 stays true for every default build. No runtime switch exists.
+- **No fixtures on the server.** The context has no `fixturesDir`. The Medium returns nothing without it, so it never contacts Groq and nothing is written to disk.
+- **Fail-safe.** Every failure path of the page ends in the existing `error` state. Only a status 200 with a body accepted by `isVerdict` can reach the `verdict` state, so a failure can never show ALLOW (Requirement 10.3, 10.11).
+- **Reuse, no new guard.** The page validates the response with the existing `isVerdict` from `demoStore.ts`. It already checks `action`, `diagnosis`, `headline`, and that `reasons`, `signals` and `seams` are arrays.
+- **No `@vercel/node` dependency.** `api/check.ts` types the request and response with two small local interfaces, so `pnpm lint` needs no extra package.
+
+### Spike outcome (task 9.1)
+
+Spike 1 failed: on Vercel, `POST /api/check` crashed at startup with `ERR_MODULE_NOT_FOUND: Cannot find module '/var/task/node_modules/@phantom/core/src/index.ts' imported from /var/task/api/check.js`. Vercel compiles `api/*.ts` but not the TypeScript of `@phantom/core`, a monorepo package that sits in `node_modules`. Node alone fails locally too, because the internal imports (`./types.js`) point at `.ts` files. Evidence: `docs/preuves/2026-11-30-ange-s8-m4-spike1-startup-error.png`.
+
+Spike 2, done by hand and kept on the branch, fixed it with the Engine bundle below. On the Vercel preview: `demo-healthy-lib` gave 200 BLOCK GHOST (940 ms cold start, the real registry has no such package), `left-pad` gave 200 ALLOW LIVING (306 ms), `GET` gave 405, and an invalid body gave 400 with no stack trace. Evidence: `docs/preuves/2026-11-30-ange-s8-m4-spike.png`. No plan B is needed.
+
+### Engine bundle
+
+**Why.** The function must run `check` from `@phantom/core`, and Vercel cannot run that package as TypeScript source. The engine is therefore bundled into one JavaScript file at install time.
+
+**Parts.**
+
+- `api/_lib/engine/entry.ts` re-exports `check` from `@phantom/core` and `normalize` from `@phantom/core/normalize`. It is the only file in `api/` with a value import from core.
+- `scripts/build-engine.mjs` bundles `entry.ts` with esbuild (root devDependency `0.21.5`) into `api/_lib/engine/dist/engine.mjs`. The `dist/` folder is git-ignored, so the bundle is never committed.
+- `api/check.ts` loads the bundle with a dynamic `import()`. The path sits in a constant (`ENGINE_PATH`), so the Vercel compiler does not try to resolve it. Types come from `import type` only.
+
+**Path depth (four levels).** `engine.mjs` lives at `api/_lib/engine/dist/`, four folders below the repository root. `packages/core/src/seance/grimoireFile.ts` is also four folders below the root (`packages`, `core`, `src`, `seance`). The Grimoire provider builds its path as `new URL("../../../../grimoire/grimoire.json", import.meta.url)`. Once the code is inside the bundle, `import.meta.url` is the bundle URL, and the same four `..` still land on `grimoire/grimoire.json` at the root. Moving the bundle to a different depth would break the Grimoire. `engine.test.ts` (task 9.18) guards this.
+
+**installCommand.** `vercel.json` sets `"installCommand": "pnpm install --frozen-lockfile && node scripts/build-engine.mjs"`. The bundle is built right after the install, before any Vercel build step, so it exists when the function is packaged.
+
+**includeFiles.** `"includeFiles": "{data,grimoire,api/_lib/engine/dist}/**"` ships the Clock data, the Grimoire and the bundle with the function. The bundle is loaded by a dynamic import with a constant path, so Vercel's file tracing does not see it and it has to be listed.
+
+**Loading.** `api/check.ts` loads the bundle on the first request and keeps it in memory. If the load fails, the adapter answers 500 `Check failed` with no error text and no path (Requirement 14.17).
+
+### File layout (additions and changes)
+
+```
+api/
+├── check.ts                       thin Vercel adapter, loads the engine bundle (task 9.4)
+└── _lib/
+    ├── handleCheck.ts             parseCheckBody() and handleCheck(), no value import from core
+    ├── handleCheck.test.ts        unit tests
+    ├── handleCheck.property.test.ts   property 5
+    ├── apiSafety.test.ts          smoke: no console call, no body logging, no value import from core
+    └── engine/
+        ├── entry.ts               re-exports check and normalize (already on the branch)
+        ├── engine.test.ts         builds the bundle and runs it under plain Node (task 9.18)
+        └── dist/engine.mjs        built file, git-ignored
+
+scripts/
+└── build-engine.mjs               esbuild bundle of entry.ts (already on the branch)
+
+apps/web/
+├── src/
+│   ├── onlineClient.ts            isOnlineMode(), ONLINE_TIMEOUT_MS, fetchVerdict()
+│   └── main.ts                    online path, request source, stale response guard
+└── test/
+    ├── onlineClient.test.ts       unit tests
+    ├── onlineMode.test.ts         page tests (one fetch, loading, errors, timeout, demo isolation)
+    └── onlineMode.property.test.ts   property 6
+
+package.json         + "@phantom/core": "workspace:*" (so entry.ts resolves it), + esbuild 0.21.5 (devDependency)
+vercel.json          + "installCommand" and "functions" entry
+vitest.config.ts     + "api/**/*.test.ts"
+tsconfig.json        + "api"
+.env.example         + VITE_PHANTOM_ONLINE
+```
+
+`apps/web/src/render.ts` and the `PageState` type do not change: the `loading` ("Summoning…"), `error` and `verdict` states already exist.
+
+### api/_lib/handleCheck.ts
+
+```ts
+import type { CheckContext, Ecosystem, PackageRef, Verdict } from "@phantom/core";
+
+export interface CheckDeps {
+  check: (ref: PackageRef, ctx: CheckContext) => Promise<Verdict>;
+  normalize: (ecosystem: Ecosystem, name: string) => string;
+}
+export interface HandlerResult {
+  status: number;
+  body: Verdict | { error: string };
+}
+
+export const MAX_NAME_LENGTH = 214;
+
+export function parseCheckBody(body: unknown): { ecosystem: Ecosystem; name: string } | undefined;
+export async function handleCheck(
+  method: string | undefined,
+  body: unknown,
+  deps: CheckDeps,
+): Promise<HandlerResult>;
+```
+
+`handleCheck.ts` has only `import type` from `@phantom/core`. `deps` is required and has no default: a default would need a value import from core, which crashes on Vercel. Production passes the functions from the Engine_Bundle. Tests pass `normalize` from `@phantom/core/normalize` (tests run under Node, where that import is allowed) and a stub `check`.
+
+`handleCheck` is the only function with logic. Order of the rules:
+
+| Step | Condition | Result |
+|---|---|---|
+| 1 | `method !== "POST"` | `405`, `{ error: "Method not allowed" }` |
+| 2 | `parseCheckBody` returns `undefined` | `400`, `{ error: "Invalid request" }` |
+| 3 | `deps.normalize(ecosystem, name) === ""` | `400`, `{ error: "Invalid request" }`, `check` not called |
+| 4 | `deps.check(ref, ctx)` throws or rejects | `500`, `{ error: "Check failed" }` |
+| 5 | otherwise | `200`, the Verdict from `check`, unchanged |
+
+- `parseCheckBody` accepts only a non-null, non-array object whose `ecosystem` is `"npm"` or `"pypi"` and whose `name` is a string with 1 to 214 characters (`name.length`). Extra fields are ignored. It never throws, whatever the input type (string, number, `null`, array, object with getters is not a concern because the body is parsed JSON).
+- Messages are fixed strings. They never contain the input, an error message or a stack. The `catch` of step 4 does not read the caught value.
+- The ref: `{ ecosystem, name, normalizedName: deps.normalize(ecosystem, name), source: "web" }`. No `version`, no `rawCommand`, no `intent`.
+- The context: `{ now: new Date(), offline: false, timeoutMs: 4000 }`. No `fixturesDir`, no `model`.
+- Step 3 is not in the original rule list. A name such as `"   "` has 3 characters, passes step 2 and normalizes to an empty name, which no registry can answer. Rejecting it is the safe choice. Without it `check` would see an empty `normalizedName`.
+- The handler never adds, removes or edits a field of the Verdict, and never builds one itself. This is what makes Property 5 true.
+- The handler writes no log and touches no file.
+
+### api/check.ts
+
+```ts
+import type { CheckDeps } from "./_lib/handleCheck";
+import { handleCheck } from "./_lib/handleCheck";
+
+interface Req { method?: string; body?: unknown }
+interface Res {
+  status(code: number): Res;
+  setHeader(name: string, value: string): Res;
+  send(body: string): Res;
+}
+const ENGINE_PATH = "./_lib/engine/dist/engine.mjs";
+export default async function handler(req: Req, res: Res): Promise<void>;
+```
+
+- Loads the Engine_Bundle with `import(ENGINE_PATH)` on the first request and keeps the result in a module variable. The path is a constant so the compiler does not resolve it. A failed load is not kept, so the next request tries again. The module has no value import from `@phantom/core`.
+- If the load fails, it sends 500 `{ "error": "Check failed" }` with the same three headers, and no error text.
+- Reads `req.method`. Reads `req.body` inside a `try`. Vercel parses a JSON body into `req.body`, and an invalid JSON body may be rejected by the runtime or may throw when the property is read. A throw is treated as body `undefined`, which gives a 400 from the handler. The spike confirmed that an invalid body returns 400 with no stack trace.
+- Calls `handleCheck(req.method, body, { check, normalize })` with the two functions from the bundle, then sets the three headers, the status, and sends `JSON.stringify(result.body)`.
+- For status 405 it also sets `Allow: POST` (HTTP requires it). This is the only header beyond the three of Requirement 14.10.
+- No `console` call, no logging of `req`, `req.body` or errors.
+
+### vercel.json
+
+Add two keys, keep everything else:
+
+```json
+"installCommand": "pnpm install --frozen-lockfile && node scripts/build-engine.mjs",
+"functions": {
+  "api/check.ts": { "includeFiles": "{data,grimoire,api/_lib/engine/dist}/**", "maxDuration": 20 }
+}
+```
+
+`includeFiles` ships `data/clock.json`, `grimoire/*` and the bundle with the function. The Clock and Grimoire providers read their files from disk (`data/clock.json`, `grimoire/grimoire.json`). `maxDuration` 20 s is above the client timeout (15 s) and above the engine worst case: each provider is cut at `2 x timeoutMs` = 8 s by `check`. The root `package.json` gets `@phantom/core` as `workspace:*` so `entry.ts` can resolve it, and `esbuild` 0.21.5 as a devDependency; the lockfile is updated and committed. See "Engine bundle" for the reasons.
+
+### Page side
+
+`onlineClient.ts` (no DOM, no module state):
+
+```ts
+import type { Verdict } from "@phantom/core";
+
+export const ONLINE_TIMEOUT_MS = 15000;
+export function isOnlineMode(flag: unknown): boolean;   // flag === "1"
+export async function fetchVerdict(name: string, signal: AbortSignal): Promise<Verdict>; // throws on any failure
+```
+
+- `fetchVerdict` calls `fetch("/api/check", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ecosystem: "npm", name }), signal })`. The URL is a fixed relative path, so the request is same-origin.
+- It throws when `fetch` rejects, when `response.ok` is false or `response.status !== 200`, when the body is not JSON, and when `isVerdict` rejects the body. It returns the body only when all checks pass. The caller does not distinguish failure causes: all go to the same `error` state, so no error text from the server is ever shown.
+- The `import type` rule holds: only `Verdict` is imported from `@phantom/core`, as a type.
+
+`main.ts`:
+
+- `const ONLINE = isOnlineMode(import.meta.env.VITE_PHANTOM_ONLINE)`, read once when the module loads. Tests change it with `vi.stubEnv` and a fresh import (`vi.resetModules`).
+- State kept: `last = { name, source: "demo" | "online" }`, and `current: AbortController | undefined`.
+- Handlers:
+
+| Handler | Demo build | Online build |
+|---|---|---|
+| `onSubmit(name)` | demo lookup, as today | online request |
+| `onExample(name)` | demo lookup | demo lookup (10.8) |
+| `onSuggestion(name)` | demo lookup | same source as `last.source` (10.9) |
+| `onRetry()` | repeats `last` | repeats `last` with the same source (10.9) |
+
+- Online request: abort `current`, create a new `AbortController`, show `loading`, start a 15 s timer that calls `abort()`, call `fetchVerdict`. On success show `resolveVerdict(verdict)` (the same `verdictView`, `autopsyView`, `seamBadges` call as the demo path, extracted so both paths share it). On any failure show `{ kind: "error", message: "Could not reach the checker. Try again." }`. The timer is cleared in a `finally`.
+- Stale response guard: after each `await`, the code checks that its controller is still `current` and not aborted. If not, it returns without touching the page (10.7).
+- The demo path stays synchronous and calls no `fetch`. In a build without the flag the online branch is unreachable: `ONLINE` is false and the handlers take the demo path.
+
+### Error handling (milestone 4)
+
+| Situation | Page state | Server |
+|---|---|---|
+| Network failure, DNS, offline | `error` + Retry | n/a |
+| 15 s without answer | `error` + Retry (request aborted) | n/a |
+| Status 400, 405, 500 or any status other than 200 | `error` + Retry | generic `{ error }` body, never read by the page |
+| Status 200, body not JSON or not a valid Verdict | `error` + Retry | n/a |
+| Status 200, valid Verdict of any action | `verdict` | the Verdict from `check` |
+| Provider failure inside the engine | `verdict` (FOG or REVIEW from the Judge, never ALLOW) | `check` handles it |
+| `check` throws | `error` + Retry | 500 generic |
+| Engine bundle fails to load | `error` + Retry | 500 `Check failed`, no detail |
+| New submission while one is in flight | earlier request aborted, its result ignored | n/a |
+
+Server logs: none from our code. Vercel's own request log (method, path, status) is not under our control and does not include the body.
+
 ## Milestone Mapping
 
 Consistent with Requirement 11.
@@ -602,9 +807,9 @@ Consistent with Requirement 11.
 | 1 | Requirements 1, 2 (except 2.5), 3 (except 3.7, 3.8, badges, house), 7, 8, 9 (except 9.5, 9.6) | Everything above |
 | 2 | Requirements 4, 2.5, 2.7, 3.7, 3.8, 3.13, 9.5, 9.6 | New module `seamBadges`, `normalize` in the lookup, self-hosted fonts. See "Milestone 2 Design" |
 | 3 | Requirements 5, 6, 12, 13 | New modules `houseView`, `timelineView`, `chronology`, `autopsyView`, `houseSvg`, render functions, two fixtures and CSS. See "Milestone 3 Design" |
-| 4 | Requirement 10 | `submit` gains an async online path with `POST /api/check`. The demo path stays fetch-free |
+| 4 | Requirements 10, 14 | New `api/` function and handler, `vercel.json` functions entry, `onlineClient.ts`, online path in `main.ts`. The demo path stays fetch-free. See "Milestone 4 Design" |
 
-Milestones 1, 2 and 3 are detailed. Milestone 4 is a sketch.
+Milestones 1, 2, 3 and 4 are detailed.
 
 ## Correctness Properties
 
@@ -633,6 +838,18 @@ Milestones 1, 2 and 3 are detailed. Milestone 4 is a sketch.
 *For any* `Verdict`, the Text_Chronology contains every Evidence value of the five `eye.*` signals and every "training cutoff" and "first published" value of `clock.born_after_cutoff` that the Haunted_House and the Timeline display, verbatim and untruncated.
 
 **Validates: Requirements 5.2, 5.10, 6.1, 6.3, 6.4**
+
+### Property 5: The handler never invents an ALLOW
+
+*For any* request body (any JSON value, including non-objects, wrong types, missing fields and long strings) and any method, `handleCheck` SHALL NOT throw. When the returned body has `action` equal to `"ALLOW"`, it SHALL be the exact Verdict that the injected `check` returned. Every response with a status other than 200 SHALL have a body with no `action`.
+
+**Validates: Requirements 14.9, 14.12**
+
+### Property 6: The page shows ALLOW only for a valid ALLOW Verdict
+
+*For any* response of `/api/check` (any status, any body, including invalid JSON, a network failure and a timeout), the Autopsy_Page in Online_Mode SHALL show the ALLOW action word only when the status is 200 and the body is a valid Verdict whose action is ALLOW. In every other case it shows the `error` state.
+
+**Validates: Requirements 10.3, 10.11**
 
 ## Testing Strategy
 
@@ -701,3 +918,41 @@ Unit tests (examples):
 - `safeRendering.test.ts` (smoke, reads source files): none of `houseView.ts`, `timelineView.ts`, `chronology.ts`, `autopsyView.ts`, `houseSvg.ts` and `render.ts` contains `innerHTML`, `outerHTML`, `insertAdjacentHTML`, `setAttribute("style"` or `.style.`. `styles.css` has `font: inherit` inside a `button` rule, defines every class name used by `houseSvg.ts`, and contains no `animation`, `transition` or `@keyframes`. `houseSvg.ts` contains no `<animate`. The class names used by `render.ts` for the legend are also defined in `styles.css`.
 
 PBT is not used for CSS or for exact fixture contents. Those use example and smoke tests.
+
+### Milestone 4 tests
+
+Tools and rules are the same as above. No test uses the real network: `handleCheck` gets a stub `check`, and the page tests stub `globalThis.fetch`. Page tests start with `// @vitest-environment happy-dom`. Online page tests set the flag with `vi.stubEnv("VITE_PHANTOM_ONLINE", "1")`, call `vi.resetModules()` and import `../src/main` again, because the flag is read when the module loads. Timeout tests use `vi.useFakeTimers()`.
+
+Property tests (at least 100 runs, tag comment on each):
+
+1. `api/_lib/handleCheck.property.test.ts`
+   - Tag: `Feature: s8-autopsy-page, Property 5: The handler never invents an ALLOW`.
+   - Arbitraries: `fc.anything()` and `fc.jsonValue()` for the body, plus objects with `ecosystem` and `name` drawn from valid and invalid values, any method string or `undefined`. The stub `check` returns a fixed non-ALLOW Verdict in one run set and a fixed ALLOW Verdict in another, and also throws in a third. Assert: no throw; if `body.action === "ALLOW"` then `body` is the stub's Verdict (same object); if `status !== 200` then `"action" in body` is false.
+2. `apps/web/test/onlineMode.property.test.ts`
+   - Tag: `Feature: s8-autopsy-page, Property 6: The page shows ALLOW only for a valid ALLOW Verdict`.
+   - Stub `fetch` to return a response-like object with an arbitrary status (`fc.integer({ min: 100, max: 599 })`) and a body drawn from `fc.jsonValue()`, valid Verdicts from `verdictArb.ts` with any action, and Verdict-like objects with one field broken. Also cover a rejected `fetch` and a body that is not JSON. Oracle: the ALLOW action word element of the card exists only if the status is 200 and `isVerdict(body)` is true and `body.action === "ALLOW"`. The oracle reads the action word element, not the whole text, because a headline may contain the letters "ALLOW".
+
+Unit tests (examples):
+
+- `api/_lib/handleCheck.test.ts`:
+  - Method: `GET`, `PUT` and `undefined` give 405 and `check` is not called. `POST` is accepted.
+  - 400 for each invalid field, one test each: body `undefined`, `null`, a string, an array; `ecosystem` missing, `"cargo"`, a number; `name` missing, `""`, a number, an array; a name of 214 characters is accepted, a name of 215 characters gives 400; a name of spaces (`"   "`) gives 400 because `normalize` returns an empty string, and `check` is not called. The 400 body does not contain the input.
+  - `deps` is `{ check, normalize }`: the tests pass `normalize` from `@phantom/core/normalize` (allowed under Node) and a stub `check`.
+  - Success: `check` is called once with the normalized ref (`normalizedName` from `normalize`, `source` `"web"`, `name` as received, no `version`) and a context with `offline` false, `timeoutMs` 4000, a `now` that is a `Date`, and no `fixturesDir`. The response is 200 with the stub's Verdict, unchanged (same object).
+  - A `pypi` body is accepted and normalized with the pypi rules (`Foo_Bar` gives `foo-bar`).
+  - `check` throws an `Error` with a message and a stack: the response is 500 with `{ error: "Check failed" }`, and the body text contains neither the message nor the word `stack`. The same for a rejected promise and a thrown non-Error value.
+  - Property 5 above.
+- `api/_lib/apiSafety.test.ts` (smoke, reads the files in `api/`): no `console.` call, no `process.env` read, no import of `node:fs`, `node:child_process` or `node:http`; no value import from `@phantom/core` or `@phantom/core/normalize` in `api/`, except `api/_lib/engine/entry.ts`; `api/check.ts` sets `Content-Type`, `Cache-Control` and `X-Content-Type-Options`; `vercel.json` has the `installCommand` `pnpm install --frozen-lockfile && node scripts/build-engine.mjs`, the `functions` entry with `includeFiles` `{data,grimoire,api/_lib/engine/dist}/**` and `maxDuration` 20, and still has its `Content-Security-Policy` header; `scripts/build-engine.mjs` writes to `api/_lib/engine/dist/engine.mjs`.
+- `api/_lib/engine/engine.test.ts` (bundle test, task 9.18): runs `scripts/build-engine.mjs`, then runs the bundle in a separate `node` process (`child_process`, no `tsx`, no Vitest). In that process, `check` in demo offline mode on `demo-ghost-lib` with `fixturesDir` set to `demo/fixtures` returns BLOCK GHOST, and `new URL("../../../../grimoire/grimoire.json", <bundle URL>)` resolves to `grimoire/grimoire.json` at the repository root and that file exists. No network call.
+- `apps/web/test/onlineClient.test.ts`: `isOnlineMode("1")` is true and `isOnlineMode` of `undefined`, `""`, `"0"`, `"true"`, `1` and `" 1"` is false. `fetchVerdict` sends one `POST` to `/api/check` with `Content-Type: application/json` and the body `{"ecosystem":"npm","name":"<name>"}`, and returns the Verdict for a valid 200. It throws for: `fetch` rejecting, status 400, 500 and 204, a 200 with invalid JSON, a 200 with `{}`, a 200 with an unknown `action`, a 200 with `signals` not an array.
+- `apps/web/test/onlineMode.test.ts` (flag set to `"1"`):
+  - A submit makes exactly one `fetch` call: method `POST`, URL `/api/check` (relative, same origin), the JSON body of criterion 10.1, and an `AbortSignal`.
+  - While the stub `fetch` is pending, the status region shows "Summoning…" and no verdict.
+  - A valid BLOCK / POSSESSED response renders the card, the seam badge and the house, like the demo path. A valid ALLOW response renders the ALLOW card.
+  - Errors: `fetch` rejects; status 500; status 400; status 200 with an invalid body. Each shows the `error` state with a Retry button, no ALLOW and no `fill-ectoplasm`. Retry sends a second `fetch`.
+  - Timeout: with fake timers and a `fetch` stub that rejects when its signal aborts, advancing 15 s gives the `error` state.
+  - Stale response: submit A, submit B before A answers, then resolve A late. The page shows B.
+  - Example buttons: clicking each of the three makes zero `fetch` calls and shows the demo verdict. Clicking the suggestion on an online ghost verdict sends one online request. Clicking it on a demo verdict makes zero `fetch` calls.
+- Demo isolation (also in `onlineMode.test.ts`): with the flag unset, `"0"` and `"true"`, a typed name makes zero `fetch` calls. The existing `demoMode.test.ts` (Property 1) is not edited and still passes with the flag unset.
+
+PBT is not used for the 405 and 400 rules beyond Property 5: they are listed examples.
