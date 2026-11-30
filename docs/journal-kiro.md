@@ -397,3 +397,18 @@ Surprise   : 1) In a spec session, the main agent is a coordinator with no
              Kiro refused to claim it had recorded a status it could not record.
 Proof      : docs/preuves/2026-11-30-cedric-s2-spec.png
              docs/preuves/2026-11-30-cedric-s2-pbt-counterexample.png
+## 2026-11-30 · Juste · [IDE/CLI/Web]
+Goal       : Compare the three Kiro surfaces on the same small task.
+In Kiro    : Same prompt in Kiro IDE (chat, Auto), Kiro CLI 3.7.1 (`kiro-cli chat`, auto) and Kiro Web (app.kiro.dev, default mode, Auto, repo Hackaton-hub/kiro): read docs/seance-summary.md and produit.md, write 3 English sentences for the video opening, change no file.
+Result     : All three read both files, changed nothing and gave usable sentences.
+
+| Surface | Credits | Time | Headline figure | Notes |
+|---|---|---|---|---|
+| IDE | 0.15 | 7s | 6.6% (25/379, computed) | Avoided the word "Séance" because the design steering keeps organ names for the autopsy badges |
+| CLI | 0.17 | 7s | 6.6% (25/379, computed) | Kept "Séance" but flagged that it breaks the steering rule and offered an alternative; credits shown per turn and per session |
+| Web | 0.11 | 7s | 9.1% (one model, 16/175) | Picked the most striking single-model figure and gave 6.6% as an option; runs in a cloud sandbox on the GitHub repo, needs the GitHub app on the org |
+
+Verdict    : IDE for specs and PBT (steering, diffs, supervised edits). CLI for long batch work and quick checks from the terminal. Web for tasks you want to run away from the laptop, but it reads the remote repo, so unpushed work is invisible to it.
+Measure    : 3 runs, 0.43 credits in total
+Surprise   : Same steering, three different choices on the same question: the IDE dropped "Séance", the CLI kept it and warned, the Web led with a different figure.
+Proof      : docs/preuves/2026-11-30-juste-surface-ide.png, docs/preuves/2026-11-30-juste-surface-cli.png, docs/preuves/2026-11-30-juste-surface-web.png
