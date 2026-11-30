@@ -573,3 +573,51 @@ Surprise   : 1) Without being asked, Kiro wrote a generator of booby-trapped
              redirect to another host, a property that a reject-everything
              function would pass, a spy nobody had checked.
 Proof      : docs/preuves/2026-11-30-ange-s7-m3-checkpoint.png
+
+## 2026-11-30 · Cédric · [spec · PBT · CLI]
+Goal       : Implement check(ref, ctx) — run the 8 providers and call the Judge —
+             and the `phantom check` CLI, to unblock Ange's page and demo verdicts.
+In Kiro    : Before the spec, an inventory with git grep: no check() anywhere,
+             every provider real except `name`, Ange's demo verdicts hand-written
+             in the contract format, and judge() already building the full
+             Verdict. Spec "s3a-check" (Build a Feature), each document reviewed.
+             Property tasks delegated one by one with "stop on first failure".
+Result     : Fixes at spec review, before any code:
+             - accept `pypi requests` with no version in the CLI;
+             - clear each provider's deadline timer, so the CLI exits right after
+               printing;
+             - Property 3 ("registry failure is never ALLOW") could not pass: the
+               Judge had no rule for net.unreachable. Judge rule 5 added
+               (REVIEW / FOG) and POLICY_VERSION bumped to 0.2.0;
+             - `process.exitCode` instead of `process.exit`, so piped JSON is not
+               cut off; `--fixtures` wins over `--demo`; demo:build reuses the
+               existing runner, no new dependency.
+             Fix at code review: check()'s last-resort catch returned
+             judge(ref, [], ctx), i.e. ALLOW. Now it passes a net.unreachable
+             signal, so any unexpected error gives REVIEW / FOG.
+             Result: check() (parallel providers, per-provider deadline, registry
+             fallback), `phantom check` (exit 0/1/2/3, --json, --demo, --now,
+             --fixtures), demo:build (written, not run), snooper registry fixture.
+             5 property tests, 600 tests pass, lint passes. Ange's demo verdicts
+             untouched.
+             Manual run: `phantom check npm demo-ghost-lib --demo` prints
+             "BLOCK · Ghost" and exits 2; demo-healthy-lib gives ALLOW and exits 0.
+Measure    : 37.37 credits (spec 10.02, tasks 27.35) · 1h35 (11:40 → 13:15) ·
+             5 spec fixes · 1 code fix
+Surprise   : 1) Kiro did not mark the test tasks optional this time, "because the
+             team rules require tests": the steering now shapes the plan itself.
+             2) Kiro flagged on its own that every demo package returns ALLOW.
+             Expected: the Judge only knows rules 1 and 5 until S3. That is why
+             demo:build is not run yet.
+             3) `pnpm --filter … exec` reports exit code 2 (BLOCK) as a failure
+             and adds its own error lines: phantom-gate must call the CLI
+             directly, not through pnpm.
+             4) Kiro said it found no written list of the Judge's rules in the
+             repo: they only exist in the contract PDF. S3 must give them in the
+             prompt.
+             5) Kiro tried `react-codeshift` in demo mode and got FOG, not GHOST:
+             no fixture exists for it. The video needs a team decision on adding
+             one.
+Proof      : docs/preuves/2026-11-30-cedric-check-spec.png
+             docs/preuves/2026-11-30-cedric-check-pbt.png
+             docs/preuves/2026-11-30-cedric-cli-ghost.png

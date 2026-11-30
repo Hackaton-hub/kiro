@@ -1,7 +1,9 @@
 export * from './types.js';
 export * from './normalize.js';
-export { parseInstallCommand } from './parser.js';
+export { parseInstallCommand, splitNameAndVersion } from './parser.js';
 export * from './judge.js';
+export { check } from './check.js';
+export type { CheckOptions } from './check.js';
 export * from './providers/registry.js';
 export * from './providers/osv.js';
 export * from './providers/name.js';

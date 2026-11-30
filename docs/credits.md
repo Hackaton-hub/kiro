@@ -20,3 +20,4 @@ Values are cumulative credits used since the start.
 | 2026-11-30 |       | 107.19 |      | Cédric: S2 registry + OSV providers (spec, code, 17 PBT) (53.82) |
 | 2026-11-30 |       |        | 131.93 | Ange: S8 milestone 3 haunted house, timeline, chronology (59.99); Vercel deploy without Kiro |
 | 2026-11-30 |       |        | 182.30 | Ange: S7 Eye milestone 3, online archive in memory, Properties 12-13 (I7) (23.15) |
+| 2026-11-30 |       | 144.56 |      | Cédric: check() + phantom check CLI + judge rule 5 (37.37) |

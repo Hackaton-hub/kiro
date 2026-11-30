@@ -1,0 +1,217 @@
+{
+  "pbtResults": {
+    "2.3 Write property test for never throwing": {
+      "status": "passed",
+      "lastRunTimestamp": 1796041744506
+    },
+    "2.5 Write property test for registry failure": {
+      "status": "passed",
+      "lastRunTimestamp": 1796041882115
+    }
+  },
+  "executionHistory": {
+    "1.1 Implement rule 5 in `packages/core/src/judge.ts`": [
+      {
+        "executionId": "0585bd8e-d4f8-4cf1-bff3-3bcdbd7f50f5",
+        "chatSessionId": "sess_ba9f06fe-3463-4e70-9ea4-eb13c561388d",
+        "timestamp": 1796040721301
+      },
+      {
+        "executionId": "0585bd8e-d4f8-4cf1-bff3-3bcdbd7f50f5",
+        "chatSessionId": "sess_ba9f06fe-3463-4e70-9ea4-eb13c561388d",
+        "timestamp": 1796040793932
+      }
+    ],
+    "1.2 Write unit tests for rule 5 in `packages/core/test/judge.test.ts`": [
+      {
+        "executionId": "f8c80fd5-30db-4c46-8bee-0e42b9f80920",
+        "chatSessionId": "sess_ba9f06fe-3463-4e70-9ea4-eb13c561388d",
+        "timestamp": 1796041011695
+      },
+      {
+        "executionId": "f8c80fd5-30db-4c46-8bee-0e42b9f80920",
+        "chatSessionId": "sess_ba9f06fe-3463-4e70-9ea4-eb13c561388d",
+        "timestamp": 1796041064646
+      }
+    ],
+    "1. Judge rule 5: registry unreachable": [
+      {
+        "executionId": "f8c80fd5-30db-4c46-8bee-0e42b9f80920",
+        "chatSessionId": "sess_ba9f06fe-3463-4e70-9ea4-eb13c561388d",
+        "timestamp": 1796041064776
+      }
+    ],
+    "2.1 Create `packages/core/src/check.ts` and export it from `packages/core/src/index.ts`": [
+      {
+        "executionId": "183fa531-83fe-448d-8692-87bbf02f614c",
+        "chatSessionId": "sess_937baf00-40c4-40f7-b29d-cd983c0c0d2d",
+        "timestamp": 1796041179839
+      },
+      {
+        "executionId": "183fa531-83fe-448d-8692-87bbf02f614c",
+        "chatSessionId": "sess_937baf00-40c4-40f7-b29d-cd983c0c0d2d",
+        "timestamp": 1796041334353
+      }
+    ],
+    "2.2 Write unit tests in `packages/core/test/check.test.ts`": [
+      {
+        "executionId": "125808e6-2102-4f4f-83e2-36dc8710d2d5",
+        "chatSessionId": "sess_937baf00-40c4-40f7-b29d-cd983c0c0d2d",
+        "timestamp": 1796041434642
+      },
+      {
+        "executionId": "125808e6-2102-4f4f-83e2-36dc8710d2d5",
+        "chatSessionId": "sess_937baf00-40c4-40f7-b29d-cd983c0c0d2d",
+        "timestamp": 1796041619077
+      }
+    ],
+    "2.3 Write property test for never throwing": [
+      {
+        "executionId": "d2eff25c-8f87-4506-8132-0c19e5356347",
+        "chatSessionId": "sess_937baf00-40c4-40f7-b29d-cd983c0c0d2d",
+        "timestamp": 1796041701283
+      },
+      {
+        "executionId": "d2eff25c-8f87-4506-8132-0c19e5356347",
+        "chatSessionId": "sess_937baf00-40c4-40f7-b29d-cd983c0c0d2d",
+        "timestamp": 1796041779264
+      }
+    ],
+    "2.4 Write property test for signal order": [
+      {
+        "executionId": "d2eff25c-8f87-4506-8132-0c19e5356347",
+        "chatSessionId": "sess_937baf00-40c4-40f7-b29d-cd983c0c0d2d",
+        "timestamp": 1796041781520
+      },
+      {
+        "executionId": "d2eff25c-8f87-4506-8132-0c19e5356347",
+        "chatSessionId": "sess_937baf00-40c4-40f7-b29d-cd983c0c0d2d",
+        "timestamp": 1796041818986
+      }
+    ],
+    "2.5 Write property test for registry failure": [
+      {
+        "executionId": "d2eff25c-8f87-4506-8132-0c19e5356347",
+        "chatSessionId": "sess_937baf00-40c4-40f7-b29d-cd983c0c0d2d",
+        "timestamp": 1796041819434
+      },
+      {
+        "executionId": "d2eff25c-8f87-4506-8132-0c19e5356347",
+        "chatSessionId": "sess_937baf00-40c4-40f7-b29d-cd983c0c0d2d",
+        "timestamp": 1796041936019
+      }
+    ],
+    "2.6 Write property test for verdict fidelity": [
+      {
+        "executionId": "d2eff25c-8f87-4506-8132-0c19e5356347",
+        "chatSessionId": "sess_937baf00-40c4-40f7-b29d-cd983c0c0d2d",
+        "timestamp": 1796041936386
+      },
+      {
+        "executionId": "d2eff25c-8f87-4506-8132-0c19e5356347",
+        "chatSessionId": "sess_937baf00-40c4-40f7-b29d-cd983c0c0d2d",
+        "timestamp": 1796042016529
+      }
+    ],
+    "2.7 Write property test for timer cleanup": [
+      {
+        "executionId": "d2eff25c-8f87-4506-8132-0c19e5356347",
+        "chatSessionId": "sess_937baf00-40c4-40f7-b29d-cd983c0c0d2d",
+        "timestamp": 1796042017012
+      },
+      {
+        "executionId": "d2eff25c-8f87-4506-8132-0c19e5356347",
+        "chatSessionId": "sess_937baf00-40c4-40f7-b29d-cd983c0c0d2d",
+        "timestamp": 1796042114373
+      }
+    ],
+    "2. Implement `check()` in core": [
+      {
+        "executionId": "d2eff25c-8f87-4506-8132-0c19e5356347",
+        "chatSessionId": "sess_937baf00-40c4-40f7-b29d-cd983c0c0d2d",
+        "timestamp": 1796042114523
+      }
+    ],
+    "3.1 Create `demo/fixtures/registry/npm__demo-snooper-lib.json` and a test": [
+      {
+        "executionId": "4d13b8f8-ca9e-4493-94dd-b2141265c739",
+        "chatSessionId": "sess_2eb119ee-fcb6-472b-8be4-8853b1857e10",
+        "timestamp": 1796042898120
+      },
+      {
+        "executionId": "4d13b8f8-ca9e-4493-94dd-b2141265c739",
+        "chatSessionId": "sess_2eb119ee-fcb6-472b-8be4-8853b1857e10",
+        "timestamp": 1796043055059
+      }
+    ],
+    "3. Snooper registry fixture": [
+      {
+        "executionId": "4d13b8f8-ca9e-4493-94dd-b2141265c739",
+        "chatSessionId": "sess_2eb119ee-fcb6-472b-8be4-8853b1857e10",
+        "timestamp": 1796043055173
+      }
+    ],
+    "5.1 Implement the command in `packages/cli/src/index.ts`": [
+      {
+        "executionId": "f2fe58af-bfdf-4051-adb2-0cb293ed0cdd",
+        "chatSessionId": "sess_b25d8ed1-f906-4f3a-a096-986d299624c5",
+        "timestamp": 1796043100665
+      },
+      {
+        "executionId": "f2fe58af-bfdf-4051-adb2-0cb293ed0cdd",
+        "chatSessionId": "sess_b25d8ed1-f906-4f3a-a096-986d299624c5",
+        "timestamp": 1796043218735
+      }
+    ],
+    "5.2 Write unit tests in `packages/cli/test/check.test.ts`": [
+      {
+        "executionId": "937402f7-deda-408c-905e-a99bfafbcc99",
+        "chatSessionId": "sess_32fe5426-2d1e-49bb-8398-09d2d328963d",
+        "timestamp": 1796043651546
+      },
+      {
+        "executionId": "937402f7-deda-408c-905e-a99bfafbcc99",
+        "chatSessionId": "sess_32fe5426-2d1e-49bb-8398-09d2d328963d",
+        "timestamp": 1796043843552
+      }
+    ],
+    "5. CLI `phantom check`": [
+      {
+        "executionId": "937402f7-deda-408c-905e-a99bfafbcc99",
+        "chatSessionId": "sess_32fe5426-2d1e-49bb-8398-09d2d328963d",
+        "timestamp": 1796043843782
+      }
+    ],
+    "6.1 Implement `buildDemoVerdicts` in `packages/cli/src/demoBuild.ts` and add scripts": [
+      {
+        "executionId": "8744886d-e34b-42a4-a145-f291c4eea296",
+        "chatSessionId": "sess_32fe5426-2d1e-49bb-8398-09d2d328963d",
+        "timestamp": 1796044041809
+      },
+      {
+        "executionId": "8744886d-e34b-42a4-a145-f291c4eea296",
+        "chatSessionId": "sess_32fe5426-2d1e-49bb-8398-09d2d328963d",
+        "timestamp": 1796044143811
+      }
+    ],
+    "6.2 Write tests in `packages/cli/test/demoBuild.test.ts`": [
+      {
+        "executionId": "fd577c00-b575-40f6-85ca-45f1a9bb4d01",
+        "chatSessionId": "sess_32fe5426-2d1e-49bb-8398-09d2d328963d",
+        "timestamp": 1796044182599
+      },
+      {
+        "executionId": "8f74b076-f221-4bae-84c7-b91fbb5616ab",
+        "chatSessionId": "sess_32fe5426-2d1e-49bb-8398-09d2d328963d",
+        "timestamp": 1796044376494
+      }
+    ],
+    "6. Demo verdict build": [
+      {
+        "executionId": "8f74b076-f221-4bae-84c7-b91fbb5616ab",
+        "chatSessionId": "sess_32fe5426-2d1e-49bb-8398-09d2d328963d",
+        "timestamp": 1796044376648
+      }
+    ]
+  }
+}
