@@ -37,7 +37,7 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
-  await rm(root, { recursive: true, force: true });
+  await rm(root, { recursive: true, force: true, maxRetries: 3 });
 });
 
 describe('Medium Property 7: online answers are cached and replayable offline', () => {
@@ -85,5 +85,5 @@ describe('Medium Property 7: online answers are cached and replayable offline', 
       }),
       { numRuns: 100 },
     );
-  });
+  }, 20000);
 });

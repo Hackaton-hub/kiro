@@ -1,5 +1,6 @@
 import { expect, it } from 'vitest';
 import { main } from '../src/index.js';
 it('runs', async () => {
-  await expect(main()).resolves.toBe(1) // offline without fixtures: one net.unreachable signal;
+  // A usage error needs no network and returns exit code 3.
+  await expect(main(['bogus', 'x'])).resolves.toBe(3);
 });
