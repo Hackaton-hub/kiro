@@ -4,7 +4,7 @@
 
 The autopsy page is a static Vite + TypeScript page in `apps/web` (no framework). It shows one `Verdict` for one package so a judge understands the result in 30 seconds: one verdict, one reason, one fix. The page only displays a `Verdict` produced elsewhere. It never recomputes a verdict and never calls a provider.
 
-Delivery is phased. Milestone 1 (first night) delivers only the verdict card for three example packages, read from three hand-written Verdict files. The haunted house, the timeline and online mode come in later milestones.
+Delivery is phased. Milestone 1 (first night) delivers only the verdict card for three example packages, read from three hand-written Verdict files. Milestone 2 adds the seam badges, name normalization in the lookup and self-hosted fonts. The haunted house, the timeline and online mode come in later milestones.
 
 ## Glossary
 
@@ -13,7 +13,8 @@ Delivery is phased. Milestone 1 (first night) delivers only the verdict card for
 - **Demo_Mode**: Mode where the Autopsy_Page reads Verdicts from `demo/verdicts/<ecosystem>__<name>.json` and makes no outgoing network call.
 - **Online_Mode**: Mode where the Autopsy_Page sends `POST /api/check` with `{ ecosystem, name }` and receives a Verdict.
 - **Verdict_Card**: The block showing the action word, icon, color, headline, reasons and suggestion.
-- **Seam_Badge**: A badge showing the organ names of one `Seam`. The only place organ names appear.
+- **Seam_Badge**: A "stitch" badge for one `Seam` of the Verdict, showing the display name of its organ and its two `worlds`, for example `Eye · static code analysis × package install scripts`. The only place organ names appear.
+- **Organ_Display_Name**: The fixed display name of an organ in a Seam_Badge: registry → Registry, osv → OSV, name → Name, grimoire → Grimoire, ledger → Ledger, clock → Clock, medium → Medium, eye → Eye.
 - **Haunted_House**: A static SVG floor plan of the house seen from above, in a moonlit garden, as wide as the page. It always draws five rooms, one per `eye.*` signal id: entrance (with the front door), attic, bedroom, study and cellar, each with its name, its topic and simple furniture. A room is lit when its signal is present in the Verdict and dark otherwise.
 - **House_Legend**: An HTML ordered list (`<ol class="house-legend">`) shown beside the Haunted_House. It carries the Evidence text that does not fit in the drawing.
 - **Timeline**: The "model memory ▸ package birth" display built from the "training cutoff" and "first published" evidence of the `clock.born_after_cutoff` signal.
@@ -47,8 +48,9 @@ Delivery is phased. Milestone 1 (first night) delivers only the verdict card for
 2. WHEN a visitor activates an Example_Button, THE Autopsy_Page SHALL load the matching Verdict file and display the Verdict_Card.
 3. (Milestone 1) WHEN a visitor submits a package name in Demo_Mode, THE Autopsy_Page SHALL compare the name as typed, unchanged, to the three demo Verdicts, and IF it matches none, THEN THE Autopsy_Page SHALL display the "No demo autopsy for this package" state.
 4. THE Autopsy_Page SHALL support keyboard activation of the input and every Example_Button.
-5. (Milestone 2) WHEN a visitor submits a package name in Demo_Mode, THE Autopsy_Page SHALL normalize it with `normalize` from `@phantom/core` before the lookup. Note: `normalize` is not yet implemented in `@phantom/core` (owner: Cédric), which is why this criterion is in Milestone 2.
+5. (Milestone 2) WHEN a visitor submits a package name in Demo_Mode, THE Autopsy_Page SHALL compute `normalize("npm", name)` with `normalize` from `@phantom/core` (subpath `@phantom/core/normalize`, see 9.6) and look up the key `npm__<normalized name>`. This replaces the as-typed comparison of criterion 2.3, so `Demo-Ghost-Lib` and `  demo-ghost-lib  ` both find `demo-ghost-lib`.
 6. (Milestone 1 and 2) THE Autopsy_Page SHALL define no normalization function of its own.
+7. (Milestone 2) IF `normalize("npm", name)` returns an empty string, THEN THE Autopsy_Page SHALL display the "No demo autopsy for this package" state and SHALL NOT look up any key.
 
 ### Requirement 3: Verdict card (Milestone 1)
 
@@ -62,12 +64,13 @@ Delivery is phased. Milestone 1 (first night) delivers only the verdict card for
 4. WHERE the Verdict contains a suggestion, THE Verdict_Card SHALL display "Did you mean <name>?" as a clickable element after the reasons.
 5. WHEN a visitor activates the suggestion, THE Autopsy_Page SHALL load the Verdict of the suggested package.
 6. THE Verdict_Card SHALL use Night as text color on every colored fill.
-7. THE Autopsy_Page SHALL use Inter for text, JetBrains Mono for package names, versions and commands, and Creepster only for titles of 32px and above. (Milestone 2)
-8. THE Autopsy_Page SHALL load all fonts from files in `apps/web`. (Milestone 2)
+7. (Milestone 2) THE Autopsy_Page SHALL use Inter (weights 400 and 700) for text, JetBrains Mono (weight 400) for package names, values and commands, and Creepster (weight 400) only for the `h1` title, which is 32px or larger.
+8. (Milestone 2) THE Autopsy_Page SHALL load Inter, JetBrains Mono and Creepster from the npm packages `@fontsource/inter`, `@fontsource/jetbrains-mono` and `@fontsource/creepster`, imported in `apps/web/src/main.ts`, so the build copies the font files into `dist`. THE Autopsy_Page SHALL NOT request any font from another origin (CSP `font-src 'self'`), and the build SHALL NOT inline any font as a `data:` URL, which the same CSP blocks.
 9. THE Autopsy_Page SHALL keep a contrast ratio of at least 4.5:1 between text and its background.
 10. WHILE colors are not available, THE Verdict_Card SHALL still show the action word and icon.
 11. THE Verdict_Card SHALL show no organ name in its headline, reasons or suggestion.
 12. (Milestone 1) THE Autopsy_Page SHALL use system fallback fonts and SHALL NOT load any font from a CDN.
+13. (Milestone 2) THE Autopsy_Page SHALL keep the system font stacks as fallback after each self-hosted font, so text stays readable while a font file loads or if it fails to load.
 
 ### Requirement 4: Seam badges (Milestone 2)
 
@@ -75,8 +78,14 @@ Delivery is phased. Milestone 1 (first night) delivers only the verdict card for
 
 #### Acceptance Criteria
 
-1. THE Autopsy_Page SHALL display one Seam_Badge per `Seam` of the Verdict, showing both `worlds` values.
-2. THE Autopsy_Page SHALL show organ names only inside Seam_Badges.
+1. THE Autopsy_Page SHALL display one Seam_Badge per `Seam` of the Verdict, in Verdict order, below the Verdict_Card.
+2. EACH Seam_Badge SHALL show the Organ_Display_Name of the `Seam` organ, then the two `worlds` values separated by " × ", in the form `<Organ> · <world 1> × <world 2>`, for example `Eye · static code analysis × package install scripts`.
+3. THE Autopsy_Page SHALL show organ names only inside Seam_Badges.
+4. IF the Verdict has no `Seam`, THEN THE Autopsy_Page SHALL display no Seam_Badge and no empty container for them.
+5. THE Seam_Badge SHALL look like a stitch: a dashed border and no colored fill, with Mist text on Night.
+6. THE Seam_Badge SHALL be built with `textContent` only. Markup in a `worlds` value SHALL stay text.
+7. THE Seam_Badge SHALL get its appearance from CSS classes only, with no `style` attribute (Requirement 13.3).
+8. THE Seam_Badge SHALL NOT rely on color alone: the organ name and both worlds are text.
 
 ### Requirement 5: Haunted house (Milestone 3)
 
@@ -144,7 +153,8 @@ In Demo_Mode, the Verdicts are included in the build and are not read by request
 2. THE Autopsy_Page SHALL display the action, diagnosis, reasons and suggestion exactly as stored in the Verdict.
 3. THE Autopsy_Page SHALL install, import or execute no analysed package.
 4. THE Autopsy_Page SHALL call no signal provider.
-5. (Milestone 2) THE Autopsy_Page SHALL import `normalize` from `@phantom/core`.
+5. (Milestone 2) THE Autopsy_Page SHALL import `normalize` from `@phantom/core` and SHALL use it for every Demo_Mode lookup. The runtime import SHALL be the package's own module, not a copy.
+6. (Milestone 2) THE Autopsy_Page SHALL make value imports from `@phantom/core` only through the subpath export `@phantom/core/normalize`, never through the package entry point. Reason: the entry point also re-exports providers and the seance, which import Node modules (`node:fs`, `node:path`, `node:zlib`) that cannot be bundled for the browser. Type-only imports from the entry point stay allowed.
 
 ### Requirement 10: Online mode (Milestone 4)
 
@@ -162,8 +172,8 @@ In Demo_Mode, the Verdicts are included in the build and are not read by request
 
 #### Acceptance Criteria
 
-1. THE first milestone SHALL deliver only Requirements 1, 2 (except 2.5), 3 (except 3.7 and 3.8, and the Seam_Badge and house content), 7, 8 and 9 (except 9.5).
-2. THE second milestone SHALL deliver Requirement 4, criterion 2.5, criteria 3.7 and 3.8, and criterion 9.5.
+1. THE first milestone SHALL deliver only Requirements 1, 2 (except 2.5), 3 (except 3.7 and 3.8, and the Seam_Badge and house content), 7, 8 and 9 (except 9.5 and 9.6).
+2. THE second milestone SHALL deliver Requirement 4, criteria 2.5 and 2.7, criteria 3.7, 3.8 and 3.13, and criteria 9.5 and 9.6.
 3. THE third milestone SHALL deliver Requirements 5, 6, 12 and 13.
 4. THE fourth milestone SHALL deliver Requirement 10.
 

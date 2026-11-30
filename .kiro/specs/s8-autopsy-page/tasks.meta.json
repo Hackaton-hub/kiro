@@ -533,6 +533,205 @@
         "chatSessionId": "sess_9731326c-9a39-4030-97ad-d5bfd75c529a",
         "timestamp": 1796031473163
       }
+    ],
+    "7.1 Add the font packages to `apps/web/package.json`": [
+      {
+        "executionId": "2494e509-c579-4932-a342-1102cb90a62c",
+        "chatSessionId": "sess_124d00c8-afe1-4f9e-882c-b0eb6534f23f",
+        "timestamp": 1796045297716
+      },
+      {
+        "executionId": "2494e509-c579-4932-a342-1102cb90a62c",
+        "chatSessionId": "sess_124d00c8-afe1-4f9e-882c-b0eb6534f23f",
+        "timestamp": 1796045335479
+      }
+    ],
+    "7.2 Add the `./normalize` subpath export to `packages/core/package.json`": [
+      {
+        "executionId": "829e630b-b3c1-4f26-b159-2ef31160345a",
+        "chatSessionId": "sess_df637a3c-557f-48b7-946e-b60e9ec8e563",
+        "timestamp": 1796045400284
+      },
+      {
+        "executionId": "829e630b-b3c1-4f26-b159-2ef31160345a",
+        "chatSessionId": "sess_df637a3c-557f-48b7-946e-b60e9ec8e563",
+        "timestamp": 1796045497608
+      }
+    ],
+    "7.3 Create `apps/web/vite.config.ts` with `build.assetsInlineLimit: 0`": [
+      {
+        "executionId": "43720bf6-0bd6-4ea3-901a-08dfd7ad648d",
+        "chatSessionId": "sess_ce625bda-ea63-4ce3-a0c6-0366ff541396",
+        "timestamp": 1796045530677
+      },
+      {
+        "executionId": "43720bf6-0bd6-4ea3-901a-08dfd7ad648d",
+        "chatSessionId": "sess_ce625bda-ea63-4ce3-a0c6-0366ff541396",
+        "timestamp": 1796045599454
+      }
+    ],
+    "7.4 Implement `apps/web/src/seamBadges.ts`": [
+      {
+        "executionId": "20778cb7-9f75-4980-9a93-91353c3ce7b4",
+        "chatSessionId": "sess_2be5c6d6-e485-45c4-987b-5b52e05ce4e2",
+        "timestamp": 1796045664817
+      },
+      {
+        "executionId": "20778cb7-9f75-4980-9a93-91353c3ce7b4",
+        "chatSessionId": "sess_2be5c6d6-e485-45c4-987b-5b52e05ce4e2",
+        "timestamp": 1796045715232
+      }
+    ],
+    "7.5 Update `lookup` in `apps/web/src/demoStore.ts`": [
+      {
+        "executionId": "1a52a9f3-530f-4bd5-976f-c0c50499f3d5",
+        "chatSessionId": "sess_d9085ea2-add4-4247-9b78-486799d95b8f",
+        "timestamp": 1796045736344
+      },
+      {
+        "executionId": "1a52a9f3-530f-4bd5-976f-c0c50499f3d5",
+        "chatSessionId": "sess_d9085ea2-add4-4247-9b78-486799d95b8f",
+        "timestamp": 1796045782304
+      }
+    ],
+    "7.6 Import the fonts in `apps/web/src/main.ts`": [
+      {
+        "executionId": "aff47633-8a1b-41ac-b9b2-6003c95e4a7c",
+        "chatSessionId": "sess_d50f62aa-55e8-4b27-8b68-d7d8d6eefd41",
+        "timestamp": 1796045811733
+      },
+      {
+        "executionId": "aff47633-8a1b-41ac-b9b2-6003c95e4a7c",
+        "chatSessionId": "sess_d50f62aa-55e8-4b27-8b68-d7d8d6eefd41",
+        "timestamp": 1796045905831
+      }
+    ],
+    "7.7 Implement `renderSeamBadges` in `apps/web/src/render.ts`": [
+      {
+        "executionId": "13b1073d-e74f-44e6-88e4-9d414cf2c06e",
+        "chatSessionId": "sess_e134ffa4-06e3-452a-ae9a-28ef2b036f0d",
+        "timestamp": 1796045923812
+      },
+      {
+        "executionId": "13b1073d-e74f-44e6-88e4-9d414cf2c06e",
+        "chatSessionId": "sess_e134ffa4-06e3-452a-ae9a-28ef2b036f0d",
+        "timestamp": 1796045985352
+      }
+    ],
+    "7.8 Place the badges in the `verdict` case of `apps/web/src/render.ts`": [
+      {
+        "executionId": "ad65e8ce-1af1-41dc-98b7-fa7517aa93ae",
+        "chatSessionId": "sess_b478aa95-57c2-4aa0-a46b-31f8983f95b0",
+        "timestamp": 1796046015450
+      },
+      {
+        "executionId": "ad65e8ce-1af1-41dc-98b7-fa7517aa93ae",
+        "chatSessionId": "sess_b478aa95-57c2-4aa0-a46b-31f8983f95b0",
+        "timestamp": 1796046083512
+      }
+    ],
+    "7.9 Add the font stacks and the title font in `apps/web/src/styles.css`": [
+      {
+        "executionId": "15169ad6-bf08-445b-b062-15257dea22f3",
+        "chatSessionId": "sess_d4a7be52-91b9-402b-8101-2bb67c324e5d",
+        "timestamp": 1796046135986
+      },
+      {
+        "executionId": "15169ad6-bf08-445b-b062-15257dea22f3",
+        "chatSessionId": "sess_d4a7be52-91b9-402b-8101-2bb67c324e5d",
+        "timestamp": 1796046204049
+      }
+    ],
+    "7.10 Add the seam badge classes in `apps/web/src/styles.css`": [
+      {
+        "executionId": "c35f820d-d73b-4bd1-81ff-68e115716ed0",
+        "chatSessionId": "sess_59f0d622-aa93-4c09-9215-b952bfba4a63",
+        "timestamp": 1796046433800
+      },
+      {
+        "executionId": "c35f820d-d73b-4bd1-81ff-68e115716ed0",
+        "chatSessionId": "sess_59f0d622-aa93-4c09-9215-b952bfba4a63",
+        "timestamp": 1796046521189
+      }
+    ],
+    "7.11 Update `resolve` in `apps/web/src/main.ts`": [
+      {
+        "executionId": "30f46939-b3fd-43c9-80d3-4dbbcc0c65b1",
+        "chatSessionId": "sess_b4dedd2e-590a-4211-86e6-d20505cf0675",
+        "timestamp": 1796047924386
+      },
+      {
+        "executionId": "30f46939-b3fd-43c9-80d3-4dbbcc0c65b1",
+        "chatSessionId": "sess_b4dedd2e-590a-4211-86e6-d20505cf0675",
+        "timestamp": 1796047986236
+      }
+    ],
+    "7.12 Update `apps/web/test/demoStore.test.ts`": [
+      {
+        "executionId": "8f4a33d7-d35e-4ae1-ba0e-ef6e275a65f3",
+        "chatSessionId": "sess_bc6505b8-b2dd-48bc-ab05-cef5931b5df7",
+        "timestamp": 1796048060994
+      },
+      {
+        "executionId": "8f4a33d7-d35e-4ae1-ba0e-ef6e275a65f3",
+        "chatSessionId": "sess_bc6505b8-b2dd-48bc-ab05-cef5931b5df7",
+        "timestamp": 1796048107038
+      }
+    ],
+    "7.13 Update the oracle in `apps/web/test/demoMode.test.ts`": [
+      {
+        "executionId": "8e8d2faa-b222-46e3-a9b4-65427925b89c",
+        "chatSessionId": "sess_45a90942-fd86-4866-a9eb-da00ff788460",
+        "timestamp": 1796048154257
+      },
+      {
+        "executionId": "8e8d2faa-b222-46e3-a9b4-65427925b89c",
+        "chatSessionId": "sess_45a90942-fd86-4866-a9eb-da00ff788460",
+        "timestamp": 1796048292773
+      }
+    ],
+    "7.14 Write tests in `apps/web/test/seamBadges.test.ts`": [
+      {
+        "executionId": "9d468e85-e547-454a-bb38-1c693ee2ff8a",
+        "chatSessionId": "sess_fd71c4e6-58bf-4055-a389-a1a953d91e00",
+        "timestamp": 1796048392046
+      },
+      {
+        "executionId": "9d468e85-e547-454a-bb38-1c693ee2ff8a",
+        "chatSessionId": "sess_fd71c4e6-58bf-4055-a389-a1a953d91e00",
+        "timestamp": 1796048452687
+      }
+    ],
+    "7.15 Write the bundle safety smoke test in `apps/web/test/bundleSafety.test.ts`": [
+      {
+        "executionId": "33b38e29-2e20-4e7a-bbbf-0510d4fb8991",
+        "chatSessionId": "sess_fa1933ed-ffa3-44da-9abf-20be59928506",
+        "timestamp": 1796048512637
+      },
+      {
+        "executionId": "33b38e29-2e20-4e7a-bbbf-0510d4fb8991",
+        "chatSessionId": "sess_fa1933ed-ffa3-44da-9abf-20be59928506",
+        "timestamp": 1796048574943
+      }
+    ],
+    "7.16 **END OF MILESTONE 2: STOP**": [
+      {
+        "executionId": "d302d49d-f710-49b0-b0a4-94b76edf7c29",
+        "chatSessionId": "sess_6f039942-65c4-4b46-8d67-489578005e11",
+        "timestamp": 1796048649258
+      },
+      {
+        "executionId": "d302d49d-f710-49b0-b0a4-94b76edf7c29",
+        "chatSessionId": "sess_6f039942-65c4-4b46-8d67-489578005e11",
+        "timestamp": 1796048803510
+      }
+    ],
+    "7. Milestone 2: seam badges, `normalize` in the lookup, self-hosted fonts": [
+      {
+        "executionId": "d302d49d-f710-49b0-b0a4-94b76edf7c29",
+        "chatSessionId": "sess_6f039942-65c4-4b46-8d67-489578005e11",
+        "timestamp": 1796048803652
+      }
     ]
   }
 }

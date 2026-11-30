@@ -1,4 +1,5 @@
 import type { Verdict } from "@phantom/core";
+import { normalize } from "@phantom/core/normalize";
 
 const files = import.meta.glob("../../../demo/verdicts/*.json", {
   eager: true,
@@ -48,9 +49,12 @@ export function isVerdict(x: unknown): x is Verdict {
   return isRecord(pkg) && typeof pkg["name"] === "string";
 }
 
-// The name is used exactly as typed: no trim, no lowercase, no normalization.
+// The typed name goes through the core normalize() (the only normalization
+// function) before the lookup. An empty result is never a valid key.
 export function lookup(name: string): LookupResult {
-  const key = `npm__${name}`;
+  const normalized = normalize("npm", name);
+  if (normalized === "") return { kind: "unknown" };
+  const key = `npm__${normalized}`;
   if (!store.has(key)) return { kind: "unknown" };
   const data = store.get(key);
   return isVerdict(data) ? { kind: "found", verdict: data } : { kind: "invalid" };

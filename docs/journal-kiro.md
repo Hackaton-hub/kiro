@@ -621,3 +621,48 @@ Surprise   : 1) Kiro did not mark the test tasks optional this time, "because th
 Proof      : docs/preuves/2026-11-30-cedric-check-spec.png
              docs/preuves/2026-11-30-cedric-check-pbt.png
              docs/preuves/2026-11-30-cedric-cli-ghost.png
+
+## 2026-11-30 · Ange · [spec · PBT]
+Goal       : Milestone 2 of the autopsy page (S8): seam badges under the card,
+             the shared normalize() in the demo lookup, and self-hosted fonts
+             (Inter, JetBrains Mono, Creepster) under the strict CSP.
+In Kiro    : Existing S8 spec. Milestone 2 detailed in Spec mode (requirements,
+             design, 16 tasks), then tasks 7.1 to 7.16 run with "Start task".
+             PR: [S8] feat: seam badges, normalize lookup, self-hosted fonts
+Result     : seamBadges.ts (one "stitch" badge per Seam, organ names only there),
+             renderSeamBadges (textContent only, no style attribute), lookup goes
+             through normalize("npm", name), so "  Demo-Ghost-Lib " finds the
+             ghost verdict, fonts bundled by Vite from @fontsource (21 woff2 files
+             in dist, none inlined, no other origin). Creepster only on the h1.
+             bundleSafety.test.ts checks fonts, the Vite inline limit and that
+             apps/web never value-imports the @phantom/core entry point.
+             Fixed by hand before the first task: the spec imported normalize from
+             the @phantom/core entry point. A probe build failed ("readFile" is not
+             exported by "__vite-browser-external"), because that entry also loads
+             the providers and the seance (node:fs, node:zlib). Every test was
+             green, since Vitest runs under Node. Added a "./normalize" subpath
+             export in packages/core and build.assetsInlineLimit 0 (some font
+             subsets are under 4 KiB and would become data: URLs, blocked by CSP).
+             Found in review and fixed by hand: tests now check the exact verdict
+             found and the "@version" case; Property 1 gets a third run with demo
+             names in random case and spaces, so the found path (badges, house) is
+             also proven fetch-free; seams that are not an array; dynamic
+             import("@phantom/core"); a mutation check proves the import test fails
+             on the bad import; three requirement labels corrected.
+             Side find: the full suite hit a real counterexample of S7 Property 13
+             (I7). A tar entry with prefix " " and name "/etc/passwd" became
+             "/etc/passwd" once the shared root folder was stripped. Nothing was
+             written to disk, but an unsafe path came out. Fixed in a separate PR
+             (#65) with three regression tests.
+Measure    : 31.96 credits (182.30 -> 214.26) · spec + 16 tasks · 2 tasks added
+             and 4 test files strengthened by hand · 0 font request to another site
+Surprise   : 1) Every test was green while the page could not be built for the
+             browser. Only a real "vite build" showed it. The fix now has its own
+             test, so it cannot come back silently.
+             2) Kiro tested its own import scanner (multi-line and type-only
+             imports, comments) before trusting it.
+             3) A property written for S7 earlier today caught a bug in S7 while
+             we were working on S8: fast-check only hit it on 1 run out of ~25.
+Proof      : docs/preuves/2026-11-30-ange-s8-m2-checkpoint.png
+             docs/preuves/2026-11-30-ange-s8-m2-badges.png
+             docs/preuves/2026-11-30-ange-s8-m2-normalize.png
