@@ -399,7 +399,7 @@ function detectObfuscation(files: FileEntry[], now: Date): Signal[] {
   ];
 }
 
-const BINARY_EXTENSION = /\.(?:exe|dll|so|dylib|node)$/i;
+export const BINARY_EXTENSION = /\.(?:exe|dll|so|dylib|node)$/i;
 const BINARY_MAGIC = new Set(['ELF', 'PE', 'MACHO']);
 
 // Looks only at the path and the sniffed magic number, never at `text`.
@@ -469,10 +469,10 @@ async function readTextFile(file: string): Promise<string | undefined> {
   }
 }
 
-const TEXT_EXTENSION = /\.(?:js|cjs|mjs|json|md|txt|ts|cts|mts|jsx|tsx|yml|yaml|html|css|map)$/i;
+export const TEXT_EXTENSION = /\.(?:js|cjs|mjs|json|md|txt|ts|cts|mts|jsx|tsx|yml|yaml|html|css|map)$/i;
 
 // Magic numbers of native executables, compared on the first 4 bytes only.
-function magicFromBytes(b: Uint8Array): FileEntry['magicNumber'] {
+export function magicFromBytes(b: Uint8Array): FileEntry['magicNumber'] {
   if (b.length >= 4 && b[0] === 0x7f && b[1] === 0x45 && b[2] === 0x4c && b[3] === 0x46) return 'ELF';
   if (b.length >= 2 && b[0] === 0x4d && b[1] === 0x5a) return 'PE';
   if (b.length >= 4) {
@@ -576,8 +576,12 @@ export const eyeProvider: SignalProvider = {
   organ: 'eye',
   async collect(ref: PackageRef, ctx: CheckContext): Promise<Signal[]> {
     try {
-      // Online archive reading arrives in Milestone 3; until then nothing is analysed online.
-      if (!ctx.offline) return [];
+      if (!ctx.offline) {
+        // Loaded at call time: eye-archive.ts imports constants from this module,
+        // so a static import would create a load-time cycle.
+        const { readArchiveFiles } = await import('./eye-archive.js');
+        return scanFiles(await readArchiveFiles(ref, ctx), ctx.now);
+      }
       const files = await readFixtureFiles(ctx.fixturesDir, ref.normalizedName, ctx.timeoutMs);
       return scanFiles(files, ctx.now);
     } catch {

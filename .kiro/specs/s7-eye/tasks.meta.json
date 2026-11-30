@@ -31,6 +31,10 @@
     "11.5 Write the property test for Property 11": {
       "status": "passed",
       "lastRunTimestamp": 1796034882226
+    },
+    "16.1 Write the property test for Property 13 in `eye.archive.property.test.ts`": {
+      "status": "passed",
+      "lastRunTimestamp": 1796038935942
     }
   },
   "executionHistory": {
@@ -432,6 +436,195 @@
         "executionId": "a9675d1e-5137-4b9c-80b3-0a94acc1c90e",
         "chatSessionId": "sess_31c28ef3-b618-42c9-a6c8-343708554b9d",
         "timestamp": 1796034933393
+      }
+    ],
+    "13.1 Implement `isSafeEntryPath(name)` in `eye-archive.ts`": [
+      {
+        "executionId": "83edbb2b-cd95-4826-892e-796ade26695a",
+        "chatSessionId": "sess_a17eafd0-6457-4008-afba-7ea9d8a94883",
+        "timestamp": 1796035632588
+      },
+      {
+        "executionId": "edfd08d4-c5d6-49b4-9b0e-fa96bca9673b",
+        "chatSessionId": "sess_fe1393f9-5fdf-4675-9c40-faa9ad9d52b2",
+        "timestamp": 1796035933957
+      },
+      {
+        "executionId": "edfd08d4-c5d6-49b4-9b0e-fa96bca9673b",
+        "chatSessionId": "sess_fe1393f9-5fdf-4675-9c40-faa9ad9d52b2",
+        "timestamp": 1796035994716
+      }
+    ],
+    "13.2 Write unit tests for `isSafeEntryPath` in `packages/core/test/eye.archive.test.ts`": [
+      {
+        "executionId": "62c4219c-fb8d-4a86-b1b8-562aea925165",
+        "chatSessionId": "sess_d9d692fd-fd9a-4a02-8310-2822f1a66bfd",
+        "timestamp": 1796036019721
+      },
+      {
+        "executionId": "62c4219c-fb8d-4a86-b1b8-562aea925165",
+        "chatSessionId": "sess_d9d692fd-fd9a-4a02-8310-2822f1a66bfd",
+        "timestamp": 1796036078278
+      }
+    ],
+    "13.3 Write the property test for `isSafeEntryPath` in `packages/core/test/eye.archive.property.test.ts`": [
+      {
+        "executionId": "59fa452e-8f61-4bee-9101-f62bbf72b5f2",
+        "chatSessionId": "sess_122e1803-dda8-4c21-8170-3077baec849e",
+        "timestamp": 1796036134556
+      },
+      {
+        "executionId": "59fa452e-8f61-4bee-9101-f62bbf72b5f2",
+        "chatSessionId": "sess_122e1803-dda8-4c21-8170-3077baec849e",
+        "timestamp": 1796036175359
+      }
+    ],
+    "13. Safe entry paths": [
+      {
+        "executionId": "59fa452e-8f61-4bee-9101-f62bbf72b5f2",
+        "chatSessionId": "sess_122e1803-dda8-4c21-8170-3077baec849e",
+        "timestamp": 1796036175485
+      }
+    ],
+    "14.1 Create the test helper `packages/core/test/helpers/fakeTar.ts`": [
+      {
+        "executionId": "1023d4be-9f56-4c0e-9f9e-015de72f5ac4",
+        "chatSessionId": "sess_53f2a43e-371a-459b-aafe-c379b3338119",
+        "timestamp": 1796036256196
+      },
+      {
+        "executionId": "1023d4be-9f56-4c0e-9f9e-015de72f5ac4",
+        "chatSessionId": "sess_53f2a43e-371a-459b-aafe-c379b3338119",
+        "timestamp": 1796036405316
+      }
+    ],
+    "14.2 Implement `readTarEntries(tarBytes)` in `eye-archive.ts`": [
+      {
+        "executionId": "978c8529-4e9a-4009-aa58-4a116e2afc2a",
+        "chatSessionId": "sess_27a77119-46a8-434d-8492-638aa83e6fc8",
+        "timestamp": 1796037542269
+      },
+      {
+        "executionId": "978c8529-4e9a-4009-aa58-4a116e2afc2a",
+        "chatSessionId": "sess_27a77119-46a8-434d-8492-638aa83e6fc8",
+        "timestamp": 1796037603190
+      }
+    ],
+    "14.3 Implement `gunzipInMemory(bytes)` in `eye-archive.ts`": [
+      {
+        "executionId": "1c587fad-9d9d-47f9-aef1-19e3cfec2223",
+        "chatSessionId": "sess_46a3d7b7-8cbd-4eff-ae52-44cf2fd9cc03",
+        "timestamp": 1796037653718
+      },
+      {
+        "executionId": "1c587fad-9d9d-47f9-aef1-19e3cfec2223",
+        "chatSessionId": "sess_46a3d7b7-8cbd-4eff-ae52-44cf2fd9cc03",
+        "timestamp": 1796037724125
+      }
+    ],
+    "14.4 Write unit tests for the tar reader in `eye.archive.test.ts`": [
+      {
+        "executionId": "26a29c0d-0322-4a23-95c1-f7e2ef75b071",
+        "chatSessionId": "sess_8e4e6606-704e-4cb2-ac2f-7404af2bdde8",
+        "timestamp": 1796037786080
+      },
+      {
+        "executionId": "26a29c0d-0322-4a23-95c1-f7e2ef75b071",
+        "chatSessionId": "sess_8e4e6606-704e-4cb2-ac2f-7404af2bdde8",
+        "timestamp": 1796037844760
+      }
+    ],
+    "14. In-memory tar reader": [
+      {
+        "executionId": "26a29c0d-0322-4a23-95c1-f7e2ef75b071",
+        "chatSessionId": "sess_8e4e6606-704e-4cb2-ac2f-7404af2bdde8",
+        "timestamp": 1796037844884
+      }
+    ],
+    "15.1 Implement `downloadArchive(ref, ctx, fetchImpl)` in `eye-archive.ts`": [
+      {
+        "executionId": "8399f5f5-6c04-4ebd-9896-d23584d8f4fa",
+        "chatSessionId": "sess_095c3373-fbf4-4caf-b163-4cb30a9885a6",
+        "timestamp": 1796037904980
+      },
+      {
+        "executionId": "8399f5f5-6c04-4ebd-9896-d23584d8f4fa",
+        "chatSessionId": "sess_095c3373-fbf4-4caf-b163-4cb30a9885a6",
+        "timestamp": 1796037963096
+      }
+    ],
+    "15.2 Implement `readArchiveFiles(ref, ctx, fetchImpl)` in `eye-archive.ts`": [
+      {
+        "executionId": "af91ac8e-1aa7-4b7b-a8d3-65b0526804fb",
+        "chatSessionId": "sess_ebb93466-5309-4dea-9d8c-ea407316c267",
+        "timestamp": 1796038015965
+      },
+      {
+        "executionId": "af91ac8e-1aa7-4b7b-a8d3-65b0526804fb",
+        "chatSessionId": "sess_ebb93466-5309-4dea-9d8c-ea407316c267",
+        "timestamp": 1796038098890
+      }
+    ],
+    "15.3 Wire the online branch of `eyeProvider.collect` in `eye.ts`": [
+      {
+        "executionId": "e847b690-034a-49d3-83a9-156aa1cebd85",
+        "chatSessionId": "sess_4b4db8eb-e20b-44f3-b491-2fd3dd0c38b1",
+        "timestamp": 1796038187257
+      },
+      {
+        "executionId": "e847b690-034a-49d3-83a9-156aa1cebd85",
+        "chatSessionId": "sess_4b4db8eb-e20b-44f3-b491-2fd3dd0c38b1",
+        "timestamp": 1796038231987
+      }
+    ],
+    "15.4 Write download and wiring tests in `eye.archive.test.ts`": [
+      {
+        "executionId": "d14a176a-ad24-4c5a-8958-b03a3322e907",
+        "chatSessionId": "sess_4b4db8eb-e20b-44f3-b491-2fd3dd0c38b1",
+        "timestamp": 1796038377465
+      },
+      {
+        "executionId": "d14a176a-ad24-4c5a-8958-b03a3322e907",
+        "chatSessionId": "sess_4b4db8eb-e20b-44f3-b491-2fd3dd0c38b1",
+        "timestamp": 1796038463704
+      }
+    ],
+    "15. Online download and wiring": [
+      {
+        "executionId": "d14a176a-ad24-4c5a-8958-b03a3322e907",
+        "chatSessionId": "sess_4b4db8eb-e20b-44f3-b491-2fd3dd0c38b1",
+        "timestamp": 1796038463895
+      }
+    ],
+    "16.1 Write the property test for Property 13 in `eye.archive.property.test.ts`": [
+      {
+        "executionId": "10ddaba8-88c6-4753-ac51-bccc07d2cd3e",
+        "chatSessionId": "sess_3d0b7f91-1a7a-4d2e-98ed-a7b0ba907809",
+        "timestamp": 1796038835314
+      },
+      {
+        "executionId": "10ddaba8-88c6-4753-ac51-bccc07d2cd3e",
+        "chatSessionId": "sess_3d0b7f91-1a7a-4d2e-98ed-a7b0ba907809",
+        "timestamp": 1796038947427
+      }
+    ],
+    "16. Hostile archive property": [
+      {
+        "executionId": "10ddaba8-88c6-4753-ac51-bccc07d2cd3e",
+        "chatSessionId": "sess_3d0b7f91-1a7a-4d2e-98ed-a7b0ba907809",
+        "timestamp": 1796038947539
+      }
+    ],
+    "17. END OF MILESTONE 3: STOP": [
+      {
+        "executionId": "212dcaa6-1db6-4edc-95cb-a4b908092ef2",
+        "chatSessionId": "sess_3e41ce61-66e5-4fc1-8d7e-b97a1db939a6",
+        "timestamp": 1796039049425
+      },
+      {
+        "executionId": "212dcaa6-1db6-4edc-95cb-a4b908092ef2",
+        "chatSessionId": "sess_3e41ce61-66e5-4fc1-8d7e-b97a1db939a6",
+        "timestamp": 1796039090319
       }
     ]
   }

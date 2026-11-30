@@ -221,69 +221,72 @@ Global rules for every task:
 
 New code goes in `packages/core/src/providers/eye-archive.ts` (helper module of the Eye). Nothing is ever written to disk, and no archive content is installed, executed or imported.
 
-- [ ] 13. Safe entry paths
-  - [ ] 13.1 Implement `isSafeEntryPath(name)` in `eye-archive.ts`
+- [x] 13. Safe entry paths
+  - [x] 13.1 Implement `isSafeEntryPath(name)` in `eye-archive.ts`
     - Return false for any path containing a `..` segment, starting with `/`, containing a backslash drive or root form, containing a NUL byte, or empty
     - _Requirements: 10.6_
 
-  - [ ] 13.2 Write unit tests for `isSafeEntryPath` in `packages/core/test/eye.archive.test.ts`
+  - [x] 13.2 Write unit tests for `isSafeEntryPath` in `packages/core/test/eye.archive.test.ts`
     - `package/index.js` is safe; `../x`, `a/../../x`, `/etc/passwd` and empty names are rejected
     - _Requirements: 10.6_
 
-  - [ ] 13.3 Write the property test for `isSafeEntryPath` in `packages/core/test/eye.archive.property.test.ts`
+  - [x] 13.3 Write the property test for `isSafeEntryPath` in `packages/core/test/eye.archive.property.test.ts`
     - **Property 12: isSafeEntryPath rejects every path with a `..` segment, a leading `/`, a NUL byte or an empty name**
     - Tag: `Feature: s7-eye, Property 12: isSafeEntryPath rejects every path with a .. segment, a leading /, a NUL byte or an empty name`; `numRuns >= 100`
     - **Validates: Requirements 10.6**
 
-- [ ] 14. In-memory tar reader
-  - [ ] 14.1 Create the test helper `packages/core/test/helpers/fakeTar.ts`
+- [x] 14. In-memory tar reader
+  - [x] 14.1 Create the test helper `packages/core/test/helpers/fakeTar.ts`
     - Build tar bytes in memory (512-byte headers, size, padding) and gzip them with `node:zlib`; no file is written
     - _Requirements: 10.5, 10.7_
 
-  - [ ] 14.2 Implement `readTarEntries(tarBytes)` in `eye-archive.ts`
+  - [x] 14.2 Implement `readTarEntries(tarBytes)` in `eye-archive.ts`
+    - Name = ustar `prefix` + "/" + `name`; regular files only (skip links, symlinks, devices); an unreadable, negative or non-octal size stops the read as malformed and keeps the partial result; the reader always moves forward (see design.md, Milestone 3)
     - Hand-written reader over 512-byte headers (name, size, type); regular files only; skip entries failing `isSafeEntryPath`
     - Enforce `MAX_DECOMPRESSED_BYTES` and `MAX_ARCHIVE_ENTRIES`; on a cap breach return `[]`; on a malformed or truncated tar return the entries read before the error
     - _Requirements: 10.5, 10.6, 10.7, 10.11, 10.12, 10.13_
 
-  - [ ] 14.3 Implement `gunzipInMemory(bytes)` in `eye-archive.ts`
+  - [x] 14.3 Implement `gunzipInMemory(bytes)` in `eye-archive.ts`
     - Use `zlib.gunzipSync` with `maxOutputLength: MAX_DECOMPRESSED_BYTES`; return `[]`-equivalent (undefined) on overflow or bad gzip, never throw
     - _Requirements: 10.5, 10.7, 10.12_
 
-  - [ ] 14.4 Write unit tests for the tar reader in `eye.archive.test.ts`
+  - [x] 14.4 Write unit tests for the tar reader in `eye.archive.test.ts`
     - Fake archive with normal entries is read; entries with `..` or `/` paths are skipped
     - Entry count over cap returns `[]`; decompressed size over cap returns `[]`; truncated tar returns earlier entries; bad gzip returns nothing without throwing
     - _Requirements: 10.5, 10.6, 10.7, 10.12, 10.13_
 
-- [ ] 15. Online download and wiring
-  - [ ] 15.1 Implement `downloadArchive(ref, ctx, fetchImpl)` in `eye-archive.ts`
+- [x] 15. Online download and wiring
+  - [x] 15.1 Implement `downloadArchive(ref, ctx, fetchImpl)` in `eye-archive.ts`
+    - Accept only an `https://` tarball URL on `registry.npmjs.org`, otherwise return `undefined`; `redirect: 'manual'`, never follow a redirect to another host (see design.md, Milestone 3)
     - `fetchImpl` defaults to `globalThis.fetch` so tests can inject a fake
     - Resolve the tarball URL from registry metadata, send an identifiable `User-Agent`, use an `AbortController` bound to `ctx.timeoutMs`, count bytes and abort over `MAX_ARCHIVE_BYTES`
     - Return `undefined` on timeout, oversize or any error; reuse an existing registry response cache helper if `packages/core` has one
     - _Requirements: 10.1, 10.2, 10.3, 10.4, 10.9, 10.10_
 
-  - [ ] 15.2 Implement `readArchiveFiles(ref, ctx, fetchImpl)` in `eye-archive.ts`
+  - [x] 15.2 Implement `readArchiveFiles(ref, ctx, fetchImpl)` in `eye-archive.ts`
+    - Strip the top folder shared by every entry (usually `package/`, sometimes another name such as `node/`) before `scanFiles`
     - `pypi` returns `[]`; npm runs download, gunzip and tar read, then turns entries into `FileEntry[]` (text for known text extensions, first 4 bytes sniffed for the rest)
     - Never throws
     - _Requirements: 10.1, 10.5, 10.7, 10.9, 10.14, 9.4_
 
-  - [ ] 15.3 Wire the online branch of `eyeProvider.collect` in `eye.ts`
+  - [x] 15.3 Wire the online branch of `eyeProvider.collect` in `eye.ts`
     - When `ctx.offline` is false, call `readArchiveFiles` then `scanFiles`; keep the try/catch
     - _Requirements: 10.1, 10.14, 6.1_
 
-  - [ ] 15.4 Write download and wiring tests in `eye.archive.test.ts`
+  - [x] 15.4 Write download and wiring tests in `eye.archive.test.ts`
     - Use an injected fake `fetch` and in-memory archives only
     - Checks: `User-Agent` header present; oversized body returns `[]`; slow response aborted by `ctx.timeoutMs` returns `[]`; `pypi` online returns `[]`; a fake archive containing a possessed-style `package.json` and script yields `eye.install_script` and `eye.network`
     - _Requirements: 10.1, 10.2, 10.3, 10.4, 10.14_
 
-- [ ] 16. Hostile archive property
-  - [ ] 16.1 Write the property test for Property 13 in `eye.archive.property.test.ts`
+- [x] 16. Hostile archive property
+  - [x] 16.1 Write the property test for Property 13 in `eye.archive.property.test.ts`
     - Generate random bytes, truncated gzip, and crafted tars with hostile names and sizes; run `readArchiveFiles` and `collect` with an injected fake `fetch`
     - Assert no throw, and record calls to `node:fs` and `node:fs/promises` write functions (via `vi.mock`) to assert zero writes
     - **Property 13: A malformed or hostile archive never crashes the Eye and never writes to disk (team invariant I7)**
     - Tag: `Feature: s7-eye, Property 13: Malformed or hostile archives are harmless (team invariant I7)`; `numRuns >= 100`
     - **Validates: Requirements 10.5, 10.6, 10.7, 10.8**
 
-- [ ] 17. END OF MILESTONE 3: STOP
+- [x] 17. END OF MILESTONE 3: STOP
   - Run `pnpm lint` and `pnpm test`; both must pass
   - Stop here; the Eye is complete
 

@@ -536,3 +536,40 @@ Proof      : docs/preuves/2026-11-29-ange-deploy.png
              docs/preuves/2026-11-30-ange-s8-house-snooper.png
              docs/preuves/2026-11-30-ange-s8-house-snooper-card.png
              docs/preuves/2026-11-30-ange-s8-house-lights.mp4
+
+## 2026-11-30 · Ange · [spec · PBT]
+Goal       : Milestone 3 of the Eye (S7): read a real npm package online, fully in
+             memory, and prove team invariant I7 (a malformed or hostile archive
+             never crashes the Eye and writes nothing to disk).
+In Kiro    : Existing S7 spec, tasks 13 to 17 run with "Start task". Four safety
+             rules were added to design.md and tasks.md before the first task
+             (ustar prefix + name, sizes, "package/" root, registry host only).
+             PR: [S7] feat: online archive reading and invariant I7
+Result     : eye-archive.ts: isSafeEntryPath, a hand-written in-memory tar reader
+             (regular files only, bad or huge sizes stop the read, always moves
+             forward, entry and size caps), gunzip with maxOutputLength (a gzip
+             bomb stops at 100 MB), download from https://registry.npmjs.org only,
+             redirects re-checked hop by hop, size checked while streaming,
+             timeout from ctx.timeoutMs. Demo mode never loads this module.
+             588 tests pass, including Property 12 (safe entry paths) and
+             Property 13, team invariant I7: 100 hostile archives (random bytes,
+             truncated tar, "../" and "/etc/passwd" names, links, sizes "-1" or
+             "zzz") through readArchiveFiles and collect, with node:fs and
+             node:fs/promises spied: no crash, no unsafe path, zero writes.
+             Found in review and fixed by hand: archives whose top folder is not
+             "package/" (e.g. "node/" in @types/node) hid package.json, so install
+             scripts were missed (any shared top folder is now stripped); a test
+             that a redirect to another host is not followed; Property 12 also
+             checks that ordinary paths are accepted; a control test proves the
+             fs write spy really records writes.
+Measure    : 23.15 credits (159.15 -> 182.30) · 12 tasks · 1 rule and 4 tests
+             changed by hand · 0 real network calls in tests
+Surprise   : 1) Without being asked, Kiro wrote a generator of booby-trapped
+             archives (sizes "-1" or "zzz", headers with no data, truncated tar)
+             and a spy on every write function of fs, so I7 is proven, not just
+             claimed.
+             2) At every step the review still found a real case that neither the
+             spec nor the tests had foreseen: the "node/" root of @types/node, a
+             redirect to another host, a property that a reject-everything
+             function would pass, a spy nobody had checked.
+Proof      : docs/preuves/2026-11-30-ange-s7-m3-checkpoint.png
