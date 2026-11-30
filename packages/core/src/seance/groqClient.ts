@@ -57,7 +57,7 @@ async function attemptOnce(
       headers: {
         'Content-Type': 'application/json',
         Authorization: `Bearer ${apiKey}`,
-        'User-Agent': 'phantom-imports/0.1 (seance harvest)',
+        'User-Agent': 'phantom-imports/0.1 (+https://github.com/Hackaton-hub/kiro; seance harvest)',
       },
       body: JSON.stringify({ model, messages: [{ role: 'user', content: prompt }] }),
       signal: controller.signal,

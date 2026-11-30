@@ -18,7 +18,7 @@ export interface ExistenceOptions {
   cache?: ExistenceCache;
 }
 
-export const USER_AGENT = 'phantom-imports/0.1 (+https://github.com/phantom-imports; existence check)';
+export const USER_AGENT = 'phantom-imports/0.1 (+https://github.com/Hackaton-hub/kiro; existence check)';
 
 const UNVERIFIED: ExistenceResult = { exists: false, verified: false };
 
