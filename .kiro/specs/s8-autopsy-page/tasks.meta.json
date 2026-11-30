@@ -187,6 +187,352 @@
         "chatSessionId": "sess_150bfac4-5f3c-41ab-a6db-ef6ac5015e01",
         "timestamp": 1795831784946
       }
+    ],
+    "8.1 Update `demo/verdicts/npm__demo-possessed-lib.json`": [
+      {
+        "executionId": "749ff22e-7049-48de-97c1-ff88ea2521c6",
+        "chatSessionId": "sess_0448454c-51ca-4cb4-afab-6bd988a4f0d9",
+        "timestamp": 1795996953073
+      },
+      {
+        "executionId": "749ff22e-7049-48de-97c1-ff88ea2521c6",
+        "chatSessionId": "sess_0448454c-51ca-4cb4-afab-6bd988a4f0d9",
+        "timestamp": 1795997027249
+      }
+    ],
+    "8.2 Add `demo/verdicts/npm__demo-snooper-lib.json`": [
+      {
+        "executionId": "8fbd15ca-04e4-4ff8-a635-a91c8e28031d",
+        "chatSessionId": "sess_87f0838d-1a93-491d-ac4b-aa5c9cf7c65f",
+        "timestamp": 1795997047945
+      },
+      {
+        "executionId": "8fbd15ca-04e4-4ff8-a635-a91c8e28031d",
+        "chatSessionId": "sess_87f0838d-1a93-491d-ac4b-aa5c9cf7c65f",
+        "timestamp": 1795997142588
+      }
+    ],
+    "8.3 Relax one assertion in `apps/web/test/demoStore.test.ts`": [
+      {
+        "executionId": "2650d816-529c-4801-a9f2-3993d814b985",
+        "chatSessionId": "sess_412a925c-f49a-4014-9b08-cb4ae4be42e9",
+        "timestamp": 1795997156795
+      },
+      {
+        "executionId": "2650d816-529c-4801-a9f2-3993d814b985",
+        "chatSessionId": "sess_412a925c-f49a-4014-9b08-cb4ae4be42e9",
+        "timestamp": 1795997232787
+      }
+    ],
+    "8.4 Write fixture tests in `apps/web/test/m3Fixtures.test.ts`": [
+      {
+        "executionId": "b4d8cbdf-5099-4b9d-b1cf-780c8289c29c",
+        "chatSessionId": "sess_443466cd-25dc-4a17-bd46-69c882bdc659",
+        "timestamp": 1795997252240
+      },
+      {
+        "executionId": "b4d8cbdf-5099-4b9d-b1cf-780c8289c29c",
+        "chatSessionId": "sess_443466cd-25dc-4a17-bd46-69c882bdc659",
+        "timestamp": 1795997337036
+      }
+    ],
+    "8.5 Implement `apps/web/src/houseView.ts`": [
+      {
+        "executionId": "1aa69f9f-65eb-427f-9d62-f30f6cceccfd",
+        "chatSessionId": "sess_3366be58-aebb-4a52-b867-24e2eeffe9a5",
+        "timestamp": 1795997467292
+      },
+      {
+        "executionId": "1aa69f9f-65eb-427f-9d62-f30f6cceccfd",
+        "chatSessionId": "sess_3366be58-aebb-4a52-b867-24e2eeffe9a5",
+        "timestamp": 1795997515938
+      }
+    ],
+    "8.6 Implement `apps/web/src/timelineView.ts`": [
+      {
+        "executionId": "e479f6c4-f5b3-4f31-ab23-00f7aaf24de0",
+        "chatSessionId": "sess_32877c38-b7b4-41d8-98fa-8cc72111862e",
+        "timestamp": 1795997528204
+      },
+      {
+        "executionId": "e479f6c4-f5b3-4f31-ab23-00f7aaf24de0",
+        "chatSessionId": "sess_32877c38-b7b4-41d8-98fa-8cc72111862e",
+        "timestamp": 1795997609452
+      }
+    ],
+    "8.7 Implement `apps/web/src/chronology.ts`": [
+      {
+        "executionId": "eef01fbb-f034-44e6-98b8-f54606c65445",
+        "chatSessionId": "sess_2e0f8487-f9f4-4137-bf34-a50a2309f071",
+        "timestamp": 1795997622749
+      },
+      {
+        "executionId": "eef01fbb-f034-44e6-98b8-f54606c65445",
+        "chatSessionId": "sess_2e0f8487-f9f4-4137-bf34-a50a2309f071",
+        "timestamp": 1795997674729
+      }
+    ],
+    "8.8 Implement `apps/web/src/autopsyView.ts`": [
+      {
+        "executionId": "3c380711-a29b-4c7a-81ce-a794cf4fabeb",
+        "chatSessionId": "sess_0080fb84-4a19-46a8-87e4-e4697d6aa30b",
+        "timestamp": 1795997699126
+      },
+      {
+        "executionId": "3c380711-a29b-4c7a-81ce-a794cf4fabeb",
+        "chatSessionId": "sess_0080fb84-4a19-46a8-87e4-e4697d6aa30b",
+        "timestamp": 1795997771884
+      }
+    ],
+    "8.9 Implement `wrapText` in `apps/web/src/houseSvg.ts`": [
+      {
+        "executionId": "6809023f-33aa-4477-a621-dce2139343a9",
+        "chatSessionId": "sess_d1224e66-e0aa-4a73-a855-21e245cb118f",
+        "timestamp": 1796026014115
+      },
+      {
+        "executionId": "6809023f-33aa-4477-a621-dce2139343a9",
+        "chatSessionId": "sess_d1224e66-e0aa-4a73-a855-21e245cb118f",
+        "timestamp": 1796026054955
+      }
+    ],
+    "8.10 Implement `buildHouseSvg` in `apps/web/src/houseSvg.ts`": [
+      {
+        "executionId": "67c4e392-7765-4f04-83bb-15545f3c0142",
+        "chatSessionId": "sess_c0a1fc3c-7f3e-4852-b2aa-18387f993cf3",
+        "timestamp": 1796026066282
+      },
+      {
+        "executionId": "67c4e392-7765-4f04-83bb-15545f3c0142",
+        "chatSessionId": "sess_c0a1fc3c-7f3e-4852-b2aa-18387f993cf3",
+        "timestamp": 1796026329796
+      }
+    ],
+    "8.11 Implement `renderTimeline` in `apps/web/src/render.ts`": [
+      {
+        "executionId": "88f0c040-e9f2-46c2-8781-4c9492652b2f",
+        "chatSessionId": "sess_798865df-52c7-4fae-aed4-dd0c07286c8e",
+        "timestamp": 1796026998462
+      },
+      {
+        "executionId": "88f0c040-e9f2-46c2-8781-4c9492652b2f",
+        "chatSessionId": "sess_798865df-52c7-4fae-aed4-dd0c07286c8e",
+        "timestamp": 1796027039577
+      }
+    ],
+    "8.12 Implement `renderChronology` in `apps/web/src/render.ts`": [
+      {
+        "executionId": "56dbeefb-2908-4fea-a8b7-e12a314f86d5",
+        "chatSessionId": "sess_2f4fe427-419d-4748-8af3-53ecf1d2a141",
+        "timestamp": 1796027049828
+      },
+      {
+        "executionId": "56dbeefb-2908-4fea-a8b7-e12a314f86d5",
+        "chatSessionId": "sess_2f4fe427-419d-4748-8af3-53ecf1d2a141",
+        "timestamp": 1796027086481
+      }
+    ],
+    "8.13 Implement `renderAutopsy` and extend `PageState` in `apps/web/src/render.ts`": [
+      {
+        "executionId": "b742d0b6-9aab-4f00-9a44-1871a4e0e9da",
+        "chatSessionId": "sess_5f474028-b5c4-4aa7-9098-6fe38699e072",
+        "timestamp": 1796027101304
+      },
+      {
+        "executionId": "b742d0b6-9aab-4f00-9a44-1871a4e0e9da",
+        "chatSessionId": "sess_5f474028-b5c4-4aa7-9098-6fe38699e072",
+        "timestamp": 1796027150755
+      },
+      {
+        "executionId": "447a82bb-0dcb-498d-a448-da65fdfe94dd",
+        "chatSessionId": "sess_a8089b9e-5026-4894-b948-8c8d2420ff31",
+        "timestamp": 1796029037511
+      },
+      {
+        "executionId": "447a82bb-0dcb-498d-a448-da65fdfe94dd",
+        "chatSessionId": "sess_a8089b9e-5026-4894-b948-8c8d2420ff31",
+        "timestamp": 1796029078029
+      }
+    ],
+    "8.14 Update `resolve` in `apps/web/src/main.ts`": [
+      {
+        "executionId": "66f5489c-e484-473e-874c-3e4388b30e49",
+        "chatSessionId": "sess_42739f22-e40c-4c9f-bb8d-6b97552e5977",
+        "timestamp": 1796027161867
+      },
+      {
+        "executionId": "66f5489c-e484-473e-874c-3e4388b30e49",
+        "chatSessionId": "sess_42739f22-e40c-4c9f-bb8d-6b97552e5977",
+        "timestamp": 1796027197215
+      }
+    ],
+    "8.15 Fix button font in `apps/web/src/styles.css`": [
+      {
+        "executionId": "ca071204-7bc4-4dbe-869a-2680d87516e4",
+        "chatSessionId": "sess_b233646e-7d1c-4d05-b9f9-1be99e9afc61",
+        "timestamp": 1796027244844
+      },
+      {
+        "executionId": "ca071204-7bc4-4dbe-869a-2680d87516e4",
+        "chatSessionId": "sess_b233646e-7d1c-4d05-b9f9-1be99e9afc61",
+        "timestamp": 1796027280425
+      }
+    ],
+    "8.16 Add house, timeline and chronology classes to `apps/web/src/styles.css`": [
+      {
+        "executionId": "19894324-baa7-44a2-8f27-81af41a1600f",
+        "chatSessionId": "sess_356c5b34-e25a-4b53-8a6c-b76394733467",
+        "timestamp": 1796027290296
+      },
+      {
+        "executionId": "19894324-baa7-44a2-8f27-81af41a1600f",
+        "chatSessionId": "sess_356c5b34-e25a-4b53-8a6c-b76394733467",
+        "timestamp": 1796027341304
+      }
+    ],
+    "8.17 Write the shared helper `apps/web/test/verdictArb.ts`": [
+      {
+        "executionId": "31ce56be-98a7-479c-868f-9dba57449054",
+        "chatSessionId": "sess_66c6ebb9-b324-4c5b-9df6-3fbe8b4ac89f",
+        "timestamp": 1796027767625
+      },
+      {
+        "executionId": "31ce56be-98a7-479c-868f-9dba57449054",
+        "chatSessionId": "sess_66c6ebb9-b324-4c5b-9df6-3fbe8b4ac89f",
+        "timestamp": 1796027833071
+      }
+    ],
+    "8.18 Write unit tests in `apps/web/test/houseView.test.ts`": [
+      {
+        "executionId": "070ef0c6-f98b-4048-8d85-bc25e970bca9",
+        "chatSessionId": "sess_21c388a9-a18c-4857-8990-6da1f88ce194",
+        "timestamp": 1796027986747
+      },
+      {
+        "executionId": "54ea9034-0a46-4fa5-97ad-c71c8584b3be",
+        "chatSessionId": "sess_8549a7b9-77cf-4ff1-9d95-81d5e6d131c0",
+        "timestamp": 1796031004924
+      },
+      {
+        "executionId": "54ea9034-0a46-4fa5-97ad-c71c8584b3be",
+        "chatSessionId": "sess_8549a7b9-77cf-4ff1-9d95-81d5e6d131c0",
+        "timestamp": 1796031170913
+      }
+    ],
+    "8.10 Rewrite `apps/web/src/houseSvg.ts` for the new house drawing": [
+      {
+        "executionId": "fcdec6da-78fe-4d08-aef4-ad48929882c7",
+        "chatSessionId": "sess_640a98e3-31a7-44b7-b5f9-ea09ee8560a6",
+        "timestamp": 1796028822231
+      },
+      {
+        "executionId": "fcdec6da-78fe-4d08-aef4-ad48929882c7",
+        "chatSessionId": "sess_640a98e3-31a7-44b7-b5f9-ea09ee8560a6",
+        "timestamp": 1796028875688
+      }
+    ],
+    "8.25 Implement `renderHouseLegend` in `apps/web/src/render.ts`": [
+      {
+        "executionId": "b2c0c96b-e80b-4bd8-92d9-4b52f2dcb19c",
+        "chatSessionId": "sess_38986257-1f1f-4dba-85f9-1ffee836407a",
+        "timestamp": 1796028926558
+      },
+      {
+        "executionId": "b2c0c96b-e80b-4bd8-92d9-4b52f2dcb19c",
+        "chatSessionId": "sess_38986257-1f1f-4dba-85f9-1ffee836407a",
+        "timestamp": 1796029003699
+      }
+    ],
+    "8.16 Rewrite the house, legend, timeline and chronology classes in `apps/web/src/styles.css`": [
+      {
+        "executionId": "a1a09b95-c4a1-4992-a571-d81ec3103734",
+        "chatSessionId": "sess_8549a7b9-77cf-4ff1-9d95-81d5e6d131c0",
+        "timestamp": 1796029089755
+      },
+      {
+        "executionId": "a1a09b95-c4a1-4992-a571-d81ec3103734",
+        "chatSessionId": "sess_8549a7b9-77cf-4ff1-9d95-81d5e6d131c0",
+        "timestamp": 1796029136866
+      }
+    ],
+    "8.19 Write unit tests in `apps/web/test/houseSvg.test.ts`": [
+      {
+        "executionId": "54ea9034-0a46-4fa5-97ad-c71c8584b3be",
+        "chatSessionId": "sess_8549a7b9-77cf-4ff1-9d95-81d5e6d131c0",
+        "timestamp": 1796031005023
+      },
+      {
+        "executionId": "54ea9034-0a46-4fa5-97ad-c71c8584b3be",
+        "chatSessionId": "sess_8549a7b9-77cf-4ff1-9d95-81d5e6d131c0",
+        "timestamp": 1796031171101
+      }
+    ],
+    "8.20 Write property test for the lit rooms": [
+      {
+        "executionId": "54ea9034-0a46-4fa5-97ad-c71c8584b3be",
+        "chatSessionId": "sess_8549a7b9-77cf-4ff1-9d95-81d5e6d131c0",
+        "timestamp": 1796031006074
+      },
+      {
+        "executionId": "54ea9034-0a46-4fa5-97ad-c71c8584b3be",
+        "chatSessionId": "sess_8549a7b9-77cf-4ff1-9d95-81d5e6d131c0",
+        "timestamp": 1796031172032
+      }
+    ],
+    "8.21 Write property test for the chronology": [
+      {
+        "executionId": "54ea9034-0a46-4fa5-97ad-c71c8584b3be",
+        "chatSessionId": "sess_8549a7b9-77cf-4ff1-9d95-81d5e6d131c0",
+        "timestamp": 1796031006182
+      },
+      {
+        "executionId": "54ea9034-0a46-4fa5-97ad-c71c8584b3be",
+        "chatSessionId": "sess_8549a7b9-77cf-4ff1-9d95-81d5e6d131c0",
+        "timestamp": 1796031173054
+      }
+    ],
+    "8.22 Write page-level tests in `apps/web/test/autopsyRender.test.ts`": [
+      {
+        "executionId": "54ea9034-0a46-4fa5-97ad-c71c8584b3be",
+        "chatSessionId": "sess_8549a7b9-77cf-4ff1-9d95-81d5e6d131c0",
+        "timestamp": 1796031007253
+      },
+      {
+        "executionId": "54ea9034-0a46-4fa5-97ad-c71c8584b3be",
+        "chatSessionId": "sess_8549a7b9-77cf-4ff1-9d95-81d5e6d131c0",
+        "timestamp": 1796031173954
+      }
+    ],
+    "8.23 Write smoke tests in `apps/web/test/safeRendering.test.ts`": [
+      {
+        "executionId": "54ea9034-0a46-4fa5-97ad-c71c8584b3be",
+        "chatSessionId": "sess_8549a7b9-77cf-4ff1-9d95-81d5e6d131c0",
+        "timestamp": 1796031174785
+      },
+      {
+        "executionId": "54ea9034-0a46-4fa5-97ad-c71c8584b3be",
+        "chatSessionId": "sess_8549a7b9-77cf-4ff1-9d95-81d5e6d131c0",
+        "timestamp": 1796031272235
+      }
+    ],
+    "8.24 **END OF MILESTONE 3: STOP**": [
+      {
+        "executionId": "67f1d3af-ced8-480d-9f87-2ce73d61c754",
+        "chatSessionId": "sess_9731326c-9a39-4030-97ad-d5bfd75c529a",
+        "timestamp": 1796031411779
+      },
+      {
+        "executionId": "67f1d3af-ced8-480d-9f87-2ce73d61c754",
+        "chatSessionId": "sess_9731326c-9a39-4030-97ad-d5bfd75c529a",
+        "timestamp": 1796031473051
+      }
+    ],
+    "8. Milestone 3: haunted house, timeline and text chronology": [
+      {
+        "executionId": "67f1d3af-ced8-480d-9f87-2ce73d61c754",
+        "chatSessionId": "sess_9731326c-9a39-4030-97ad-d5bfd75c529a",
+        "timestamp": 1796031473163
+      }
     ]
   }
 }

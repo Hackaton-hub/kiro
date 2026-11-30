@@ -6,6 +6,8 @@ The autopsy page is a static Vite + TypeScript page in `apps/web`, with no frame
 
 Milestone 1 delivers the verdict card for three demo packages. Verdicts are bundled at build time, so the page makes no network call at runtime (Requirement 8).
 
+Milestone 3 adds the haunted house, the timeline and the text chronology under the card. It is described in "Milestone 3 Design".
+
 Design decisions:
 
 - **Types only from core.** `apps/web` depends on `@phantom/core` (`workspace:*`) and uses `import type` exclusively. There is no runtime import from `@phantom/core` in milestone 1, because `normalize` does not exist yet (Requirement 2.5, 2.6, 9.1).
@@ -206,6 +208,253 @@ Note: under I8 the healthy fixture may carry 0 reasons. Requirement 1.7 says 1 t
 - Retry calls `submit` again with the last name. If there was no last name, it returns to `empty`.
 - The guard rejects instead of repairing. Unknown shapes never get a default favorable value.
 
+## Milestone 3 Design: haunted house, timeline, chronology
+
+Milestone 3 adds three views under the verdict card for a `verdict` state: the Haunted_House (SVG), the Timeline and the Text_Chronology. It also adds two demo fixtures and one style fix (Requirements 5, 6, 12, 13).
+
+### Decisions
+
+- **Milestone 1 modules stay as they are.** `verdictView` still never reads `signals` or `seams`. A new pure module `autopsyView` reads the signals. `PageState` gets an optional `autopsy` field on the `verdict` variant, so milestone 1 tests that build a `verdict` state without it keep passing.
+- **Pure view models, thin DOM.** `houseView`, `timelineView` and `chronology` are pure and DOM-free. `houseSvg.ts` and `render.ts` only turn them into nodes.
+- **Strict CSP.** `vercel.json` sets `style-src 'self'`. Nothing in the new code sets a `style` attribute, writes `element.style`, or adds a `<style>` element. Looks come from classes in `styles.css` (Requirement 13).
+- **No `innerHTML`.** SVG nodes come from `document.createElementNS("http://www.w3.org/2000/svg", tag)`. Text comes from `textContent`.
+- **Always five rooms.** The house shows what was checked, not only what was found. Dark rooms keep the "○" marker, and the legend ends with one "Nothing found in: ..." line.
+- **Drawing and text are separate.** The SVG is a small house with numbered lit rooms. Evidence text lives in an HTML legend beside it, so long values wrap with normal CSS and no text-wrapping code is needed.
+- **No loop animation.** No SMIL, no CSS animation, no `requestAnimationFrame`.
+- **Full evidence lives in the chronology.** A room has limited space. The chronology lists every evidence item, so no information is lost.
+
+### File layout (additions)
+
+```
+apps/web/src/
+├── houseView.ts      pure: Verdict -> HouseView | undefined
+├── timelineView.ts   pure: Verdict -> TimelineView | undefined
+├── chronology.ts     pure: HouseView + TimelineView -> ChronologyEntry[]
+├── autopsyView.ts    pure: Verdict -> AutopsyView (combines the three above)
+├── houseSvg.ts       buildHouseSvg() and roomNumbers() (createElementNS)
+├── render.ts         + renderHouseLegend, renderTimeline, renderChronology, renderAutopsy
+├── main.ts           resolve() passes autopsyView(verdict)
+└── styles.css        + button font, house, timeline, chronology classes
+apps/web/test/
+├── verdictArb.ts            shared fast-check Verdict arbitrary (helper, not a test)
+├── m3Fixtures.test.ts       possessed and snooper fixtures
+├── houseView.test.ts        one unit test per room, healthy has no house
+├── houseSvg.test.ts         SVG structure, numbers, accessibility
+├── house.property.test.ts   property 3
+├── chronology.test.ts       property 4
+├── autopsyRender.test.ts    page level: no house for healthy, timeline, no style attribute
+└── safeRendering.test.ts    source and CSS smoke checks
+demo/verdicts/
+├── npm__demo-possessed-lib.json   updated
+└── npm__demo-snooper-lib.json     new
+```
+
+### houseView.ts
+
+```ts
+import type { SignalId, Verdict } from "@phantom/core";
+
+export type RoomId = "entrance" | "attic" | "bedroom" | "cellar" | "study";
+export type EyeSignalId = Extract<SignalId, `eye.${string}`>;
+
+export interface RoomEvidence { label: string; value: string }
+
+export interface RoomView {
+  room: RoomId;
+  roomName: string;        // "Entrance", "Attic", ...
+  signalId: EyeSignalId;
+  topic: string;           // plain words, no organ name
+  lit: boolean;
+  evidence: RoomEvidence[]; // empty when dark
+}
+
+export interface HouseView { rooms: RoomView[] } // always 5, in ROOMS order
+
+export const ROOMS: readonly { room: RoomId; roomName: string; signalId: EyeSignalId; topic: string }[];
+export function houseView(v: Verdict): HouseView | undefined;
+```
+
+`ROOMS` (fixed order, also the chronology order):
+
+| Room | Signal | Topic text |
+|---|---|---|
+| Entrance | `eye.install_script` | install script |
+| Attic | `eye.network` | network call |
+| Bedroom | `eye.secret_access` | secret file access |
+| Cellar | `eye.obfuscation` | obfuscated code |
+| Study | `eye.unexpected_binary` | unexpected binary |
+
+Rules:
+
+- Returns `undefined` when the Verdict has none of the five `eye.*` ids. The page then shows the Requirement 5.3 text and no house.
+- A room is lit when at least one signal with its id exists. If several signals share an id, their evidence is concatenated in Verdict order.
+- A signal that has a missing or non-array `evidence` is treated as having no items. The room stays lit, because the signal exists. The renderers then show "No evidence recorded" for it. The type guard `isVerdict` is shallow, so this keeps the view total.
+- Signal ids outside the five (including other organs) are ignored here.
+
+### timelineView.ts
+
+```ts
+export interface TimelineView {
+  cutoff?: string;          // value of the "training cutoff" evidence
+  firstPublished?: string;  // value of the "first published" evidence
+}
+export function timelineView(v: Verdict): TimelineView | undefined;
+```
+
+- Looks only at `clock.born_after_cutoff` signals. For each label it takes the first matching evidence item in Verdict order.
+- Returns `undefined` when no such signal exists or when neither label is found (Requirement 6.2).
+- Values are copied verbatim. The ISO timestamp `2026-11-24T08:15:00.000Z` is shown as is, so the chronology can contain the same string.
+
+### chronology.ts
+
+```ts
+export interface ChronologyEntry {
+  kind: "date" | "finding";
+  where: string;   // "Model memory", "Package birth", "Entrance (install script)"
+  label: string;   // evidence label
+  value: string;   // evidence value, verbatim
+}
+export function chronology(house: HouseView | undefined, timeline: TimelineView | undefined): ChronologyEntry[];
+```
+
+Order (Requirement 6.3): `training cutoff`, `first published`, then every evidence item of each lit room in `ROOMS` order. Dates that are missing are skipped, not invented. An empty array means the section is omitted (Requirement 6.5).
+
+### autopsyView.ts
+
+```ts
+export interface AutopsyView {
+  house?: HouseView;
+  timeline?: TimelineView;
+  chronology: ChronologyEntry[];
+}
+export function autopsyView(v: Verdict): AutopsyView;
+```
+
+Calls the three pure functions. It does not throw for any Verdict-shaped input.
+
+### houseSvg.ts
+
+```ts
+import type { ColorToken } from "./verdictView";
+
+export function roomNumbers(house: HouseView): Map<RoomId, number>; // lit rooms only, 1.. in ROOMS order
+export function buildHouseSvg(house: HouseView, opts: { packageName: string; color: ColorToken }): SVGSVGElement;
+```
+
+`roomNumbers` gives each lit room its number: 1, 2, ... in `ROOMS` order, counting only lit rooms. Dark rooms get no number. The SVG and the legend both call it, so they always agree. It is pure and has no DOM dependency.
+
+`buildHouseSvg` draws the house **seen from above**: a floor plan in a moonlit garden, as wide as the page. It was redesigned by hand after two reviews (a compact house, then a side view) looked too small and too plain; see the journal.
+
+```
+<svg class="house house-<color>" viewBox="0 0 800 560" role="img" aria-labelledby="house-title house-desc">
+  <title id="house-title">Haunted house for <packageName>, seen from above</title>
+  <desc id="house-desc">Entrance, install script: found, number 1. ...</desc>
+  <defs>  light, moonlight, vignette and beam gradients (ph-lit, ph-moonlight, ph-vignette, ph-beam), blur filters (ph-glow, ph-soft)  </defs>
+  <g class="scenery" aria-hidden="true">  garden, moonlight, fence, path, gate, graves, trees, pumpkins, mist, vignette, house shadow  </g>
+  <g class="house-floors" aria-hidden="true">  one floor + texture per room  </g>
+  <g class="room room-<id> room-lit|room-dark room-order-<n>">
+    <title>sentence + evidence</title>
+    <rect class="room-floor"/>
+    <g class="room-light"> halo (blurred) + glow (light gradient) </g>      <!-- lit only -->
+    <g class="room-furniture" aria-hidden="true"> bed, crates, desk, stairs... </g>
+    <rect class="room-box"/>
+    <text class="room-name">Bedroom</text><text class="room-topic">secret file access</text>
+    <circle class="room-badge"/><text class="room-mark">1</text>       <!-- "○" when dark -->
+  </g>
+  ... four more rooms
+  <g class="house-walls" aria-hidden="true"> outer wall, front door, inner door gaps </g>
+</svg>
+```
+
+Plan (viewBox 800 x 560; the house is x 120-680, y 60-460; the front door is on the bottom wall of the entrance):
+
+| Room | Position | Box |
+|---|---|---|
+| Bedroom | back left | 120, 60, 230 x 200 |
+| Attic | back right | 350, 60, 330 x 200 |
+| Study | front left | 120, 260, 230 x 200 |
+| Entrance | front middle, front door | 350, 260, 160 x 200 |
+| Cellar | front right, stairs down | 510, 260, 170 x 200 |
+
+- Depth and light, without extra objects: a vignette darkens the garden corners, a blurred shadow lifts the house, all floors are drawn first (`house-floors`, with faint planks, attic boards or cellar flagstones), so the light of a lit room can leak through its doorways onto the neighbours' floors, and a lit entrance throws a beam through the front door onto the garden path. Furniture of dark rooms is dimmed so lit rooms stand out.
+- Each room shows its name and topic in its top band, a badge or "○" in its top right corner, and furniture below. Names and topics come from the `ROOMS` table in code.
+- A lit room: blurred halo and light gradient in the verdict color, thick outline in the verdict color, name and furniture drawn in Night on the bright floor, a dark badge with a verdict-color ring and a Mist number. A dark room: dim floor, faded name, thin Mist outline, "○".
+- Motion (Requirement 5.4): `.room-light`, the badge and the mark of lit rooms play `ph-light-on` (0.8 s, once) then `ph-flicker` (1 s, twice), delayed by the class `room-order-<n>` (0.3 s + 0.4 s per number). Everything ends within 5 s. `@media (prefers-reduced-motion: reduce)` sets `animation: none`.
+- The only attributes that are not classes are geometry, `transform` on decoration, `fill="url(#ph-lit|ph-moonlight)"` and `filter="url(#ph-glow|ph-soft)"`, all fixed in code (Requirement 13.4). No `style` attribute, no `<style>`.
+
+### render.ts (changes)
+
+```ts
+export type PageState = ... | { kind: "verdict"; view: VerdictView; autopsy?: AutopsyView };
+
+function renderHouseLegend(house: HouseView, color: ColorToken): HTMLOListElement;
+function renderTimeline(t: TimelineView): HTMLElement;
+function renderChronology(entries: ChronologyEntry[]): HTMLElement;
+function renderAutopsy(view: VerdictView, autopsy: AutopsyView): HTMLElement[];
+```
+
+- `renderAutopsy` returns the nodes to place after the card: the house section, the timeline, the chronology.
+- House section: an `<h3>` "Where it misbehaves", then a `<div class="house-layout">` holding the SVG from `buildHouseSvg` (full width, the section is wider than the text column) and, below it, the legend from `renderHouseLegend` (a grid of cards). When `autopsy.house` is undefined, a `<p>` "No static-analysis finding is available for this package." replaces the layout (Requirement 5.3). Its position is below the card, in the same live region.
+- `renderHouseLegend` builds `<ol class="house-legend house-<color>">`, with `roomNumbers` from `houseSvg.ts`:
+  - One `<li class="legend-item">` per lit room, in `ROOMS` order. Its head line is `● <number> <Room> · <topic>`, for example `● 1 Entrance · install script`. The `●` is in a `<span class="legend-mark">`.
+  - Under the head line, a `<ul class="legend-evidence">` with one `<li>` per Evidence item as `label: value`, at most 3. If there are more, a last `<li class="legend-more">` reads `+N more, see chronology`, N being the number of items not shown. A lit room with no evidence shows `No evidence recorded`.
+  - If at least one room is dark, a last `<li class="legend-dark">` reads `○ Nothing found in: <rooms>`, room names joined with ", " in `ROOMS` order. It is omitted when all five rooms are lit.
+  - Values are set with `textContent` and wrap with normal CSS (`overflow-wrap: anywhere`).
+- Timeline, when defined: a `<figure class="timeline">` with a `<figcaption>` "model memory ▸ package birth", and two `<div class="timeline-end">`. Each has the word ("training cutoff" or "first published") and the value in a `mono` span, or "unknown". A `▸` between them is `aria-hidden`.
+- Chronology, when it has entries: a `<section class="chronology">` with an `<h3>` "Chronology" and an `<ol>`. Each `<li>` reads `<where>: <label> = <value>`. It is real text in the normal reading order.
+- The `verdict` case of `stateContent` wraps card and autopsy nodes in one `<div>`. The other states are unchanged.
+- No `setAttribute("style", ...)`, no `.style.` access and no `innerHTML` anywhere in the new code.
+
+### main.ts (change)
+
+`resolve` returns `{ kind: "verdict", view: verdictView(v), autopsy: autopsyView(v) }` for a found Verdict. Nothing else changes. `submit`, the lookup and the fetch-free path are untouched.
+
+### styles.css (additions)
+
+- `button { font: inherit; }`: the existing `button` rule gets this line (buttons were shown in a serif font).
+- House classes: `.house-wall`, `.house-roof` and `.house-chimney` use `fill: var(--mist)` with `fill-opacity: 0.12` (a very faint Mist on the Night background) and a thin Mist stroke at low opacity. `.house-ground` is a Mist line. `.room-dark .room-box` is filled with `--night` and has a 1-unit Mist stroke. `.house-<color> .room-lit .room-box` is filled with the matching palette token (`--blood`, `--candle`, `--ectoplasm`, `--pumpkin`) and has a 4-unit Mist stroke. `.room-mark` is centered (`text-anchor: middle`, `dominant-baseline: central`), bold, 16px; `.room-lit .room-mark` is Night, `.room-dark .room-mark` is Mist. `.house { width: 280px; max-width: 100%; height: auto; flex: none; }`.
+- Legend classes: `.house-layout { display: flex; flex-wrap: wrap; gap: 1rem; align-items: flex-start; }` so the legend moves under the house on a narrow screen. `.house-legend { flex: 1 1 240px; }` with list spacing; `.legend-head` bold; `.legend-mark` colored by `.house-<color>` (Ectoplasm, Candle, Blood or Pumpkin on Night, all above 4.5:1); `.legend-evidence li` in `var(--font-mono)` with `overflow-wrap: anywhere`; `.legend-more` and `.legend-dark` in Mist.
+- Timeline classes: `.timeline`, `.timeline-end`, `.timeline-word`. A flex row with a Mist border; values in `var(--font-mono)`. The ends are always separated by the `▸` and by words.
+- Chronology: `.chronology` list spacing; values in `var(--font-mono)`.
+- Contrast pairs: Night on Blood, Candle, Ectoplasm and Pumpkin (above 4.5:1, from the steering). Mist on Night 15.3.
+- `@media (forced-colors: active)`: `.room-box` keeps its stroke, so lit and dark rooms still differ by the outline width, the number and the marker.
+- No `animation`, `transition` or `@keyframes`.
+
+### Demo fixtures
+
+`npm__demo-possessed-lib.json` (updated), signals in this order:
+
+| Signal | Strength | Evidence (label = value, source) |
+|---|---|---|
+| `eye.install_script` | strong | script = `node scripts/postinstall.js`, and location = `package.json:7`. Source of both: `demo/fixtures/eye/demo-possessed-lib/package.json` |
+| `eye.network` | strong | network access = `scripts/postinstall.js:7`. Source: `demo/fixtures/eye/demo-possessed-lib/scripts/postinstall.js` |
+| `clock.born_after_cutoff` | weak | training cutoff = `2024-06`, source `https://developers.openai.com/api/docs/models/gpt-oss-120b` (from `data/clock.json`, model `openai/gpt-oss-120b`). First published = `2026-11-24T08:15:00.000Z`, source `demo/fixtures/registry/possessed.json` |
+
+- The `clock` summary follows `buildSignal` in `clock.ts`: `demo-possessed-lib was created on 2026-11-24, after the 2024-06 training cutoff of openai/gpt-oss-120b.`
+- The labels `script`, `location` and `network access` are the ones the Eye emits today (`eye.ts`). The `source` fields are the fixture file paths on purpose, because the page shows the evidence a reader can open in the repository (the Eye itself writes `package.json`).
+- `observedAt`, `checkedAt`, headline and reasons stay as they are. The existing `seams` entry stays.
+- The old values (`scripts/postinstall.js:3`) are replaced. The existing milestone 1 test asserts that every `eye.*` Evidence value matches `\S+:\d+$`. With real Eye output, the "script" value does not. Task 8.3 relaxes that assertion to "at least one Evidence value per `eye.*` signal names a file and a line", which is what Requirement 1.5 says.
+
+`npm__demo-snooper-lib.json` (new): `package` `{ ecosystem: "npm", name: "demo-snooper-lib", normalizedName: "demo-snooper-lib", version: "1.0.0", source: "web" }`, BLOCK / POSSESSED, `contractVersion` `"1.0.0"`, `demo: true`, `policyVersion` `"0.1.0"`, `checkedAt` as the other files. Headline: `Possessed: this package reads your private key file.` (under 80 characters). Two reasons. One signal: `eye.secret_access`, strength `decisive`, Evidence label `secret file access`, value `index.js:5`, source `demo/fixtures/eye/demo-snooper-lib/index.js`. One `eye` seam. The label `secret file access` is chosen here because the Eye does not emit `eye.secret_access` yet; it should be aligned when it does.
+
+`lookup` already finds this file because `import.meta.glob` loads every file in `demo/verdicts/`. No code change is needed for it, and `EXAMPLES` in `render.ts` stays at three names.
+
+Note on earlier wording: Requirements 2.3 and 7.3 say "the three demo Verdicts". With a fourth file, the typed lookup also matches `demo-snooper-lib`. That is intended (Requirement 12.6) and the older wording is not edited.
+
+### Error handling (milestone 3)
+
+| Situation | Behaviour |
+|---|---|
+| Verdict with no `eye.*` signal | Text "No static-analysis finding is available for this package." and no house (5.3) |
+| Verdict with no `clock.born_after_cutoff` evidence | No timeline (6.2) |
+| Timeline with one date missing | That end shows "unknown" |
+| Signal with missing or non-array evidence | Treated as empty. A lit room shows "No evidence recorded" |
+| No timeline and no lit room | No chronology section (6.5) |
+| Lit room with more than 3 evidence items | Legend shows 3, then "+N more, see chronology". Full text in the chronology |
+| Very long evidence value | Wrapped by CSS in the legend. Full text in the chronology |
+
+The house never adds a favorable signal. A ghost or healthy Verdict gets the 5.3 text, never a house of dark rooms that could read as "scanned and clean".
+
 ## Milestone Mapping
 
 Consistent with Requirement 11.
@@ -214,10 +463,10 @@ Consistent with Requirement 11.
 |---|---|---|
 | 1 | Requirements 1, 2 (except 2.5), 3 (except 3.7, 3.8, badges, house), 7, 8, 9 (except 9.5) | Everything above |
 | 2 | Requirement 4, 2.5, 3.7, 3.8, 9.5 | Add `seamBadges` to `verdictView`. Replace the as-typed key with `normalize(ecosystem, name)` imported at runtime from `@phantom/core`. Self-host fonts in `apps/web` |
-| 3 | Requirements 5, 6 | New modules `house.ts` (SVG from `eye.*` signals) and `timeline.ts` (from `clock.*` evidence), plus the text chronology |
+| 3 | Requirements 5, 6, 12, 13 | New modules `houseView`, `timelineView`, `chronology`, `autopsyView`, `houseSvg`, render functions, two fixtures and CSS. See "Milestone 3 Design" |
 | 4 | Requirement 10 | `submit` gains an async online path with `POST /api/check`. The demo path stays fetch-free |
 
-Only milestone 1 is detailed. The rest is a sketch.
+Milestones 1 and 3 are detailed. Milestones 2 and 4 are sketches.
 
 ## Correctness Properties
 
@@ -234,6 +483,18 @@ Only milestone 1 is detailed. The rest is a sketch.
 *For any* `Verdict` with action REVIEW or BLOCK and 1 to 3 reasons, `verdictView` SHALL return a view whose `reasons` equal the verdict's reasons in the same order, so at least one reason is displayed.
 
 **Validates: Requirements 1.7, 3.3, 9.2**
+
+### Property 3: Each eye signal lights exactly its room
+
+*For any* `Verdict`, whatever mix of `eye.*`, `clock.*` and other signals it has, the Haunted_House built for it has five rooms. The set of lit rooms equals the set of rooms mapped from the `eye.*` signal ids present in the Verdict. When none of the five `eye.*` ids is present, no house is built.
+
+**Validates: Requirements 5.1, 5.2, 5.3, 5.6**
+
+### Property 4: The chronology contains every evidence value shown
+
+*For any* `Verdict`, the Text_Chronology contains every Evidence value of the five `eye.*` signals and every "training cutoff" and "first published" value of `clock.born_after_cutoff` that the Haunted_House and the Timeline display, verbatim and untruncated.
+
+**Validates: Requirements 5.2, 5.10, 6.1, 6.3, 6.4**
 
 ## Testing Strategy
 
@@ -259,3 +520,29 @@ Unit tests (examples):
 - Smoke: `styles.css` and `index.html` contain no `http://` or `https://` font URL and no `@import`. `index.html` has `lang="en"`.
 
 PBT is not used for `render` (DOM output) or CSS. Those use example and smoke tests.
+
+### Milestone 3 tests
+
+Tools and rules are the same as above. DOM tests start with `// @vitest-environment happy-dom`.
+
+Shared helper `apps/web/test/verdictArb.ts` exports a fast-check arbitrary for a contract-conforming `Verdict` (typed with the imported `Verdict`): any action and diagnosis, 0 to 8 signals with ids drawn from all `SignalId` values (so `eye.*`, `clock.born_after_cutoff` and noise mix), each with 1 to 3 Evidence items whose `label` and `value` come from `fc.string({ minLength: 1 })` plus a few markup-like strings (`<img src=x onerror=1>`, `a&b`, long strings without spaces). Duplicated signal ids are allowed.
+
+Property tests (at least 100 runs, tag comment on each):
+
+1. `house.property.test.ts`
+   - Tag: `Feature: s8-autopsy-page, Property 3: Each eye signal lights exactly its room`.
+   - For each generated Verdict, call `houseView` and `buildHouseSvg`. Assert five `.room` elements when a house exists, and that the set of `.room-lit` room ids equals the set expected from the Verdict's `eye.*` ids. Assert the numbers written in the lit rooms are exactly 1 to k in `ROOMS` order, where k is the number of lit rooms. Assert no house when no `eye.*` id is present.
+2. `chronology.test.ts`
+   - Tag: `Feature: s8-autopsy-page, Property 4: The chronology contains every evidence value shown`.
+   - Render the autopsy with `renderAutopsy`. Collect the expected values (Evidence of the five `eye.*` ids, and the first "training cutoff" and "first published" values of `clock.born_after_cutoff`). Assert each one is a substring of the chronology `textContent`.
+
+Unit tests (examples):
+
+- `houseView.test.ts`: one test per room, using a minimal Verdict with a single signal (entrance, attic, bedroom, cellar, study). Only that room is lit, and its evidence is copied in order. Possessed fixture: entrance and attic lit. Snooper fixture: only bedroom lit. Healthy and ghost fixtures: `houseView` returns `undefined`. Duplicate signal ids are merged. A signal with no evidence array gives a lit room with no items.
+- `houseSvg.test.ts`: the SVG root has `role="img"`, a `<title>` and a `<desc>`, and its namespace is the SVG namespace (nodes made by `createElementNS`). Each of the five rooms has a `<title>`. Each lit room is a `.room-lit` element whose text is its number, numbered 1.. in `ROOMS` order (possessed: entrance is 1, attic is 2; snooper: bedroom is 1). Each dark room is a `.room-dark` element whose text is "○". The visible text of the SVG is only the marks (numbers and "○"): no "Nothing found" and no evidence. The `<desc>` has one sentence per room. No text contains an organ name (`eye`, `clock`, `grimoire`, `medium`, `ledger`, `registry`). `roomNumbers` returns consecutive numbers for lit rooms only.
+- `houseLegend` checks (in `autopsyRender.test.ts`, with `renderHouseLegend`): an `<ol class="house-legend">` with one entry per lit room, in the form `● <number> <Room> · <topic>`, and the same numbers as the SVG. Evidence appears as `label: value`. With 5 evidence items, only 3 are shown, then `+2 more, see chronology`. The last line is `○ Nothing found in: <rooms>` and is absent when all five rooms are lit. No organ name.
+- `m3Fixtures.test.ts`: the possessed fixture passes `isVerdict` and has the `script`, `location`, `network access`, `training cutoff` and `first published` evidence with the exact values and sources in Requirement 12. The clock signal has organ `clock` and strength `weak`. The snooper fixture is BLOCK / POSSESSED with one `eye.secret_access` signal and the exact evidence. Both have `demo: true`, a headline of at most 80 characters and 1 to 3 reasons.
+- `autopsyRender.test.ts`: render the healthy fixture, and assert there is no `svg`, the 5.3 text is present, and no chronology. Render possessed: the SVG, the legend, the timeline "model memory ▸ package birth" with "2024-06" and "2026-11-24T08:15:00.000Z", and the chronology exist. Render ghost: the 5.3 text and no timeline. Render snooper: only the bedroom is lit. For all four fixtures and a synthetic Verdict with markup in its strings, `root.querySelectorAll("[style]")` is empty, there is no `<style>` element in the root, and no `<img>` or `<script>` element is created from the strings.
+- `safeRendering.test.ts` (smoke, reads source files): none of `houseView.ts`, `timelineView.ts`, `chronology.ts`, `autopsyView.ts`, `houseSvg.ts` and `render.ts` contains `innerHTML`, `outerHTML`, `insertAdjacentHTML`, `setAttribute("style"` or `.style.`. `styles.css` has `font: inherit` inside a `button` rule, defines every class name used by `houseSvg.ts`, and contains no `animation`, `transition` or `@keyframes`. `houseSvg.ts` contains no `<animate`. The class names used by `render.ts` for the legend are also defined in `styles.css`.
+
+PBT is not used for CSS or for exact fixture contents. Those use example and smoke tests.
