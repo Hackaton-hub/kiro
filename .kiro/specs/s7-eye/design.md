@@ -347,3 +347,8 @@ Not implemented in this design's Milestone 1/2 scope; sketched for continuity wi
 - A malformed archive (bad gzip header, truncated tar) causes the reader to stop and return whatever `FileEntry[]` was assembled before the error, then `scanFiles` runs on that partial set — never a throw (Requirement 10.7, 10.8).
 - `ref.ecosystem === 'pypi'` with `ctx.offline === false` returns `[]` immediately; no sdist/wheel handling in Milestone 3 (Requirement 10.14).
 - Testing for this milestone is integration-shaped (INTEGRATION classification, not PBT): 1-3 examples with a small in-memory fake tarball (crafted bytes, not a real download) exercising the size caps, the entry-count cap, and the `..`/`/` path rejection, plus one property test if useful for the tar-entry-name validator alone (pure function `isSafeEntryPath(name: string): boolean`), kept separate from `scanFiles`'s existing properties.
+- Tar names: an entry name is the ustar `prefix` field (155 bytes) + `/` + the `name` field (when `prefix` is non-empty). Process only regular files; links, symlinks, devices and other types are ignored.
+- Tar sizes: an unreadable, negative or non-octal size field stops the read as a malformed archive (partial result, Requirement 10.7); the reader always advances, so no input can cause an infinite loop.
+- npm entries start with `package/`: strip that prefix before calling `scanFiles`.
+- Download: accept only an `https://` archive URL on host `registry.npmjs.org`, otherwise return `[]`; do not follow a redirect to another host (use `redirect: 'manual'` and re-check the host).
+- Tests: every Milestone 3 test uses an injected `fetch` and tar archives built in memory (`helpers/fakeTar.ts`); no real network call.
