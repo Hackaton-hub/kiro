@@ -60,7 +60,7 @@ beforeEach(async () => {
 
 afterEach(async () => {
   vi.restoreAllMocks();
-  await rm(dir, { recursive: true, force: true });
+  await rm(dir, { recursive: true, force: true, maxRetries: 3 });
 });
 
 describe('mediumProvider shape', () => {
@@ -188,7 +188,7 @@ describe('Groq failures', () => {
 describe('cache', () => {
   it('still returns the signal when the cache cannot be written', async () => {
     // A file where the cache directory should be makes mkdir fail.
-    await rm(join(dir, 'medium'), { recursive: true, force: true });
+    await rm(join(dir, 'medium'), { recursive: true, force: true, maxRetries: 3 });
     await writeFile(join(dir, 'medium'), 'not a directory', 'utf8');
     const provider = mediumProviderFactory({ callGroq: okGroq(), getApiKey: () => API_KEY });
 

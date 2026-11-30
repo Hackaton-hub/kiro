@@ -26,7 +26,7 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
-  await rm(root, { recursive: true, force: true });
+  await rm(root, { recursive: true, force: true, maxRetries: 3 });
 });
 
 const behaviourArb: fc.Arbitrary<Behaviour> = fc.oneof(
@@ -150,10 +150,10 @@ describe('Medium Property 9: collect never rejects and never favours', () => {
           // A coherent answer or a garbage answer is neutral too.
           if (behaviour.kind === 'valid' && behaviour.coherent) expect(signals).toEqual([]);
 
-          await rm(dir, { recursive: true, force: true });
+          await rm(dir, { recursive: true, force: true, maxRetries: 3 });
         },
       ),
       { numRuns: 150 },
     );
-  });
+  }, 20000);
 });

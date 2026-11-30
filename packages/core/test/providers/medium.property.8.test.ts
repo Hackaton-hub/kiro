@@ -34,7 +34,7 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
-  await rm(fixturesDir, { recursive: true, force: true });
+  await rm(fixturesDir, { recursive: true, force: true, maxRetries: 3 });
 });
 
 describe('Medium Property 8: timeout is taken from the context', () => {

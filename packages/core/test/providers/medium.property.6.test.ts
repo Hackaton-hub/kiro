@@ -33,7 +33,7 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
-  await rm(fixturesDir, { recursive: true, force: true });
+  await rm(fixturesDir, { recursive: true, force: true, maxRetries: 3 });
 });
 
 const answerArb: fc.Arbitrary<MediumAnswer> = fc
