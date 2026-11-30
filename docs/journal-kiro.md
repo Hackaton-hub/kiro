@@ -412,3 +412,38 @@ Verdict    : IDE for specs and PBT (steering, diffs, supervised edits). CLI for 
 Measure    : 3 runs, 0.43 credits in total
 Surprise   : Same steering, three different choices on the same question: the IDE dropped "Séance", the CLI kept it and warned, the Web led with a different figure.
 Proof      : docs/preuves/2026-11-30-juste-surface-ide.png, docs/preuves/2026-11-30-juste-surface-cli.png, docs/preuves/2026-11-30-juste-surface-web.png
+
+## 2026-11-30 · Ange · [agent]
+Goal       : Create the two custom agents of the plan: security-reviewer (reads a
+             diff and flags violations of the security steering and of I6, I7,
+             I8) and qa-replay (replays the demo path and the invariants and
+             writes a report), then use each one once for real.
+In Kiro    : One Vibe prompt, Supervised. Kiro checked the agent format in its
+             docs and wrote .kiro/agents/security-reviewer.md and qa-replay.md
+             (Markdown + YAML front matter, tools and permission rules).
+             security-reviewer: read only, git read commands only, no file
+             write, no pnpm/npm/node, no web access. qa-replay: an allow list of
+             pnpm commands, may write only docs/qa/<date>-replay.md.
+             PR: [setup] feat: Kiro agents security-reviewer and qa-replay
+Result     : security-reviewer on the haunted-house PR (#53): verdict FIX FIRST,
+             nothing blocking, 3 checks. Two were already fine (clock source date,
+             reasons match signals); the third was real: a failure in
+             autopsyView silently showed nothing. Fixed in #53 (the page now says
+             "Autopsy details are unavailable"). It also said it could not read
+             images and asked for a human check of the screenshots: the IDE
+             terminal showed the local user name, so 10 captures were masked (#54).
+             qa-replay: 11 steps, no failure, 3 "not available yet" (snooper
+             verdict not merged yet, no CLI check command, no /api/check).
+             Fixed by hand after review: qa-replay marked "Eye (I7)" as pass
+             although no test covers I7 yet; I7 is now a separate step that only
+             counts tests naming I7.
+Measure    : 3.79 credits (131.93 -> 135.72) · 1 prompt to create, 2 runs
+             (0.97 and 0.80) · 1 agent rule changed by hand
+Surprise   : The security agent found a real defect in a PR that 507 tests
+             passed (a silent failure path), and it was honest about its limits:
+             it said it could not read images and asked for a human look, which
+             is how we found the user name in our screenshots.
+Proof      : docs/preuves/2026-11-30-ange-agents.png
+             docs/preuves/2026-11-30-ange-agent-security.png
+             docs/preuves/2026-11-30-ange-agent-qa.png
+             docs/qa/2026-11-30-replay.md
