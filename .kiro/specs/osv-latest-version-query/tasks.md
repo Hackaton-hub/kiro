@@ -122,7 +122,7 @@ Scope: only `packages/core/src/providers/osv.ts`, its tests (`packages/core/test
   - Add the full online flow test with a routing fake `fetchImpl`: registry GET, then OSV POST with the resolved version in the body, and the mapped signal returned
   - _Requirements: 1.2, 2.2, 2.4, 3.6_
 
-- [ ] 12. Write check-level integration test (signal level only)
+- [x] 12. SKIPPED, see note) Write check-level integration test (signal level only)
   - **SKIPPED (not written):** check harness cannot inject fetch for all providers; covered by task 11 full online flow. Only the registry and osv providers expose a fetch factory, so check() with the default 8 providers would reach the real network, and check.ts must not change.
   - Use the existing `check` test harness, with no change to `check.ts`
   - Axios, registry latest `1.7.9`, fake OSV returns `[]` for that version: assert the result contains no `osv.*` signal
