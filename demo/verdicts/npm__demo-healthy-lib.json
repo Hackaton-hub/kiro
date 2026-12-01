@@ -8,11 +8,18 @@
   },
   "action": "ALLOW",
   "diagnosis": "LIVING",
-  "headline": "No problem found: safe to install.",
-  "reasons": [],
+  "headline": "Healthy package: demo-healthy-lib is safe to install.",
+  "reasons": [
+    "It exists on npm and no known problem was found."
+  ],
   "signals": [],
-  "seams": [],
-  "policyVersion": "0.3.0",
-  "checkedAt": "2026-11-30T00:00:00.000Z",
+  "seams": [
+    {
+      "organ": "registry",
+      "worlds": ["package registries", "install-time safety checks"]
+    }
+  ],
+  "policyVersion": "0.1.0",
+  "checkedAt": "2026-11-27T10:00:00.000Z",
   "demo": true
 }

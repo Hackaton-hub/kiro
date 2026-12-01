@@ -4,45 +4,17 @@
     "ecosystem": "npm",
     "name": "demo-possessed-lib",
     "normalizedName": "demo-possessed-lib",
+    "version": "1.0.0",
     "source": "web"
   },
   "action": "BLOCK",
   "diagnosis": "POSSESSED",
   "headline": "Possessed: this package runs code the moment you install it.",
   "reasons": [
-    "This package runs a postinstall script when it is installed.",
-    "This package contains code that can reach the network.",
-    "demo-possessed-lib was first published less than 30 days ago."
+    "Its install script runs automatically when the package is installed.",
+    "That script also opens a network connection to an unknown host."
   ],
   "signals": [
-    {
-      "id": "registry.young",
-      "organ": "registry",
-      "strength": "weak",
-      "summary": "demo-possessed-lib was first published less than 30 days ago.",
-      "evidence": [
-        {
-          "label": "first published",
-          "value": "2026-11-24T08:15:00.000Z",
-          "source": "fixtures:registry/npm__demo-possessed-lib.json",
-          "observedAt": "2026-11-30T00:00:00.000Z"
-        }
-      ]
-    },
-    {
-      "id": "registry.low_downloads",
-      "organ": "registry",
-      "strength": "weak",
-      "summary": "demo-possessed-lib has fewer than 100 downloads per week.",
-      "evidence": [
-        {
-          "label": "weekly downloads",
-          "value": "12",
-          "source": "fixtures:registry/npm__demo-possessed-lib.json",
-          "observedAt": "2026-11-30T00:00:00.000Z"
-        }
-      ]
-    },
     {
       "id": "eye.install_script",
       "organ": "eye",
@@ -52,14 +24,14 @@
         {
           "label": "script",
           "value": "node scripts/postinstall.js",
-          "source": "package.json",
-          "observedAt": "2026-11-30T00:00:00.000Z"
+          "source": "demo/fixtures/eye/demo-possessed-lib/package.json",
+          "observedAt": "2026-11-27T10:00:00.000Z"
         },
         {
           "label": "location",
           "value": "package.json:7",
-          "source": "package.json",
-          "observedAt": "2026-11-30T00:00:00.000Z"
+          "source": "demo/fixtures/eye/demo-possessed-lib/package.json",
+          "observedAt": "2026-11-27T10:00:00.000Z"
         }
       ]
     },
@@ -72,20 +44,33 @@
         {
           "label": "network access",
           "value": "scripts/postinstall.js:7",
-          "source": "scripts/postinstall.js",
-          "observedAt": "2026-11-30T00:00:00.000Z"
+          "source": "demo/fixtures/eye/demo-possessed-lib/scripts/postinstall.js",
+          "observedAt": "2026-11-27T10:00:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": "clock.born_after_cutoff",
+      "organ": "clock",
+      "strength": "weak",
+      "summary": "demo-possessed-lib was created on 2026-11-24, after the 2024-06 training cutoff of openai/gpt-oss-120b.",
+      "evidence": [
+        {
+          "label": "training cutoff",
+          "value": "2024-06",
+          "source": "https://developers.openai.com/api/docs/models/gpt-oss-120b",
+          "observedAt": "2026-11-27T10:00:00.000Z"
+        },
+        {
+          "label": "first published",
+          "value": "2026-11-24T08:15:00.000Z",
+          "source": "demo/fixtures/registry/possessed.json",
+          "observedAt": "2026-11-27T10:00:00.000Z"
         }
       ]
     }
   ],
   "seams": [
-    {
-      "organ": "registry",
-      "worlds": [
-        "AI agent commands",
-        "package registries"
-      ]
-    },
     {
       "organ": "eye",
       "worlds": [
@@ -94,7 +79,7 @@
       ]
     }
   ],
-  "policyVersion": "0.3.0",
-  "checkedAt": "2026-11-30T00:00:00.000Z",
+  "policyVersion": "0.1.0",
+  "checkedAt": "2026-11-27T10:00:00.000Z",
   "demo": true
 }
