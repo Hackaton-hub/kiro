@@ -1,5 +1,26 @@
 {
-  "pbtResults": {},
+  "pbtResults": {
+    "3.3 Write property test G1 (non-install input allows through)": {
+      "status": "passed",
+      "lastRunTimestamp": 1796168650724
+    },
+    "3.4 Write property test G2 (blocking verdict stops the command)": {
+      "status": "passed",
+      "lastRunTimestamp": 1796168707762
+    },
+    "3.5 Write property test G3 (all ALLOW passes silently)": {
+      "status": "passed",
+      "lastRunTimestamp": 1796168764011
+    },
+    "3.6 Write property test G4 (never silently allowed on invalid input or failing check)": {
+      "status": "passed",
+      "lastRunTimestamp": 1796168824220
+    },
+    "3.7 Write property test G5 (totality, no throw, no leakage)": {
+      "status": "passed",
+      "lastRunTimestamp": 1796168873992
+    }
+  },
   "executionHistory": {
     "1.1 Move the formatter and update index.ts": [
       {
@@ -66,6 +87,73 @@
         "executionId": "ff50168e-31c6-4496-9ba4-d0687cdfa1b6",
         "chatSessionId": "sess_92ec31be-7f14-446f-ad47-4ee5a50a6aa6",
         "timestamp": 1796168298679
+      }
+    ],
+    "3.3 Write property test G1 (non-install input allows through)": [
+      {
+        "executionId": "b0602cf9-5741-4920-9eff-e63cc3d3efb1",
+        "chatSessionId": "sess_92ec31be-7f14-446f-ad47-4ee5a50a6aa6",
+        "timestamp": 1796168603939
+      },
+      {
+        "executionId": "b0602cf9-5741-4920-9eff-e63cc3d3efb1",
+        "chatSessionId": "sess_92ec31be-7f14-446f-ad47-4ee5a50a6aa6",
+        "timestamp": 1796168683063
+      }
+    ],
+    "3.4 Write property test G2 (blocking verdict stops the command)": [
+      {
+        "executionId": "b0602cf9-5741-4920-9eff-e63cc3d3efb1",
+        "chatSessionId": "sess_92ec31be-7f14-446f-ad47-4ee5a50a6aa6",
+        "timestamp": 1796168683538
+      },
+      {
+        "executionId": "b0602cf9-5741-4920-9eff-e63cc3d3efb1",
+        "chatSessionId": "sess_92ec31be-7f14-446f-ad47-4ee5a50a6aa6",
+        "timestamp": 1796168726977
+      }
+    ],
+    "3.5 Write property test G3 (all ALLOW passes silently)": [
+      {
+        "executionId": "b0602cf9-5741-4920-9eff-e63cc3d3efb1",
+        "chatSessionId": "sess_92ec31be-7f14-446f-ad47-4ee5a50a6aa6",
+        "timestamp": 1796168727228
+      },
+      {
+        "executionId": "b0602cf9-5741-4920-9eff-e63cc3d3efb1",
+        "chatSessionId": "sess_92ec31be-7f14-446f-ad47-4ee5a50a6aa6",
+        "timestamp": 1796168783069
+      }
+    ],
+    "3.6 Write property test G4 (never silently allowed on invalid input or failing check)": [
+      {
+        "executionId": "b0602cf9-5741-4920-9eff-e63cc3d3efb1",
+        "chatSessionId": "sess_92ec31be-7f14-446f-ad47-4ee5a50a6aa6",
+        "timestamp": 1796168782604
+      },
+      {
+        "executionId": "b0602cf9-5741-4920-9eff-e63cc3d3efb1",
+        "chatSessionId": "sess_92ec31be-7f14-446f-ad47-4ee5a50a6aa6",
+        "timestamp": 1796168839912
+      }
+    ],
+    "3.7 Write property test G5 (totality, no throw, no leakage)": [
+      {
+        "executionId": "b0602cf9-5741-4920-9eff-e63cc3d3efb1",
+        "chatSessionId": "sess_92ec31be-7f14-446f-ad47-4ee5a50a6aa6",
+        "timestamp": 1796168840380
+      },
+      {
+        "executionId": "b0602cf9-5741-4920-9eff-e63cc3d3efb1",
+        "chatSessionId": "sess_92ec31be-7f14-446f-ad47-4ee5a50a6aa6",
+        "timestamp": 1796168883843
+      }
+    ],
+    "3. Implement runGate in gate.ts": [
+      {
+        "executionId": "b0602cf9-5741-4920-9eff-e63cc3d3efb1",
+        "chatSessionId": "sess_92ec31be-7f14-446f-ad47-4ee5a50a6aa6",
+        "timestamp": 1796168883899
       }
     ]
   }

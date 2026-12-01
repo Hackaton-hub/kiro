@@ -23,7 +23,7 @@ Off limits: `packages/core/src/types.ts`, `judge.ts`, `check.ts`, `parser.ts`, a
 - [x] 2. Checkpoint - Ensure all tests pass
   - Ensure all tests pass, ask the user if questions arise.
 
-- [ ] 3. Implement runGate in gate.ts
+- [x] 3. Implement runGate in gate.ts
   - [x] 3.1 Create gate.ts with GateDeps, GateResult and runGate
     - Export `GateDeps` (`check: (ref, ctx) => Promise<Verdict>`, `demo: boolean`) and `GateResult` (`exitCode: 0 | 2`, `stderr: string`). Import `PackageRef`, `Verdict`, `CheckContext` from `@phantom/core`.
     - Export `const DEFAULT_TIMEOUT_MS = 4000` from `gate.ts`, with a comment that it mirrors the CLI default. Do not touch the CLI (it has no timeout constant).
@@ -44,29 +44,29 @@ Off limits: `packages/core/src/types.ts`, `judge.ts`, `check.ts`, `parser.ts`, a
     - Demo context: with `demo: true` assert `ctx.offline === true`, `ctx.now === DEMO_NOW`, `ctx.timeoutMs === DEFAULT_TIMEOUT_MS`, `ctx.fixturesDir` ends with `demo/fixtures`. With `demo: false` assert `ctx.offline === false`, `ctx.timeoutMs === DEFAULT_TIMEOUT_MS`, and `ctx.now` is within a few seconds of the current time.
     - _Requirements: 1.3, 1.4, 2.1, 2.2, 2.3, 3.1, 3.2, 3.3, 3.4, 3.5, 3.7, 5.1, 5.2, 5.3, 5.4, 5.7, 5.8, 5.9, 6.1, 6.2, 6.6_
 
-  - [ ] 3.3 Write property test G1 (non-install input allows through)
+  - [x] 3.3 Write property test G1 (non-install input allows through)
     - Create `packages/cli/test/gate.property.test.ts` with shared generators and a `fakeVerdict` helper (stub verdicts, no network).
     - **Property 1: G1 - Non-install input allows through without checking**
     - **Validates: Requirements 1.4, 5.2, 8.1**
 
-  - [ ] 3.4 Write property test G2 (blocking verdict stops the command)
+  - [x] 3.4 Write property test G2 (blocking verdict stops the command)
     - Add to `gate.property.test.ts`. Generate unique package names with a mix of `ALLOW`, `REVIEW` and `BLOCK` verdicts, with at least one blocking.
     - Assert `exitCode 2`, every blocking package named in parsed order, and no `ALLOW` package present.
     - **Property 2: G2 - Any blocking verdict stops the command and names every blocking package in order**
     - **Validates: Requirements 2.2, 2.3, 3.1, 3.2, 3.3, 3.5, 3.7, 8.2**
 
-  - [ ] 3.5 Write property test G3 (all ALLOW passes silently)
+  - [x] 3.5 Write property test G3 (all ALLOW passes silently)
     - Add to `gate.property.test.ts`.
     - **Property 3: G3 - All-ALLOW verdicts let the command run silently**
     - **Validates: Requirements 2.1, 8.3**
 
-  - [ ] 3.6 Write property test G4 (never silently allowed on invalid input or failing check)
+  - [x] 3.6 Write property test G4 (never silently allowed on invalid input or failing check)
     - Add to `gate.property.test.ts`. Cover invalid JSON strings and install commands where `check` throws, rejects or hangs.
     - Use a hanging stub (a never-settling promise) with a small injected `deadlineMs` (10-50 ms) so the test stays fast. Assert that a hanging check on an install gives `exitCode 2` and an Unchecked_Message in `stderr`.
     - **Property 4: G4 - Invalid input or a failing check is never silently allowed**
     - **Validates: Requirements 5.1, 5.3, 5.4, 5.7, 8.4**
 
-  - [ ] 3.7 Write property test G5 (totality, no throw, no leakage)
+  - [x] 3.7 Write property test G5 (totality, no throw, no leakage)
     - Add to `gate.property.test.ts`. Generate arbitrary stdin text and `check` behaviors (`ok`, sync throw, reject, hang).
     - Assert `exitCode` is in {0, 2}, `runGate` never throws, `stderr` has no ESC (`\u001b`) character, and `stderr` does not contain the raw command text.
     - Use the hanging stub with a small injected `deadlineMs` (10-50 ms).
