@@ -79,6 +79,30 @@
         "chatSessionId": "sess_e40fb2ba-f7fa-4b90-b211-d76ee7d58719",
         "timestamp": 1796156538538
       }
+    ],
+    "3. Write Property 1 property-based test: resolved version is sent to OSV": [
+      {
+        "executionId": "14eb81fb-0ff3-4f71-aa14-a5b153612644",
+        "chatSessionId": "sess_e40fb2ba-f7fa-4b90-b211-d76ee7d58719",
+        "timestamp": 1796156678387
+      },
+      {
+        "executionId": "14eb81fb-0ff3-4f71-aa14-a5b153612644",
+        "chatSessionId": "sess_e40fb2ba-f7fa-4b90-b211-d76ee7d58719",
+        "timestamp": 1796156747746
+      }
+    ],
+    "3.1 Adapt the old Property 11 test to the registry GET (small fix)": [
+      {
+        "executionId": "81851205-b43b-4931-beb5-dad3b47feefb",
+        "chatSessionId": "sess_e40fb2ba-f7fa-4b90-b211-d76ee7d58719",
+        "timestamp": 1796156922022
+      },
+      {
+        "executionId": "81851205-b43b-4931-beb5-dad3b47feefb",
+        "chatSessionId": "sess_e40fb2ba-f7fa-4b90-b211-d76ee7d58719",
+        "timestamp": 1796156959990
+      }
     ]
   }
 }

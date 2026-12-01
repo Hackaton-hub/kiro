@@ -56,12 +56,17 @@ Scope: only `packages/core/src/providers/osv.ts`, its tests (`packages/core/test
     - **EXPECTED OUTCOME**: Test PASSES (confirms the bug is fixed)
     - _Requirements: 2.1, 2.4, 2.5, 2.7_
 
-- [ ] 3. Write Property 1 property-based test: resolved version is sent to OSV
+- [x] 3. Write Property 1 property-based test: resolved version is sent to OSV
   - **Property 1: Bug Condition** - Resolved version reaches the OSV body
   - In `packages/core/test/providers/osv.property.test.ts` (fast-check): for any online ref without an exact version (absent, range, tag, both ecosystems) and any non-empty version string L placed in a generated registry body, assert the recorded OSV body has `version = L`
   - Use a routing fake `fetchImpl`; no real network
   - Must be runnable and able to fail on its own (`vitest --run -t "Property 1"`)
   - _Requirements: 2.1, 2.4, 2.5, 2.7_
+
+- [x] 3.1 Adapt the old Property 11 test to the registry GET (small fix)
+  - In `packages/core/test/providers/osv.property.test.ts` only: give `osvProvider properties > Property 11` a fake registry that rejects (any URL other than the OSV query URL) and assert only on the call(s) to `https://api.osv.dev/v1/query`. Keep its assertion unchanged (no version key, or a bare version without operators); same generators and numRuns.
+  - Then run `pnpm exec vitest --run packages/core/test/providers` (whole folder, no `-t` filter) and report the Test Files / Tests lines verbatim plus any failing test names
+  - _Requirements: 2.3, 3.3_
 
 - [ ] 4. Write Property 2 property-based test: exact versions are sent as-is with no registry call
   - **Property 2: Preservation** - Exact versions skip the registry

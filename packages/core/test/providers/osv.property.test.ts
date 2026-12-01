@@ -365,7 +365,9 @@ describe('osvProvider properties', () => {
     await fc.assert(
       fc.asyncProperty(refWithVersionArb, async (ref) => {
         const bodies: string[] = [];
-        const fetchImpl = (async (_input: Parameters<typeof fetch>[0], init?: RequestInit) => {
+        // Registry lookups fail, so non-exact versions fall back to a versionless OSV query.
+        const fetchImpl = (async (input: Parameters<typeof fetch>[0], init?: RequestInit) => {
+          if (String(input) !== 'https://api.osv.dev/v1/query') throw new Error('registry unreachable');
           bodies.push(String(init?.body ?? ''));
           return new Response(JSON.stringify({}), { status: 200 });
         }) as typeof fetch;
@@ -382,6 +384,76 @@ describe('osvProvider properties', () => {
           expect(typeof query.version).toBe('string');
           expect(query.version as string).not.toMatch(/[=<>~^!]/);
         }
+      }),
+      { numRuns: NUM_RUNS },
+    );
+  });
+});
+
+// Feature: osv-latest-version-query, Property 1: Bug condition. OSV is queried with the resolved latest version.
+describe('osv latest version query', () => {
+  const OSV_URL = 'https://api.osv.dev/v1/query';
+  const versionTextArb = fc.string({ minLength: 1, maxLength: 20 });
+  const tagArb = fc.stringMatching(/^[a-z]{1,8}$/);
+
+  // Versions that are not exact for the ecosystem: absent, ranges, operators and tags.
+  const rangeArb = fc.constantFrom('^1.2.3', '>=1', '~1.0', '~=1.4', '<3', '>=1,<2', '1.x', '*', 'latest', '');
+  const nonExactVersionArb = (ecosystem: Ecosystem): fc.Arbitrary<string | undefined> =>
+    fc
+      .option(ecosystem === 'npm' ? fc.oneof(rangeArb, tagArb) : rangeArb, { nil: undefined })
+      .filter((v) => isExactVersion(ecosystem, v) === undefined);
+
+  const scenarioArb = fc
+    .constantFrom<Ecosystem>('npm', 'pypi')
+    .chain((ecosystem) =>
+      fc.record({
+        ecosystem: fc.constant(ecosystem),
+        name: fc.stringMatching(/^[a-z][a-z0-9-]{0,12}$/),
+        version: nonExactVersionArb(ecosystem),
+        latest: versionTextArb,
+        tagged: fc.option(versionTextArb, { nil: undefined }),
+      }),
+    );
+
+  it('Property 1: OSV request body carries the version resolved from the registry', async () => {
+    // **Validates: Requirements 2.1, 2.4, 2.5, 2.7**
+    await fc.assert(
+      fc.asyncProperty(scenarioArb, async ({ ecosystem, name, version, latest, tagged }) => {
+        const ref: PackageRef = {
+          ecosystem,
+          name,
+          normalizedName: name,
+          ...(version === undefined ? {} : { version }),
+          source: 'cli',
+        };
+        // Expected value is computed independently of resolveLatestVersion.
+        let expected = latest;
+        let registryBody: unknown;
+        if (ecosystem === 'npm') {
+          const tags: Record<string, string> = { latest };
+          if (version !== undefined && version !== '' && version !== 'latest' && tagged !== undefined) {
+            tags[version] = tagged;
+            expected = tagged;
+          }
+          registryBody = { 'dist-tags': tags };
+        } else {
+          registryBody = { info: { version: latest } };
+        }
+
+        const osvBodies: string[] = [];
+        const fetchImpl = (async (input: Parameters<typeof fetch>[0], init?: RequestInit) => {
+          if (String(input) === OSV_URL) {
+            osvBodies.push(String(init?.body ?? ''));
+            return new Response(JSON.stringify({}), { status: 200 });
+          }
+          return new Response(JSON.stringify(registryBody), { status: 200 });
+        }) as typeof fetch;
+
+        await createOsvProvider({ fetchImpl }).collect(ref, { now: NOW, offline: false, timeoutMs: 5000 });
+
+        expect(osvBodies.length).toBe(1);
+        const query = JSON.parse(osvBodies[0] as string) as { version?: unknown };
+        expect(query.version).toBe(expected);
       }),
       { numRuns: NUM_RUNS },
     );
