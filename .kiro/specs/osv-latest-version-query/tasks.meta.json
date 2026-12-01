@@ -1,5 +1,14 @@
 {
-  "pbtResults": {},
+  "pbtResults": {
+    "4. Write Property 2 property-based test: exact versions are sent as-is with no registry call": {
+      "status": "passed",
+      "lastRunTimestamp": 1796157429441
+    },
+    "6. Write Property 4 property-based test: offline mode makes no network call": {
+      "status": "passed",
+      "lastRunTimestamp": 1796157607707
+    }
+  },
   "executionHistory": {
     "1. Write bug condition exploration test": [
       {
@@ -102,6 +111,109 @@
         "executionId": "81851205-b43b-4931-beb5-dad3b47feefb",
         "chatSessionId": "sess_e40fb2ba-f7fa-4b90-b211-d76ee7d58719",
         "timestamp": 1796156959990
+      }
+    ],
+    "4. Write Property 2 property-based test: exact versions are sent as-is with no registry call": [
+      {
+        "executionId": "2404a737-52c4-4280-9a53-b647c76a6cca",
+        "chatSessionId": "sess_e40fb2ba-f7fa-4b90-b211-d76ee7d58719",
+        "timestamp": 1796157033726
+      },
+      {
+        "executionId": "2404a737-52c4-4280-9a53-b647c76a6cca",
+        "chatSessionId": "sess_e40fb2ba-f7fa-4b90-b211-d76ee7d58719",
+        "timestamp": 1796157436706
+      }
+    ],
+    "5. Write Property 3 property-based test: registry failure falls back without throwing": [
+      {
+        "executionId": "2404a737-52c4-4280-9a53-b647c76a6cca",
+        "chatSessionId": "sess_e40fb2ba-f7fa-4b90-b211-d76ee7d58719",
+        "timestamp": 1796157439345
+      },
+      {
+        "executionId": "2404a737-52c4-4280-9a53-b647c76a6cca",
+        "chatSessionId": "sess_e40fb2ba-f7fa-4b90-b211-d76ee7d58719",
+        "timestamp": 1796157564463
+      }
+    ],
+    "6. Write Property 4 property-based test: offline mode makes no network call": [
+      {
+        "executionId": "2404a737-52c4-4280-9a53-b647c76a6cca",
+        "chatSessionId": "sess_e40fb2ba-f7fa-4b90-b211-d76ee7d58719",
+        "timestamp": 1796157567026
+      },
+      {
+        "executionId": "2404a737-52c4-4280-9a53-b647c76a6cca",
+        "chatSessionId": "sess_e40fb2ba-f7fa-4b90-b211-d76ee7d58719",
+        "timestamp": 1796157616636
+      }
+    ],
+    "7. Write Property 5 property-based test: helper totality and purity": [
+      {
+        "executionId": "2404a737-52c4-4280-9a53-b647c76a6cca",
+        "chatSessionId": "sess_e40fb2ba-f7fa-4b90-b211-d76ee7d58719",
+        "timestamp": 1796157619382
+      },
+      {
+        "executionId": "2404a737-52c4-4280-9a53-b647c76a6cca",
+        "chatSessionId": "sess_e40fb2ba-f7fa-4b90-b211-d76ee7d58719",
+        "timestamp": 1796157749004
+      }
+    ],
+    "8. Write Property 6 property-based test: dist-tag selection": [
+      {
+        "executionId": "2404a737-52c4-4280-9a53-b647c76a6cca",
+        "chatSessionId": "sess_e40fb2ba-f7fa-4b90-b211-d76ee7d58719",
+        "timestamp": 1796157751350
+      },
+      {
+        "executionId": "2404a737-52c4-4280-9a53-b647c76a6cca",
+        "chatSessionId": "sess_e40fb2ba-f7fa-4b90-b211-d76ee7d58719",
+        "timestamp": 1796157860652
+      }
+    ],
+    "9. Write Property 7 property-based test: signal mapping preserved": [
+      {
+        "executionId": "2404a737-52c4-4280-9a53-b647c76a6cca",
+        "chatSessionId": "sess_e40fb2ba-f7fa-4b90-b211-d76ee7d58719",
+        "timestamp": 1796157863153
+      },
+      {
+        "executionId": "2404a737-52c4-4280-9a53-b647c76a6cca",
+        "chatSessionId": "sess_e40fb2ba-f7fa-4b90-b211-d76ee7d58719",
+        "timestamp": 1796157956278
+      }
+    ],
+    "10.1 Property-based test for `remainingMs`": [
+      {
+        "executionId": "2404a737-52c4-4280-9a53-b647c76a6cca",
+        "chatSessionId": "sess_e40fb2ba-f7fa-4b90-b211-d76ee7d58719",
+        "timestamp": 1796157960151
+      },
+      {
+        "executionId": "2404a737-52c4-4280-9a53-b647c76a6cca",
+        "chatSessionId": "sess_e40fb2ba-f7fa-4b90-b211-d76ee7d58719",
+        "timestamp": 1796158003807
+      }
+    ],
+    "10.2 Single example test for budget exhaustion": [
+      {
+        "executionId": "2404a737-52c4-4280-9a53-b647c76a6cca",
+        "chatSessionId": "sess_e40fb2ba-f7fa-4b90-b211-d76ee7d58719",
+        "timestamp": 1796158006313
+      },
+      {
+        "executionId": "2404a737-52c4-4280-9a53-b647c76a6cca",
+        "chatSessionId": "sess_e40fb2ba-f7fa-4b90-b211-d76ee7d58719",
+        "timestamp": 1796158044073
+      }
+    ],
+    "10. Write Property 8 tests: bounded total time": [
+      {
+        "executionId": "2404a737-52c4-4280-9a53-b647c76a6cca",
+        "chatSessionId": "sess_e40fb2ba-f7fa-4b90-b211-d76ee7d58719",
+        "timestamp": 1796158044171
       }
     ]
   }

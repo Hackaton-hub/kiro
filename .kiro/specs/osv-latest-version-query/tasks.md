@@ -68,50 +68,50 @@ Scope: only `packages/core/src/providers/osv.ts`, its tests (`packages/core/test
   - Then run `pnpm exec vitest --run packages/core/test/providers` (whole folder, no `-t` filter) and report the Test Files / Tests lines verbatim plus any failing test names
   - _Requirements: 2.3, 3.3_
 
-- [ ] 4. Write Property 2 property-based test: exact versions are sent as-is with no registry call
+- [x] 4. Write Property 2 property-based test: exact versions are sent as-is with no registry call
   - **Property 2: Preservation** - Exact versions skip the registry
   - For any ref with an exact version V (npm semver, PyPI `==X`, `===X`, bare), assert the OSV body `version` equals the value returned by `isExactVersion` and the fake fetch saw no registry URL
   - _Requirements: 3.1_
 
-- [ ] 5. Write Property 3 property-based test: registry failure falls back without throwing
+- [x] 5. Write Property 3 property-based test: registry failure falls back without throwing
   - **Property 3: Fallback** - Registry failure never blocks or softens the check
   - For any ref without an exact version and any failure mode (rejected fetch, abort error, status in 300..599, non-JSON body, body without a latest version), assert the OSV body has no `version` key, the provider does not throw, and the OSV response is mapped as before
   - Add example cases for 404, 500, abort error and non-JSON body in `osv.test.ts`
   - _Requirements: 2.3, 3.3_
 
-- [ ] 6. Write Property 4 property-based test: offline mode makes no network call
+- [x] 6. Write Property 4 property-based test: offline mode makes no network call
   - **Property 4: Preservation** - Offline reads only fixtures
   - For any generated ref with `offline: true` and a `fetchImpl` that counts calls, assert zero calls and that results come only from `ctx.fixturesDir`
   - Keep the existing fixture tests for `demo-malware-lib`, `demo-vulnerable-lib` and `demo-healthy-lib` passing unchanged
   - _Requirements: 3.2, 3.7_
 
-- [ ] 7. Write Property 5 property-based test: helper totality and purity
+- [x] 7. Write Property 5 property-based test: helper totality and purity
   - **Property 5: Helper totality and purity**
   - For any ecosystem, ref and arbitrary JSON (`fc.anything()`, `fc.jsonValue()`, including `null`, arrays, wrong types), assert `resolveLatestVersion` returns a non-empty string or `undefined`, does not throw, and returns the same result on a second call
   - Add unit examples: npm latest, dist-tag present, tag absent falls back to latest, range falls back to latest, missing `dist-tags`, empty strings, wrong types, `null`, PyPI `info.version`, missing `info`
   - _Requirements: 2.1, 2.3_
 
-- [ ] 8. Write Property 6 property-based test: dist-tag selection
+- [x] 8. Write Property 6 property-based test: dist-tag selection
   - **Property 6: Dist-tag selection**
   - For any npm registry body with a generated `dist-tags` map and a ref whose `version` is a tag name, assert the helper returns `dist-tags[tag]` when it is a non-empty string and `dist-tags.latest` otherwise. For PyPI assert it returns `info.version`.
   - Add URL unit tests: `axios` gives `https://registry.npmjs.org/axios`, `@scope/pkg` gives `https://registry.npmjs.org/@scope%2Fpkg`, PyPI `requests` gives `https://pypi.org/pypi/requests/json`, and a normalized name such as `my-pkg` is used as given
   - _Requirements: 2.1, 2.7_
 
-- [ ] 9. Write Property 7 property-based test: signal mapping preserved
+- [x] 9. Write Property 7 property-based test: signal mapping preserved
   - **Property 7: Signal mapping preserved**
   - For any generated OSV advisory id list and any resolved or unresolved version, assert `osv.malware` (decisive) is emitted if and only if some id starts with `MAL-`, `osv.vulnerability` (strong) is emitted if and only if some other id exists, every signal has `organ = "osv"` and at least one `Evidence` item, and only `osv.*` ids are emitted
   - _Requirements: 2.4, 3.4, 3.5, 3.6_
 
-- [ ] 10. Write Property 8 tests: bounded total time
+- [x] 10. Write Property 8 tests: bounded total time
   - **Property 8: Bounded total time**
-  - [ ] 10.1 Property-based test for `remainingMs`
+  - [x] 10.1 Property-based test for `remainingMs`
     - For any integers `deadline` and `nowMs`, assert `remainingMs(deadline, nowMs) = max(0, deadline - nowMs)` and is never negative
     - For any start `s`, `timeoutMs` T, registry start `n1 >= s` and duration `e` with `0 <= e <= remainingMs(s + T, n1)`, assert `(n1 + e - s) + r2 <= T` when `n1 + e <= s + T`, and `r2 = 0` otherwise, where `r2 = remainingMs(s + T, n1 + e)`
     - No real timers, no `Date.now()`, no fake timers
     - Add examples for `deadline > nowMs`, equal, and `deadline < nowMs` (returns 0)
     - _Requirements: 2.6, 3.6_
 
-  - [ ] 10.2 Single example test for budget exhaustion
+  - [x] 10.2 Single example test for budget exhaustion
     - Use a fake registry whose promise resolves only when its `AbortSignal` is aborted. Use a small `timeoutMs`.
     - Assert OSV is not called, the result is `[]`, the provider does not throw, and no favourable signal is emitted
     - _Requirements: 2.6, 3.3_

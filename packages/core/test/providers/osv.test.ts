@@ -205,6 +205,37 @@ describe('osvProvider (bug condition: latest version resolution)', () => {
   });
 });
 
+describe('osvProvider (Property 3 examples: registry failure falls back)', () => {
+  const failures: Array<[string, (url: string) => Response | Promise<Response>]> = [
+    ['404', () => new Response('{"error":"Not found"}', { status: 404 })],
+    ['500', () => new Response('boom', { status: 500 })],
+    [
+      'abort error',
+      () => {
+        throw new DOMException('The operation was aborted.', 'AbortError');
+      },
+    ],
+    ['non-JSON body', () => new Response('<html>oops</html>', { status: 200 })],
+  ];
+
+  it.each(failures)('Property 3: registry %s gives an unversioned OSV query and the usual mapping', async (_name, registry) => {
+    const osvBodies: string[] = [];
+    const fetchImpl = (async (input: Parameters<typeof fetch>[0], init?: RequestInit) => {
+      if (String(input) === OSV_URL) {
+        osvBodies.push(String(init?.body ?? ''));
+        return new Response(JSON.stringify({ vulns: [{ id: 'MAL-2026-1' }, { id: 'GHSA-aaaa-bbbb' }] }), { status: 200 });
+      }
+      return registry(String(input));
+    }) as typeof fetch;
+
+    const signals = await createOsvProvider({ fetchImpl }).collect(ref('npm', 'axios'), onlineCtx);
+
+    expect(osvBodies.length).toBe(1);
+    expect('version' in (JSON.parse(osvBodies[0] as string) as object)).toBe(false);
+    expect(signals.map((s) => s.id).sort()).toEqual(['osv.malware', 'osv.vulnerability']);
+  });
+});
+
 describe('resolveLatestVersion', () => {
   const npmBody = { 'dist-tags': { latest: '1.7.9', next: '2.0.0-beta.1', empty: '' } };
 
@@ -221,6 +252,17 @@ describe('resolveLatestVersion', () => {
   });
   it('does not read inherited keys as tags', () => {
     expect(resolveLatestVersion('npm', { version: 'constructor' }, npmBody)).toBe('1.7.9');
+  });
+  it('treats an empty or wrong-typed ref version as no tag and uses latest', () => {
+    expect(resolveLatestVersion('npm', { version: '' }, npmBody)).toBe('1.7.9');
+    expect(resolveLatestVersion('npm', { version: 5 as unknown as string }, npmBody)).toBe('1.7.9');
+    expect(resolveLatestVersion('npm', { version: null as unknown as string }, npmBody)).toBe('1.7.9');
+  });
+  it('returns undefined when dist-tags or info have the wrong type', () => {
+    expect(resolveLatestVersion('npm', {}, { 'dist-tags': ['1.0.0'] })).toBeUndefined();
+    expect(resolveLatestVersion('npm', {}, { 'dist-tags': 'latest' })).toBeUndefined();
+    expect(resolveLatestVersion('pypi', {}, { info: ['2.0'] })).toBeUndefined();
+    expect(resolveLatestVersion('pypi', {}, { info: '2.0' })).toBeUndefined();
   });
   it('returns info.version for PyPI', () => {
     expect(resolveLatestVersion('pypi', { version: 'next' }, { info: { version: '2.31.0' } })).toBe('2.31.0');
