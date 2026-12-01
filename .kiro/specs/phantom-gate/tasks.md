@@ -24,7 +24,7 @@ Off limits: `packages/core/src/types.ts`, `judge.ts`, `check.ts`, `parser.ts`, a
   - Ensure all tests pass, ask the user if questions arise.
 
 - [ ] 3. Implement runGate in gate.ts
-  - [ ] 3.1 Create gate.ts with GateDeps, GateResult and runGate
+  - [x] 3.1 Create gate.ts with GateDeps, GateResult and runGate
     - Export `GateDeps` (`check: (ref, ctx) => Promise<Verdict>`, `demo: boolean`) and `GateResult` (`exitCode: 0 | 2`, `stderr: string`). Import `PackageRef`, `Verdict`, `CheckContext` from `@phantom/core`.
     - Export `const DEFAULT_TIMEOUT_MS = 4000` from `gate.ts`, with a comment that it mirrors the CLI default. Do not touch the CLI (it has no timeout constant).
     - Add `deadlineMs?: number` to `GateDeps`. Implement `checkWithDeadline(check, ref, ctx, deadlineMs)` that races `check` against a timer, rejects on timeout, and clears the timer in a `finally` block. The deadline is `deps.deadlineMs ?? 3 * ctx.timeoutMs`.
@@ -37,7 +37,7 @@ Off limits: `packages/core/src/types.ts`, `judge.ts`, `check.ts`, `parser.ts`, a
     - No `process` stdin/stdout/env access and no `process.exitCode` write in this file.
     - _Requirements: 1.1, 1.2, 1.3, 1.4, 1.5, 2.1, 2.2, 2.3, 2.4, 3.1, 3.2, 3.3, 3.4, 3.5, 3.6, 3.7, 5.1, 5.2, 5.3, 5.4, 5.5, 5.6, 5.7, 5.8, 5.9, 6.1, 6.2, 6.3, 6.5, 6.6, 7.1, 7.5_
 
-  - [ ] 3.2 Write unit tests for runGate in gate.test.ts
+  - [x] 3.2 Write unit tests for runGate in gate.test.ts
     - Create `packages/cli/test/gate.test.ts` with stub `check` functions (no network).
     - Cover: non-install command; missing `tool_input` / missing command / numeric command (exit 0, `check` not called); invalid JSON (`"{"`, `""`, `"not json"`) gives exit 2 and the Unchecked_Message prefix; one ALLOW; one BLOCK equals `formatHookMessage(verdict, false)`; one REVIEW gives exit 2 and a `stderr` that contains `Ask the user before installing` (the line comes from the existing formatter; do not modify the formatter); two blocking verdicts joined by exactly `\n\n` in input order; `check` throws for one of two refs (Unchecked_Message names the failing package, other blocking Block_Text still present).
     - Deadline: a hanging `check` (never-settling promise) with `deadlineMs: 20` on an install command gives exit 2 and an Unchecked_Message naming the package. With fake timers, a `check` that resolves leaves `vi.getTimerCount() === 0` after `runGate` returns. With fake timers, no `deadlineMs` and a hanging `check`, `runGate` stays pending at `3 * DEFAULT_TIMEOUT_MS - 1` ms and settles with exit 2 at `3 * DEFAULT_TIMEOUT_MS` ms.
