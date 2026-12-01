@@ -47,9 +47,14 @@ describe("verdictView diagnosis mapping (3.2)", () => {
 
 describe("verdictView on the demo fixtures", () => {
   it("ghost fixture gives the suggestion text (3.4)", () => {
+    const view = verdictView(fixture("react-codeshift"));
+    expect(view.suggestionText).toBe("Did you mean jscodeshift?");
+    expect(view.suggestionName).toBe("jscodeshift");
+  });
+  it("demo-ghost-lib has no suggestion", () => {
     const view = verdictView(fixture("demo-ghost-lib"));
-    expect(view.suggestionText).toBe("Did you mean demo-healthy-lib?");
-    expect(view.suggestionName).toBe("demo-healthy-lib");
+    expect(view.suggestionText).toBeUndefined();
+    expect(view.suggestionName).toBeUndefined();
   });
 
   it("fixtures without a suggestion have no suggestion fields", () => {

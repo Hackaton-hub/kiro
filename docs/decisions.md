@@ -13,3 +13,4 @@
 | 2026-11-30 | A bare PyPI version (2.31) counts as exact in isExactVersion; the parser never produces it | Cédric | Harmless, correct for OSV |
 | 2026-11-30 | medium.property.7 / .9 flaky in full runs on Windows (timeout, ENOTEMPTY); tracked by Juste, not blocking S3a | Cédric | Out of S3a scope |
 | 2026-12-01 | Global Vitest testTimeout raised to 20 s | Cédric | Property tests with temp files time out at 5 s under load on Windows (OSV, Medium) |
+| 2026-12-01 | Demo fixture npm__react-codeshift.json (404) allowed: the ghost name is public (2026 case) and only appears in demo/ | Team | Real "Did you mean jscodeshift?" case for the page and the video |
