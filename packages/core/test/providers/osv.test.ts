@@ -1,7 +1,13 @@
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
-import { createOsvProvider } from '../../src/providers/osv.js';
+import {
+  buildQuery,
+  createOsvProvider,
+  remainingMs,
+  resolveLatestVersion,
+  tryResolve,
+} from '../../src/providers/osv.js';
 import type { CheckContext, Ecosystem, PackageRef } from '../../src/types.js';
 
 const NOW = new Date('2026-11-26T12:00:00.000Z');
@@ -68,11 +74,26 @@ describe('osvProvider (online query body)', () => {
     ['npm', '^1.2.0'],
     ['npm', undefined],
     ['pypi', undefined],
-  ] as const)('omits the version key for %s range/no version (%s)', async (eco, version) => {
-    const calls = await capture(ref(eco, 'some-pkg', version));
-    expect(calls).toHaveLength(1);
-    expect(Object.prototype.hasOwnProperty.call(calls[0]?.body, 'version')).toBe(false);
-  });
+  ] as const)(
+    'omits the version key for %s range/no version (%s) when the registry fails',
+    async (eco, version) => {
+      const urls: string[] = [];
+      const osvBodies: Captured['body'][] = [];
+      // Registry lookup is rejected, so the provider must fall back to a versionless OSV query.
+      const fetchImpl = (async (input: Parameters<typeof fetch>[0], init?: RequestInit) => {
+        const url = String(input);
+        urls.push(url);
+        if (url !== OSV_URL) throw new Error('registry unreachable');
+        osvBodies.push(JSON.parse(String(init?.body ?? '{}')) as Captured['body']);
+        return new Response(JSON.stringify({}), { status: 200 });
+      }) as typeof fetch;
+      await createOsvProvider({ fetchImpl }).collect(ref(eco, 'some-pkg', version), onlineCtx);
+      // One registry call (failed) plus one OSV call.
+      expect(urls).toHaveLength(2);
+      expect(osvBodies).toHaveLength(1);
+      expect(Object.prototype.hasOwnProperty.call(osvBodies[0], 'version')).toBe(false);
+    },
+  );
 });
 
 describe('osvProvider (offline, demo fixtures)', () => {
@@ -181,5 +202,114 @@ describe('osvProvider (bug condition: latest version resolution)', () => {
   it('Case D: npm range ^1.2.0 is queried with the registry latest', async () => {
     const { osvBodies } = await run(ref('npm', 'axios', '^1.2.0'));
     expect(osvBodies).toEqual([{ package: { name: 'axios', ecosystem: 'npm' }, version: '1.7.9' }]);
+  });
+});
+
+describe('resolveLatestVersion', () => {
+  const npmBody = { 'dist-tags': { latest: '1.7.9', next: '2.0.0-beta.1', empty: '' } };
+
+  it('returns npm latest when there is no version', () => {
+    expect(resolveLatestVersion('npm', {}, npmBody)).toBe('1.7.9');
+  });
+  it('returns the dist-tag when the ref version is a tag', () => {
+    expect(resolveLatestVersion('npm', { version: 'next' }, npmBody)).toBe('2.0.0-beta.1');
+  });
+  it('falls back to latest for an unknown tag, an empty tag or a range', () => {
+    expect(resolveLatestVersion('npm', { version: 'nosuchtag' }, npmBody)).toBe('1.7.9');
+    expect(resolveLatestVersion('npm', { version: 'empty' }, npmBody)).toBe('1.7.9');
+    expect(resolveLatestVersion('npm', { version: '^1.2.0' }, npmBody)).toBe('1.7.9');
+  });
+  it('does not read inherited keys as tags', () => {
+    expect(resolveLatestVersion('npm', { version: 'constructor' }, npmBody)).toBe('1.7.9');
+  });
+  it('returns info.version for PyPI', () => {
+    expect(resolveLatestVersion('pypi', { version: 'next' }, { info: { version: '2.31.0' } })).toBe('2.31.0');
+  });
+  it.each([null, undefined, [], 'x', 3, {}, { 'dist-tags': null }, { 'dist-tags': { latest: '' } }, { 'dist-tags': { latest: 1 } }])(
+    'returns undefined for unusable npm body %j',
+    (body) => {
+      expect(resolveLatestVersion('npm', {}, body)).toBeUndefined();
+    },
+  );
+  it.each([null, {}, { info: null }, { info: { version: '' } }, { info: { version: 2 } }])(
+    'returns undefined for unusable PyPI body %j',
+    (body) => {
+      expect(resolveLatestVersion('pypi', {}, body)).toBeUndefined();
+    },
+  );
+});
+
+describe('remainingMs', () => {
+  it('returns the time left, and 0 when the deadline has passed', () => {
+    expect(remainingMs(1500, 1000)).toBe(500);
+    expect(remainingMs(1000, 1000)).toBe(0);
+    expect(remainingMs(1000, 1500)).toBe(0);
+  });
+});
+
+describe('registry URL (via tryResolve)', () => {
+  it.each([
+    [ref('npm', 'axios'), 'https://registry.npmjs.org/axios'],
+    [ref('npm', '@scope/pkg'), 'https://registry.npmjs.org/@scope%2Fpkg'],
+    [ref('pypi', 'requests'), 'https://pypi.org/pypi/requests/json'],
+    [ref('pypi', 'my-pkg'), 'https://pypi.org/pypi/my-pkg/json'],
+  ])('builds the registry URL from the normalized name (%#)', async (r, url) => {
+    const urls: string[] = [];
+    const fetchImpl = (async (input: Parameters<typeof fetch>[0]) => {
+      urls.push(String(input));
+      return new Response('{}', { status: 200 });
+    }) as typeof fetch;
+    await tryResolve(r, onlineCtx, fetchImpl, Date.now() + 1000);
+    expect(urls).toEqual([url]);
+  });
+});
+
+describe('buildQuery', () => {
+  const parse = (s: string): { version?: string } => JSON.parse(s) as { version?: string };
+
+  it('prefers the exact version over the resolved one', () => {
+    expect(parse(buildQuery(ref('npm', 'axios', '1.6.0'), '1.7.9')).version).toBe('1.6.0');
+  });
+
+  it('uses the resolved version when there is no exact one', () => {
+    expect(parse(buildQuery(ref('npm', 'axios', '^1.2.0'), '1.7.9')).version).toBe('1.7.9');
+    expect(parse(buildQuery(ref('pypi', 'requests'), '2.31.0')).version).toBe('2.31.0');
+  });
+
+  it('omits the version key when both are absent or empty', () => {
+    expect('version' in parse(buildQuery(ref('npm', 'axios')))).toBe(false);
+    expect('version' in parse(buildQuery(ref('npm', 'axios'), ''))).toBe(false);
+  });
+});
+
+describe('tryResolve', () => {
+  const r = ref('npm', 'axios');
+  const json = (status: number, body: unknown): typeof fetch =>
+    (async () => new Response(JSON.stringify(body), { status })) as typeof fetch;
+
+  it('returns the latest version on a 200 response', async () => {
+    const v = await tryResolve(r, onlineCtx, json(200, { 'dist-tags': { latest: '1.7.9' } }), Date.now() + 1000);
+    expect(v).toBe('1.7.9');
+  });
+
+  it('returns undefined on a non-200 status', async () => {
+    expect(await tryResolve(r, onlineCtx, json(404, {}), Date.now() + 1000)).toBeUndefined();
+  });
+
+  it('returns undefined without fetching when the budget is spent', async () => {
+    let calls = 0;
+    const fetchImpl = (async () => {
+      calls += 1;
+      return new Response('{}');
+    }) as typeof fetch;
+    expect(await tryResolve(r, onlineCtx, fetchImpl, Date.now() - 1)).toBeUndefined();
+    expect(calls).toBe(0);
+  });
+
+  it('never throws when fetch rejects', async () => {
+    const fetchImpl = (async () => {
+      throw new Error('boom');
+    }) as typeof fetch;
+    expect(await tryResolve(r, onlineCtx, fetchImpl, Date.now() + 1000)).toBeUndefined();
   });
 });

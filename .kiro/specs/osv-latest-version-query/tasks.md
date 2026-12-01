@@ -17,9 +17,9 @@ Scope: only `packages/core/src/providers/osv.ts`, its tests (`packages/core/test
   - Document the counterexamples found, for example "axios with registry latest 1.7.9 sends `{package:{name:'axios',ecosystem:'npm'}}` and emits `osv.malware`"
   - _Requirements: 1.1, 1.2, 2.1, 2.4, 2.5, 2.7_
 
-- [ ] 2. Implement the fix in `osv.ts` and update the buggy existing test
+- [x] 2. Implement the fix in `osv.ts` and update the buggy existing test
 
-  - [ ] 2.1 Add the pure helpers `resolveLatestVersion` and `remainingMs`
+  - [x] 2.1 Add the pure helpers `resolveLatestVersion` and `remainingMs`
     - Export `resolveLatestVersion(ecosystem, ref, body): string | undefined`. npm: require a record body with a record `dist-tags`, return `dist-tags[ref.version]` when it is a non-empty string, otherwise `dist-tags.latest` when it is a non-empty string. PyPI: return `body.info.version` when it is a non-empty string. Anything else returns `undefined`. No I/O, no clock, no throw path.
     - Export `remainingMs(deadline: number, nowMs: number): number` returning `Math.max(0, deadline - nowMs)`
     - Add a code comment above `resolveLatestVersion` stating that ranges use the latest version, not the highest matching one, because of one extra GET and no semver resolution
@@ -27,7 +27,7 @@ Scope: only `packages/core/src/providers/osv.ts`, its tests (`packages/core/test
     - _Expected_Behavior: resolveLatestVersion returns the dist-tag or latest version (npm) or info.version (PyPI)_
     - _Requirements: 2.1, 2.5, 2.6, 2.7_
 
-  - [ ] 2.2 Add registry URL building and version resolution with fallback
+  - [x] 2.2 Add registry URL building and version resolution with fallback
     - Add private `latestVersionUrl(ref)`: npm `https://registry.npmjs.org/` + `normalizedName` with `/` replaced by `%2F`; PyPI `https://pypi.org/pypi/${encodeURIComponent(normalizedName)}/json`. Use `ref.normalizedName` and do not write another normalizer.
     - Add `tryResolve(ref, ctx, fetchImpl, deadline)` that uses `createSession` with a derived context whose `timeoutMs` is `remainingMs(deadline, Date.now())`. It returns `undefined` when the budget is 0, the status is not 200, or anything throws. It never throws.
     - Change `buildQuery(ref, resolvedVersion?)` so the version is `isExactVersion(...) ?? resolvedVersion`, and the `version` key is absent when both are absent and is never an empty string
@@ -35,7 +35,7 @@ Scope: only `packages/core/src/providers/osv.ts`, its tests (`packages/core/test
     - _Expected_Behavior: OSV body carries the resolved version; registry failure keeps today's unversioned query_
     - _Requirements: 2.1, 2.2, 2.3, 2.4_
 
-  - [ ] 2.3 Share one deadline in `collectOnline`
+  - [x] 2.3 Share one deadline in `collectOnline`
     - Compute `deadline = Date.now() + ctx.timeoutMs` once at the start. Call `tryResolve` only when `isExactVersion` returns none.
     - Compute `remaining = remainingMs(deadline, Date.now())` after the registry call. If `remaining <= 0`, return `[]` without calling OSV.
     - Create the OSV session with `{ ...ctx, timeoutMs: remaining }`, POST `buildQuery(ref, resolved)`, return `[]` on non-200, and map with `evaluateOsv` unchanged
@@ -45,12 +45,12 @@ Scope: only `packages/core/src/providers/osv.ts`, its tests (`packages/core/test
     - _Preservation: Preservation Requirements from design (3.1 to 3.7)_
     - _Requirements: 2.3, 2.6, 3.1, 3.2, 3.3, 3.6_
 
-  - [ ] 2.4 Update the existing test that encodes the buggy behavior
+  - [x] 2.4 Update the existing test that encodes the buggy behavior
     - In `packages/core/test/providers/osv.test.ts`, change `omits the version key for %s range/no version (%s)` so its fake registry fails (rejected fetch or 500). It then asserts the OSV body has no `version` key, which is the fallback case. Keep the `npm`/`pypi` and range/undefined table rows.
     - Adjust the call count expectation to match the registry call plus the OSV call, or capture only the OSV call. This is the only existing test whose expectations change.
     - _Requirements: 2.3, 3.3_
 
-  - [ ] 2.5 Verify the bug condition exploration test now passes
+  - [x] 2.5 Verify the bug condition exploration test now passes
     - **Property 1: Expected Behavior** - OSV is queried with the resolved latest version
     - **IMPORTANT**: Re-run the SAME test from task 1. Do NOT write a new test.
     - **EXPECTED OUTCOME**: Test PASSES (confirms the bug is fixed)

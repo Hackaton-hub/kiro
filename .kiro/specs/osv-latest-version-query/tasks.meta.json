@@ -12,6 +12,73 @@
         "chatSessionId": "sess_e40fb2ba-f7fa-4b90-b211-d76ee7d58719",
         "timestamp": 1796155906309
       }
+    ],
+    "2.1 Add the pure helpers `resolveLatestVersion` and `remainingMs`": [
+      {
+        "executionId": "bfaefa4c-2775-497f-a786-73b161d50e26",
+        "chatSessionId": "sess_e40fb2ba-f7fa-4b90-b211-d76ee7d58719",
+        "timestamp": 1796156240741
+      },
+      {
+        "executionId": "bfaefa4c-2775-497f-a786-73b161d50e26",
+        "chatSessionId": "sess_e40fb2ba-f7fa-4b90-b211-d76ee7d58719",
+        "timestamp": 1796156309346
+      }
+    ],
+    "2.2 Add registry URL building and version resolution with fallback": [
+      {
+        "executionId": "bfaefa4c-2775-497f-a786-73b161d50e26",
+        "chatSessionId": "sess_e40fb2ba-f7fa-4b90-b211-d76ee7d58719",
+        "timestamp": 1796156311823
+      },
+      {
+        "executionId": "bfaefa4c-2775-497f-a786-73b161d50e26",
+        "chatSessionId": "sess_e40fb2ba-f7fa-4b90-b211-d76ee7d58719",
+        "timestamp": 1796156392546
+      }
+    ],
+    "2.3 Share one deadline in `collectOnline`": [
+      {
+        "executionId": "bfaefa4c-2775-497f-a786-73b161d50e26",
+        "chatSessionId": "sess_e40fb2ba-f7fa-4b90-b211-d76ee7d58719",
+        "timestamp": 1796156395048
+      },
+      {
+        "executionId": "bfaefa4c-2775-497f-a786-73b161d50e26",
+        "chatSessionId": "sess_e40fb2ba-f7fa-4b90-b211-d76ee7d58719",
+        "timestamp": 1796156471582
+      }
+    ],
+    "2.4 Update the existing test that encodes the buggy behavior": [
+      {
+        "executionId": "bfaefa4c-2775-497f-a786-73b161d50e26",
+        "chatSessionId": "sess_e40fb2ba-f7fa-4b90-b211-d76ee7d58719",
+        "timestamp": 1796156474191
+      },
+      {
+        "executionId": "bfaefa4c-2775-497f-a786-73b161d50e26",
+        "chatSessionId": "sess_e40fb2ba-f7fa-4b90-b211-d76ee7d58719",
+        "timestamp": 1796156511647
+      }
+    ],
+    "2.5 Verify the bug condition exploration test now passes": [
+      {
+        "executionId": "bfaefa4c-2775-497f-a786-73b161d50e26",
+        "chatSessionId": "sess_e40fb2ba-f7fa-4b90-b211-d76ee7d58719",
+        "timestamp": 1796156514221
+      },
+      {
+        "executionId": "bfaefa4c-2775-497f-a786-73b161d50e26",
+        "chatSessionId": "sess_e40fb2ba-f7fa-4b90-b211-d76ee7d58719",
+        "timestamp": 1796156538423
+      }
+    ],
+    "2. Implement the fix in `osv.ts` and update the buggy existing test": [
+      {
+        "executionId": "bfaefa4c-2775-497f-a786-73b161d50e26",
+        "chatSessionId": "sess_e40fb2ba-f7fa-4b90-b211-d76ee7d58719",
+        "timestamp": 1796156538538
+      }
     ]
   }
 }
