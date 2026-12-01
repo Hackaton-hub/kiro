@@ -8,6 +8,7 @@ import {
   resolveLatestVersion,
   tryResolve,
 } from '../../src/providers/osv.js';
+import { HTTP_USER_AGENT } from '../../src/providers/http.js';
 import type { CheckContext, Ecosystem, PackageRef } from '../../src/types.js';
 
 const NOW = new Date('2026-11-26T12:00:00.000Z');
@@ -353,5 +354,66 @@ describe('tryResolve', () => {
       throw new Error('boom');
     }) as typeof fetch;
     expect(await tryResolve(r, onlineCtx, fetchImpl, Date.now() + 1000)).toBeUndefined();
+  });
+});
+
+describe('osvProvider (online flow, regression and headers)', () => {
+  const REGISTRY_URL = 'https://registry.npmjs.org/axios';
+
+  interface Call {
+    url: string;
+    method: string | undefined;
+    headers: Record<string, string>;
+    body?: { package: { name: string; ecosystem: string }; version?: string };
+  }
+
+  // Routing fake: registry GET answers with latest 1.7.9, OSV POST answers with `osvPayload`.
+  function route(osvPayload: unknown): { fetchImpl: typeof fetch; calls: Call[] } {
+    const calls: Call[] = [];
+    const fetchImpl = (async (input: Parameters<typeof fetch>[0], init?: RequestInit) => {
+      const url = String(input);
+      calls.push({
+        url,
+        method: init?.method,
+        headers: { ...(init?.headers as Record<string, string> | undefined) },
+        ...(init?.body === undefined ? {} : { body: JSON.parse(String(init.body)) as Call['body'] }),
+      });
+      if (url === OSV_URL) return new Response(JSON.stringify(osvPayload), { status: 200 });
+      if (url === REGISTRY_URL) {
+        return new Response(JSON.stringify({ 'dist-tags': { latest: '1.7.9' } }), { status: 200 });
+      }
+      return new Response('{}', { status: 404 });
+    }) as typeof fetch;
+    return { fetchImpl, calls };
+  }
+
+  it('axios regression: OSV returns no advisories for the latest release, so no signal', async () => {
+    const { fetchImpl } = route({ vulns: [] });
+    const signals = await createOsvProvider({ fetchImpl }).collect(ref('npm', 'axios'), onlineCtx);
+    expect(signals).toEqual([]);
+  });
+
+  it('sends the User-Agent set by createSession on both the registry and the OSV request', async () => {
+    const { fetchImpl, calls } = route({});
+    await createOsvProvider({ fetchImpl }).collect(ref('npm', 'axios'), onlineCtx);
+    expect(calls.map((c) => c.url)).toEqual([REGISTRY_URL, OSV_URL]);
+    for (const call of calls) {
+      expect(call.headers['User-Agent']).toBe(HTTP_USER_AGENT);
+    }
+  });
+
+  it('full flow: registry GET, then OSV POST with the resolved version, and the mapped signal', async () => {
+    const { fetchImpl, calls } = route({ vulns: [{ id: 'MAL-2026-9999' }] });
+    const signals = await createOsvProvider({ fetchImpl }).collect(ref('npm', 'axios'), onlineCtx);
+
+    expect(calls).toHaveLength(2);
+    expect(calls[0]).toMatchObject({ url: REGISTRY_URL, method: 'GET' });
+    expect(calls[1]).toMatchObject({ url: OSV_URL, method: 'POST' });
+    expect(calls[1]?.body).toEqual({ package: { name: 'axios', ecosystem: 'npm' }, version: '1.7.9' });
+
+    expect(signals).toHaveLength(1);
+    expect(signals[0]).toMatchObject({ id: 'osv.malware', organ: 'osv', strength: 'decisive' });
+    expect(signals[0]?.evidence.length).toBeGreaterThanOrEqual(1);
+    expect(signals[0]?.evidence[0]?.value).toBe('MAL-2026-9999');
   });
 });

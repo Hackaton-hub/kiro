@@ -215,6 +215,30 @@
         "chatSessionId": "sess_e40fb2ba-f7fa-4b90-b211-d76ee7d58719",
         "timestamp": 1796158044171
       }
+    ],
+    "11. Write unit tests for the axios regression and request headers": [
+      {
+        "executionId": "45c9f0bd-a278-4712-a998-1a2227405f1a",
+        "chatSessionId": "sess_e40fb2ba-f7fa-4b90-b211-d76ee7d58719",
+        "timestamp": 1796158178752
+      },
+      {
+        "executionId": "45c9f0bd-a278-4712-a998-1a2227405f1a",
+        "chatSessionId": "sess_e40fb2ba-f7fa-4b90-b211-d76ee7d58719",
+        "timestamp": 1796158214274
+      }
+    ],
+    "13. Document the range limit in `docs/decisions.md` (required)": [
+      {
+        "executionId": "45c9f0bd-a278-4712-a998-1a2227405f1a",
+        "chatSessionId": "sess_e40fb2ba-f7fa-4b90-b211-d76ee7d58719",
+        "timestamp": 1796158235247
+      },
+      {
+        "executionId": "45c9f0bd-a278-4712-a998-1a2227405f1a",
+        "chatSessionId": "sess_e40fb2ba-f7fa-4b90-b211-d76ee7d58719",
+        "timestamp": 1796158280583
+      }
     ]
   }
 }

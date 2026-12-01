@@ -116,20 +116,21 @@ Scope: only `packages/core/src/providers/osv.ts`, its tests (`packages/core/test
     - Assert OSV is not called, the result is `[]`, the provider does not throw, and no favourable signal is emitted
     - _Requirements: 2.6, 3.3_
 
-- [ ] 11. Write unit tests for the axios regression and request headers
+- [x] 11. Write unit tests for the axios regression and request headers
   - Axios regression: registry latest `1.7.9`, OSV returns `[]` for that version, assert no signal
   - Headers: assert both the registry request and the OSV request carry the `User-Agent` set by `createSession`
   - Add the full online flow test with a routing fake `fetchImpl`: registry GET, then OSV POST with the resolved version in the body, and the mapped signal returned
   - _Requirements: 1.2, 2.2, 2.4, 3.6_
 
 - [ ] 12. Write check-level integration test (signal level only)
+  - **SKIPPED (not written):** check harness cannot inject fetch for all providers; covered by task 11 full online flow. Only the registry and osv providers expose a fetch factory, so check() with the default 8 providers would reach the real network, and check.ts must not change.
   - Use the existing `check` test harness, with no change to `check.ts`
   - Axios, registry latest `1.7.9`, fake OSV returns `[]` for that version: assert the result contains no `osv.*` signal
   - Registry outage: assert OSV is queried without a version (today's behavior) and the result matches the unversioned OSV response
   - **Do NOT assert on the verdict.** The full Judge is not merged on main yet, so a verdict assertion could pass for the wrong reason.
   - _Requirements: 1.2, 2.3, 2.4_
 
-- [ ] 13. Document the range limit in `docs/decisions.md` (required)
+- [x] 13. Document the range limit in `docs/decisions.md` (required)
   - Add an entry stating that for a range such as `^1.2.0`, the OSV provider queries with the latest published version, not the highest version matching the range
   - Give the reason: resolving ranges needs semver resolution and more registry data; the fix uses one extra GET and keeps the provider simple. Mention the accepted trade-offs: one extra GET and no cache sharing with the registry provider.
   - Keep the entry in English and in the existing format of the file
