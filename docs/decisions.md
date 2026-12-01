@@ -12,3 +12,4 @@
 | 2026-11-29 | data/clock.json holds only gpt-oss-120b and gpt-oss-20b (2024-06, OpenAI model pages). qwen/qwen3.8-27b is omitted: the model exists (Hugging Face, Qwen/Qwen3.8-27B) but its official model card states no training cutoff, and third-party sites are not accepted as sources | Clock spec (task 1.1) | Cutoffs must come from an official provider page; never estimated |
 | 2026-11-30 | A bare PyPI version (2.31) counts as exact in isExactVersion; the parser never produces it | Cédric | Harmless, correct for OSV |
 | 2026-11-30 | medium.property.7 / .9 flaky in full runs on Windows (timeout, ENOTEMPTY); tracked by Juste, not blocking S3a | Cédric | Out of S3a scope |
+| 2026-12-01 | Global Vitest testTimeout raised to 20 s | Cédric | Property tests with temp files time out at 5 s under load on Windows (OSV, Medium) |

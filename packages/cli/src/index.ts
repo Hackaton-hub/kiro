@@ -118,7 +118,7 @@ export function formatHookMessage(verdict: Verdict, color: boolean): string {
   const evidence = evidenceLine(verdict);
   if (evidence !== undefined) lines.push(evidence);
   const suggestion = verdict.suggestion;
-  if (suggestion !== undefined) lines.push(`Did you mean: ${clean(suggestion.name)} ?`);
+  if (suggestion !== undefined) lines.push(`Did you mean: ${clean(suggestion.name)}?`);
 
   if (verdict.action === 'BLOCK') {
     lines.push(

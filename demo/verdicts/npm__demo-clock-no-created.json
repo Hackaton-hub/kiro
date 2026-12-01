@@ -1,0 +1,41 @@
+{
+  "contractVersion": "1.0.0",
+  "package": {
+    "ecosystem": "npm",
+    "name": "demo-clock-no-created",
+    "normalizedName": "demo-clock-no-created",
+    "source": "web"
+  },
+  "action": "ALLOW",
+  "diagnosis": "LIVING",
+  "headline": "No problem found: safe to install.",
+  "reasons": [],
+  "signals": [
+    {
+      "id": "registry.low_downloads",
+      "organ": "registry",
+      "strength": "weak",
+      "summary": "demo-clock-no-created has fewer than 100 downloads per week.",
+      "evidence": [
+        {
+          "label": "weekly downloads",
+          "value": "50",
+          "source": "fixtures:registry/npm__demo-clock-no-created.json",
+          "observedAt": "2026-11-30T00:00:00.000Z"
+        }
+      ]
+    }
+  ],
+  "seams": [
+    {
+      "organ": "registry",
+      "worlds": [
+        "AI agent commands",
+        "package registries"
+      ]
+    }
+  ],
+  "policyVersion": "0.3.0",
+  "checkedAt": "2026-11-30T00:00:00.000Z",
+  "demo": true
+}

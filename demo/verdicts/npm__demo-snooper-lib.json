@@ -4,42 +4,77 @@
     "ecosystem": "npm",
     "name": "demo-snooper-lib",
     "normalizedName": "demo-snooper-lib",
-    "version": "1.0.0",
     "source": "web"
   },
   "action": "BLOCK",
   "diagnosis": "POSSESSED",
-  "headline": "Possessed: this package reads your private key file.",
+  "headline": "Possessed: this package runs code the moment you install it.",
   "reasons": [
-    "Its code reads a private key file from a .ssh folder (index.js, line 5).",
-    "Nothing in a normal library needs to read that file."
+    "This package contains code that reads SSH keys, cloud credentials, npm tokens or environment secrets.",
+    "demo-snooper-lib was first published less than 30 days ago.",
+    "demo-snooper-lib has fewer than 100 downloads per week."
   ],
   "signals": [
+    {
+      "id": "registry.young",
+      "organ": "registry",
+      "strength": "weak",
+      "summary": "demo-snooper-lib was first published less than 30 days ago.",
+      "evidence": [
+        {
+          "label": "first published",
+          "value": "2026-11-25T09:30:00.000Z",
+          "source": "fixtures:registry/npm__demo-snooper-lib.json",
+          "observedAt": "2026-11-30T00:00:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": "registry.low_downloads",
+      "organ": "registry",
+      "strength": "weak",
+      "summary": "demo-snooper-lib has fewer than 100 downloads per week.",
+      "evidence": [
+        {
+          "label": "weekly downloads",
+          "value": "8",
+          "source": "fixtures:registry/npm__demo-snooper-lib.json",
+          "observedAt": "2026-11-30T00:00:00.000Z"
+        }
+      ]
+    },
     {
       "id": "eye.secret_access",
       "organ": "eye",
       "strength": "decisive",
-      "summary": "This package contains code that reads a private key file.",
+      "summary": "This package contains code that reads SSH keys, cloud credentials, npm tokens or environment secrets.",
       "evidence": [
         {
-          "label": "secret file access",
+          "label": "secret access",
           "value": "index.js:5",
-          "source": "demo/fixtures/eye/demo-snooper-lib/index.js",
-          "observedAt": "2026-11-27T10:00:00.000Z"
+          "source": "index.js",
+          "observedAt": "2026-11-30T00:00:00.000Z"
         }
       ]
     }
   ],
   "seams": [
     {
+      "organ": "registry",
+      "worlds": [
+        "AI agent commands",
+        "package registries"
+      ]
+    },
+    {
       "organ": "eye",
       "worlds": [
         "static code analysis",
-        "secret file access"
+        "package install scripts"
       ]
     }
   ],
-  "policyVersion": "0.1.0",
-  "checkedAt": "2026-11-27T10:00:00.000Z",
+  "policyVersion": "0.3.0",
+  "checkedAt": "2026-11-30T00:00:00.000Z",
   "demo": true
 }
