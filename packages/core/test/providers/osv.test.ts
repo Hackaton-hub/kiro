@@ -127,3 +127,59 @@ describe('osvProvider (offline, demo fixtures)', () => {
     expect(fetchCalls).toBe(0);
   });
 });
+
+// Bug condition exploration: with no exact version, the OSV query must carry the registry's
+// resolved version. On unfixed code the body has no `version`, so OSV answers for every
+// release and an old advisory is reported against the current one.
+describe('osvProvider (bug condition: latest version resolution)', () => {
+  interface OsvBody {
+    package: { name: string; ecosystem: string };
+    version?: string;
+  }
+
+  const REGISTRY_URLS: Record<string, string> = {
+    'https://registry.npmjs.org/axios': JSON.stringify({
+      'dist-tags': { latest: '1.7.9', next: '2.0.0-beta.1' },
+    }),
+    'https://pypi.org/pypi/requests/json': JSON.stringify({ info: { version: '2.31.0' } }),
+  };
+
+  async function run(r: PackageRef): Promise<{ osvBodies: OsvBody[]; signalIds: string[] }> {
+    const osvBodies: OsvBody[] = [];
+    const fetchImpl = (async (input: Parameters<typeof fetch>[0], init?: RequestInit) => {
+      const url = String(input);
+      if (url === OSV_URL) {
+        const body = JSON.parse(String(init?.body ?? '{}')) as OsvBody;
+        osvBodies.push(body);
+        const payload = body.version === undefined ? { vulns: [{ id: 'MAL-2026-2307' }] } : {};
+        return new Response(JSON.stringify(payload), { status: 200 });
+      }
+      const registryBody = REGISTRY_URLS[url];
+      if (registryBody !== undefined) return new Response(registryBody, { status: 200 });
+      return new Response('{}', { status: 404 });
+    }) as typeof fetch;
+    const signals = await createOsvProvider({ fetchImpl }).collect(r, onlineCtx);
+    return { osvBodies, signalIds: signals.map((s) => s.id) };
+  }
+
+  it('Case A: axios (npm, no version) is queried with registry latest and emits no signal', async () => {
+    const { osvBodies, signalIds } = await run(ref('npm', 'axios'));
+    expect(osvBodies).toEqual([{ package: { name: 'axios', ecosystem: 'npm' }, version: '1.7.9' }]);
+    expect(signalIds).toEqual([]);
+  });
+
+  it('Case B: axios@next is queried with dist-tags.next', async () => {
+    const { osvBodies } = await run(ref('npm', 'axios', 'next'));
+    expect(osvBodies).toEqual([{ package: { name: 'axios', ecosystem: 'npm' }, version: '2.0.0-beta.1' }]);
+  });
+
+  it('Case C: PyPI requests (no version) is queried with info.version', async () => {
+    const { osvBodies } = await run(ref('pypi', 'requests'));
+    expect(osvBodies).toEqual([{ package: { name: 'requests', ecosystem: 'PyPI' }, version: '2.31.0' }]);
+  });
+
+  it('Case D: npm range ^1.2.0 is queried with the registry latest', async () => {
+    const { osvBodies } = await run(ref('npm', 'axios', '^1.2.0'));
+    expect(osvBodies).toEqual([{ package: { name: 'axios', ecosystem: 'npm' }, version: '1.7.9' }]);
+  });
+});
