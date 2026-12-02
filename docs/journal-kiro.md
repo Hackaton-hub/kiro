@@ -712,6 +712,43 @@ Proof      : docs/preuves/2026-11-30-ange-s8-m4-spike1-startup-error.png
              docs/preuves/2026-11-30-ange-s8-m4-spike.png
              docs/preuves/2026-11-30-ange-s8-m4-online-example-no-fetch.png
              docs/preuves/2026-11-30-ange-s8-m4-online-express.png
+## Session — 2026-12-01 — Cédric — OSV latest-version bugfix
+
+**Goal:** fix OSV queried without a version (issue #<issue>, PR #<PR>).
+
+**Kiro features used**
+- Spec "Fix a Bug": bugfix requirements (current / expected / unchanged),
+  design with 8 correctness properties, 15 tasks.
+- Reviewed and corrected each phase before approving:
+  - requirements: removed self-filtering of advisory ranges (OSV filters),
+    dropped an untestable cache promise, added one shared time budget,
+    scoped npm names (%2F), npm dist-tags;
+  - design: check-level test asserts signals, not verdicts (full Judge not
+    merged yet); time property made pure (`remainingMs`), no real timers;
+    range limit recorded in docs/decisions.md as a required deliverable.
+- Subagent delegation, one task at a time, stop at first failure.
+
+**What happened**
+- Repro online: `phantom check npm axios` showed MAL-2026-2307 (old release
+  only). Exploration test written first and committed RED (4/4 failing).
+- Fix in osv.ts only; the 4 exploration tests turned green unchanged.
+- Property-based testing found a stale test: old Property 11 assumed one
+  fetch call; adapted to the new registry GET without weakening it.
+  Lesson: run the whole test file, not `-t "Property 1"` (it also matched
+  "Property 11").
+- Kiro added `Object.hasOwn` on dist-tags on its own (no inherited keys).
+- Task 12 skipped on purpose: 6 of 8 providers cannot take a fake fetch,
+  so a check-level test could hit the real network.
+- Online proof after: axios and express have no OSV advisory;
+  lodash@4.17.20 (exact) still reports GHSA-29mw-wpgm-hmr9.
+
+**Watch:** task 10.2 is the only test with a real timer (30 ms, abort-based).
+If CI becomes flaky, check it first.
+
+**Next:** after S3 merge, re-run axios / express / lodash@4.17.20 online
+(expected: ALLOW / ALLOW / REVIEW · Cursed).
+
+**Credits:** 189.09 → 233.2 (44.11).
 
 ## 2026-11-30 → 2026-12-01 · Cédric · [spec · PBT · steering]
 Goal       : Implement the full Judge (policy 0.3.0) and the `name` organ, so that
