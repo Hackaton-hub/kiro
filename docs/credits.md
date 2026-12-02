@@ -23,9 +23,8 @@ Values are cumulative credits used since the start.
 | 2026-11-30 |       | 144.56 |      | Cédric: check() + phantom check CLI + judge rule 5 (37.37) |
 | 2026-11-30 |       |        | 214.26 | Ange: S8 milestone 2 seam badges, normalize lookup, self-hosted fonts (31.96) |
 | 2026-11-30 |       |        | 259.23 | Ange: S8 milestone 4 check endpoint + online mode, Vercel spike and plan B (44.97) |
-| 2026-12-01 | Cédric | OSV latest-version bugfix (spec + 8 properties) | 44.11 | 233.2 |
 | 2026-12-01 |       | 188.28 |      | Cédric: S3 full Judge + name organ + 11 PBT (43.72) |
-git add docs\journal-kiro.md docs\credits.md
-git commit -m "docs: session summary phantom-gate"
-git push
+| 2026-12-01 |       | 233.2  |      | Cédric: OSV latest-version bugfix, spec + 8 properties (44.11) |
+| 2026-12-02 |       | 277.23 |      | Cédric: phantom-gate hook, spec + properties (44.03) |
 | 2026-12-02 |       |        | ~261.60 | Ange: qa-replay agent, final replay of main (2.37, Kiro estimate) |
+| 2026-12-02 |       | 427.49 |      | Cédric: test-day bug fixes: parser redirections and newlines, PEP 440, secret headline, ALLOW evidence (150.26) |

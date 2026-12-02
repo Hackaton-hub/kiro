@@ -42,20 +42,64 @@ function isClobberPipe(command: string, i: number): boolean {
 }
 
 /**
- * Splits a command on `&&`, `||`, `;`, `|` and a lone `&` found outside quotes.
+ * Splits a command on `&&`, `||`, `;`, `|`, a lone `&` and a line break
+ * (`\n`, `\r\n`, `\r`) found outside quotes.
  * Segments keep their quotes so `rawCommand` can hold the untouched text;
  * surrounding whitespace is trimmed and empty segments are dropped.
  * An unterminated quote swallows the rest of the command.
+ *
+ * A line continuation (unescaped `\` or PowerShell backtick before a line
+ * break) is read two ways, because we do not know which shell runs the
+ * command: joined, as bash or PowerShell would, and also as a new command
+ * starting on the next line, as cmd or PowerShell would for a `\`. Both
+ * readings are returned so neither can hide an install.
+ *
+ * A `#` comment is also read two ways: in bash and PowerShell its quotes open
+ * nothing, in cmd `#` is ordinary text. Segments found only by the
+ * comment-aware reading are appended, so no segment of either reading is lost.
  */
 export function splitSegments(command: string): string[] {
+  const plain = splitReading(command, false);
+  const aware = splitReading(command, true);
+  return [...plain, ...aware.filter((segment) => !plain.includes(segment))];
+}
+
+// `#` opens a comment only at the start of a word, so `pkg#tag` and URLs do not.
+function startsComment(command: string, i: number): boolean {
+  return command.charAt(i) === "#" && (i === 0 || /[\s;&|(]/.test(command.charAt(i - 1)));
+}
+
+function splitReading(command: string, commentAware: boolean): string[] {
   const segments: string[] = [];
   let current = "";
+  // Offsets in `current` where a line that follows a continuation starts.
+  let lineStarts: number[] = [];
   let quote: QuoteChar | null = null;
+  let inComment = false;
 
   const flush = (): void => {
-    const trimmed = current.trim();
-    if (trimmed !== "") segments.push(trimmed);
+    const readings = [current, ...lineStarts.map((start) => current.slice(start))];
+    const pushed = new Set<string>();
+    for (const reading of readings) {
+      const trimmed = reading.trim();
+      if (trimmed !== "" && !pushed.has(trimmed)) {
+        pushed.add(trimmed);
+        segments.push(trimmed);
+      }
+    }
     current = "";
+    lineStarts = [];
+  };
+  const lineBreakLength = (at: number): number => {
+    const c = command.charAt(at);
+    if (c === "\r") return command.charAt(at + 1) === "\n" ? 2 : 1;
+    return c === "\n" ? 1 : 0;
+  };
+  // An even run of `\` or backticks ending at `at` escapes itself, not the line break.
+  const isOddRun = (at: number, mark: string): boolean => {
+    let count = 0;
+    for (let j = at; j >= 0 && command.charAt(j) === mark; j--) count += 1;
+    return count % 2 === 1;
   };
 
   for (let i = 0; i < command.length; i++) {
@@ -66,9 +110,27 @@ export function splitSegments(command: string): string[] {
       current += ch;
       continue;
     }
-    if (isQuote(ch)) {
+    if (commentAware && startsComment(command, i)) inComment = true;
+    if (isQuote(ch) && !inComment) {
       quote = ch;
       current += ch;
+      continue;
+    }
+
+    const breakAfter = lineBreakLength(i + 1);
+    // A line break, continued or not, ends the comment.
+    if (lineBreakLength(i) > 0 || lineBreakLength(i + 1) > 0) inComment = false;
+    if ((ch === "\\" || ch === "`") && breakAfter > 0 && isOddRun(i, ch)) {
+      // bash drops `\`+newline; PowerShell reads backtick+newline as a word break.
+      if (ch === "`") current += " ";
+      lineStarts.push(current.length);
+      i += breakAfter;
+      continue;
+    }
+    const breakHere = lineBreakLength(i);
+    if (breakHere > 0) {
+      flush();
+      i += breakHere - 1;
       continue;
     }
 

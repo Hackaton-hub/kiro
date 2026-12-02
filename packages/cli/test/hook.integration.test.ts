@@ -31,6 +31,14 @@ describe('hook.ts integration', () => {
     expect(result.stderr).toContain('demo-ghost-lib');
   }, 40_000);
 
+  it('blocks a ghost install on the second line of a multi-line command (bug S1)', () => {
+    const result = runHook('{"tool_input":{"command":"echo start\\nnpm i demo-ghost-lib"}}');
+    expect(result.status).toBe(2);
+    expect(result.stderr).toContain('BLOCK');
+    expect(result.stderr).toContain('Ghost');
+    expect(result.stderr).toContain('demo-ghost-lib');
+  }, 40_000);
+
   it('lets a non-install command through silently', () => {
     const result = runHook(JSON.stringify({ tool_input: { command: 'ls' } }));
     expect(result.status).toBe(0);

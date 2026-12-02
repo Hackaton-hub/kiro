@@ -886,6 +886,27 @@ Surprise   : The team's own phantom-gate hook blocked the agent's first command:
 Proof      : docs/qa/2026-12-02-replay.md
              docs/preuves/2026-12-02-ange-qa-replay.png
 
+## 2026-12-02 · Cédric · [spec · PBT · IDE]
+Goal       : fix the test-day bugs in my scope: shell redirections read as packages
+             (PR #73), PyPI 2.31 vs 2.31.0 (#63), wrong POSSESSED headline for
+             secret access, ALLOW message contradicted by its evidence (#62), and a
+             newline bypass of phantom-gate reported to Juste
+In Kiro    : "Fix a Bug" spec .kiro/specs/parser-shell-redirections/ for the redirections
+             (each document reviewed and corrected before approval); Vibe sessions
+             with tests first for the other bugs; one branch per fix
+Result     : redirections (#76) and PEP 440 (#78) merged; secret headline in #79,
+             waiting for review; ALLOW evidence and newline fix pushed on
+             fix/cedric-cli-allow-evidence. The handling of quotes in # comments on
+             that branch was written outside Kiro. Still hidden from the gate:
+             subshells, $( ), backticks, cmd /c and bash -c strings, time / env.
+             The allowlist named in the REVIEW message is not read by any code
+Measure    : 150.26 credits (277.23 -> 427.49) · 1149 tests passed, 1 skipped on the
+             last branch
+Surprise   : while correcting its own design, Kiro found that the new & and >|
+             rules would have opened two new bypasses and added an escape guard;
+             and when a data test rejected a ghost name written in plain text, it
+             stopped and refused to build the name at runtime to get past the test
+Proof      : docs/preuves/2026-12-02-cedric-parser-redirect-escape-guard.png
 ## 2026-12-02 · Juste · [MCP · CLI · spec · PBT]
 Goal       : The Phantom Imports MCP server (contract section 6), taken over from Cédric who had no time left.
 In Kiro    : One prompt in Kiro CLI 3.7.1 headless mode (`kiro-cli chat --no-interactive`, tools limited to file read/write and shell). Kiro wrote the spec in .kiro/specs/mcp-server/ (EARS requirements, design, tasks) and implemented it.

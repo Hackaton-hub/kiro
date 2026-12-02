@@ -237,7 +237,8 @@ const PRESERVATION_ROWS: Row[] = [
 
 // 4.2 to 4.10: open bypasses, pinned as documentation. A future fix flips them on purpose.
 const OPEN_BYPASS_ROWS: Row[] = [
-  { req: '4.2', command: 'cd app\nnpm i evil', names: [] },
+  // 4.2 closed by bug S1: a newline now separates commands.
+  { req: '4.2', command: 'cd app\nnpm i evil', names: ['evil'], segments: ['cd app', 'npm i evil'], raw: ['npm i evil'] },
   { req: '4.3', command: '(npm i evil)', names: [] },
   { req: '4.4', command: 'echo $(npm i evil)', names: [] },
   { req: '4.5', command: 'echo `npm i evil`', names: [] },
