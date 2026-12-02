@@ -28,3 +28,4 @@ Values are cumulative credits used since the start.
 git add docs\journal-kiro.md docs\credits.md
 git commit -m "docs: session summary phantom-gate"
 git push
+| 2026-12-02 |       |        | ~261.60 | Ange: qa-replay agent, final replay of main (2.37, Kiro estimate) |
