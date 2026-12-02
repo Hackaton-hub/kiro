@@ -199,6 +199,11 @@ input:focus-visible {
   margin-bottom: 0.5rem;
 }
 
+.house-note {
+  margin: 0 0 0.75rem;
+  color: var(--mist);
+}
+
 .house {
   display: block;
   width: 100%;

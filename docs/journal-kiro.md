@@ -845,3 +845,21 @@ Surprise   : 1) A silent failure hid a second bug: the Clock never wrote its
 Proof      : packages/cli/test/demoBuild.test.ts (demo:build from packages/cli,
              no absolute path in committed verdicts)
              packages/core/test/providers/clock.test.ts (DEFAULT_CLOCK_DATA_PATH)
+
+## 2026-12-02 · Ange · [fix]
+Goal       : Fix a contradiction on the autopsy page found during the online test:
+             express is ALLOW ("No problem found: safe to install") but the house
+             section said "Where it misbehaves" with a lit room.
+In Kiro    : Nothing new in Kiro. Done by hand; S8 requirement 5.10 and the design
+             were updated by hand.
+             PR: [S8] fix: neutral house heading for ALLOW verdicts
+Result     : For ALLOW, the heading is "What the code analysis noticed" with "None of
+             this blocked the package."; REVIEW and BLOCK keep "Where it misbehaves".
+             The rooms still light up, so no finding is hidden. The first idea,
+             "What the Eye noticed", broke the team rule that organ names stay in
+             the seam badges, so the wording uses plain words. One regression test,
+             checked to fail without the fix.
+Measure    : 0 Kiro credits (by hand) · 2 tests · 194 web tests
+Surprise   : Only the real engine online produced this case: the demo fixtures had
+             no ALLOW verdict with a finding.
+Proof      : apps/web/test/autopsyRender.test.ts ("house heading follows the action")

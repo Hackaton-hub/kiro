@@ -195,7 +195,17 @@ export function renderAutopsy(view: VerdictView, autopsy: AutopsyView): HTMLElem
       buildHouseSvg(autopsy.house, { packageName: view.packageName, color: view.actionColor }),
       renderHouseLegend(autopsy.house, view.actionColor),
     );
-    section.append(el("h3", "Where it misbehaves"), layout);
+    // An ALLOW verdict can still carry findings (e.g. network code in an HTTP library).
+    // Say so neutrally instead of "misbehaves", which would contradict the card.
+    if (view.actionWord === "ALLOW") {
+      section.append(
+        el("h3", "What the code analysis noticed"),
+        el("p", "None of this blocked the package.", "house-note"),
+        layout,
+      );
+    } else {
+      section.append(el("h3", "Where it misbehaves"), layout);
+    }
     nodes.push(section);
   } else {
     nodes.push(el("p", "No static-analysis finding is available for this package."));
