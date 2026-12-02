@@ -2,6 +2,7 @@
 import type { Verdict } from "@phantom/core";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { lookup } from "../src/demoStore";
+import { EXAMPLES } from "../src/render";
 
 function demoVerdict(name: string): Verdict {
   const result = lookup(name);
@@ -182,7 +183,7 @@ describe("examples and suggestions (10.9)", () => {
 
   it("examples make zero fetch calls in the online build", async () => {
     const page = await load("1");
-    for (const name of ["demo-healthy-lib", "demo-ghost-lib", "demo-possessed-lib"]) {
+    for (const name of EXAMPLES) {
       clickByText(page, name);
       expect(page.status().querySelector(".card")).not.toBeNull();
     }
@@ -190,10 +191,10 @@ describe("examples and suggestions (10.9)", () => {
   });
 
   it("a suggestion on an online verdict makes one request", async () => {
-    const ghost = demoVerdict("demo-ghost-lib");
+    const ghost = demoVerdict("react-codeshift");
     fetchMock.mockResolvedValue(jsonResponse(ghost));
     const page = await load("1");
-    page.submit("demo-ghost-lib");
+    page.submit("react-codeshift");
     await vi.waitFor(() => expect(page.status().querySelector(".suggestion")).not.toBeNull());
     expect(fetchMock).toHaveBeenCalledTimes(1);
 
@@ -205,7 +206,7 @@ describe("examples and suggestions (10.9)", () => {
 
   it("a suggestion on a demo verdict makes no request, even in the online build", async () => {
     const page = await load("1");
-    clickByText(page, "demo-ghost-lib");
+    clickByText(page, "react-codeshift");
     const suggestion = page.status().querySelector(".suggestion") as HTMLButtonElement;
     expect(suggestion).not.toBeNull();
     suggestion.click();

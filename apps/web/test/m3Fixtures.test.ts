@@ -49,13 +49,14 @@ describe("demo-possessed-lib", () => {
 
   it("install_script evidence is exact (12.1)", () => {
     const s = signalsById(v, "eye.install_script")[0]!;
+    // Sources are relative to the analysed package, as the real Eye writes them.
     expect(evidenceOf(s, "script")).toMatchObject({
       value: "node scripts/postinstall.js",
-      source: "demo/fixtures/eye/demo-possessed-lib/package.json",
+      source: "package.json",
     });
     expect(evidenceOf(s, "location")).toMatchObject({
       value: "package.json:7",
-      source: "demo/fixtures/eye/demo-possessed-lib/package.json",
+      source: "package.json",
     });
   });
 
@@ -63,7 +64,7 @@ describe("demo-possessed-lib", () => {
     const s = signalsById(v, "eye.network")[0]!;
     expect(evidenceOf(s, "network access")).toMatchObject({
       value: "scripts/postinstall.js:7",
-      source: "demo/fixtures/eye/demo-possessed-lib/scripts/postinstall.js",
+      source: "scripts/postinstall.js",
     });
   });
 
@@ -78,7 +79,7 @@ describe("demo-possessed-lib", () => {
     });
     expect(evidenceOf(s, "first published")).toMatchObject({
       value: "2026-11-24T08:15:00.000Z",
-      source: "demo/fixtures/registry/possessed.json",
+      source: "fixtures:registry/npm__demo-possessed-lib.json",
     });
   });
 });
@@ -95,9 +96,9 @@ describe("demo-snooper-lib", () => {
     const list = signalsById(v, "eye.secret_access");
     expect(list).toHaveLength(1);
     expect(list[0]!.strength).toBe("decisive");
-    expect(evidenceOf(list[0]!, "secret file access")).toMatchObject({
+    expect(evidenceOf(list[0]!, "secret access")).toMatchObject({
       value: "index.js:5",
-      source: "demo/fixtures/eye/demo-snooper-lib/index.js",
+      source: "index.js",
     });
   });
 });
