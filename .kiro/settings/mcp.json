@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "phantom-imports": {
+      "command": "node",
+      "args": ["--import", "tsx", "packages/mcp/src/server.ts"],
+      "env": { "PHANTOM_DEMO": "0" }
+    }
+  }
+}

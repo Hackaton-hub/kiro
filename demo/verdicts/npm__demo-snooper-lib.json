@@ -8,7 +8,7 @@
   },
   "action": "BLOCK",
   "diagnosis": "POSSESSED",
-  "headline": "Possessed: this package runs code the moment you install it.",
+  "headline": "Possessed: this package reads your private keys or secrets.",
   "reasons": [
     "This package contains code that reads SSH keys, cloud credentials, npm tokens or environment secrets.",
     "demo-snooper-lib was first published less than 30 days ago.",

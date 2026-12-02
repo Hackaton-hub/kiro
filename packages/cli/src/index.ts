@@ -3,6 +3,7 @@ import { resolve } from 'node:path';
 import { check, normalize, splitNameAndVersion } from '@phantom/core';
 import type { Action, CheckContext, Ecosystem, PackageRef } from '@phantom/core';
 import { formatHookMessage } from './hookMessage.js';
+import { SCAN_USAGE, parseScanArgs, runScan } from './scan.js';
 
 export { formatHookMessage } from './hookMessage.js';
 
@@ -74,8 +75,23 @@ export function exitCodeFor(action: Action): 0 | 1 | 2 {
   return action === 'ALLOW' ? 0 : action === 'REVIEW' ? 1 : 2;
 }
 
-/** Runs `phantom check` and returns the exit code. The caller sets `process.exitCode`. */
+/** Runs `phantom scan <manifest>` and returns the exit code (0, 1, 2 or 3). */
+async function runScanCommand(argv: string[]): Promise<number> {
+  const parsed = parseScanArgs(argv);
+  if ('error' in parsed) {
+    process.stderr.write(`${parsed.error} ${SCAN_USAGE}\n`);
+    return 3;
+  }
+  const noColor = process.env.NO_COLOR !== undefined && process.env.NO_COLOR !== '';
+  const result = await runScan(parsed, { check, color: !noColor });
+  if (result.stdout !== '') process.stdout.write(result.stdout);
+  if (result.stderr !== '') process.stderr.write(result.stderr);
+  return result.exitCode;
+}
+
+/** Runs `phantom check` or `phantom scan` and returns the exit code. The caller sets `process.exitCode`. */
 export async function main(argv: string[] = process.argv.slice(2)): Promise<number> {
+  if (argv[0] === 'scan') return runScanCommand(argv);
   const parsed = parseCheckArgs(argv);
   if ('error' in parsed) {
     process.stderr.write(`${parsed.error} ${USAGE}\n`);

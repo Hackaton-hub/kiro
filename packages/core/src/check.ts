@@ -1,3 +1,5 @@
+import { applyAllowlist, readAllowlist } from './allowlist/allowlist.js';
+import type { AllowlistEntry } from './allowlist/allowlist.js';
 import { judge } from './judge.js';
 import { clockProvider } from './providers/clock.js';
 import { eyeProvider } from './providers/eye.js';
@@ -11,6 +13,7 @@ import type { CheckContext, PackageRef, Signal, SignalProvider, Verdict } from '
 
 export interface CheckOptions {
   providers?: SignalProvider[]; // replaces the default list when present
+  allowlist?: AllowlistEntry[]; // replaces .phantom/allowlist.json when present (tests)
 }
 
 // Contract order: the order signals reach the Judge.
@@ -79,7 +82,10 @@ export async function check(
   try {
     const providers = options?.providers ?? DEFAULT_PROVIDERS;
     const perProvider = await Promise.all(providers.map((p) => runWithDeadline(p, ref, ctx)));
-    return judge(ref, perProvider.flat(), ctx);
+    const verdict = judge(ref, perProvider.flat(), ctx);
+    // After the Judge: the allowlist only lowers REVIEW/BLOCK to ALLOW, and never for
+    // a ghost, known malware or an unreachable registry (see applyAllowlist).
+    return applyAllowlist(verdict, options?.allowlist ?? (await readAllowlist()));
   } catch {
     return judge(ref, unreachableFallback(ref, ctx, 'check failed'), ctx);
   }

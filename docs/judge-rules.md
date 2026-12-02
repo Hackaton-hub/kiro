@@ -10,7 +10,7 @@ The first rule that matches decides the action and the diagnosis.
 |---|---|---|---|---|
 | 1 | `registry.not_found` | BLOCK | GHOST | Ghost detected: this package does not exist on {ecosystem}. |
 | 2 | `osv.malware` | BLOCK | CURSED | Cursed: this package version is known malware. |
-| 3 | `eye.secret_access`, or `eye.install_script` + `eye.network` | BLOCK | POSSESSED | Possessed: this package runs code the moment you install it. |
+| 3 | `eye.secret_access`, or `eye.install_script` + `eye.network` | BLOCK | POSSESSED | With `eye.secret_access`: Possessed: this package reads your private keys or secrets. Otherwise: Possessed: this package runs code the moment you install it. |
 | 4 | `clock.born_after_cutoff` + at least one of `registry.young`, `grimoire.known_ghost`, `ledger.absent_then_published` | BLOCK | POSSESSED | Possessed: this name was taken after AI models learned it. |
 | 5 | `net.unreachable` from organ `registry` | REVIEW | FOG | Could not verify this package: the registry is unreachable. |
 | 6 | `grimoire.known_ghost` or `ledger.absent_then_published` | REVIEW | POSSESSED | Suspicious: AI models invent this name. Check it first. |
@@ -47,6 +47,23 @@ One seam per organ that emitted at least one signal, in provider order, no dupli
 | clock | model training cutoffs · package publication dates |
 | medium | probabilistic judgement · deterministic facts |
 | eye | static code analysis · package install scripts |
+
+## Allowlist (after the Judge)
+`check()` applies `.phantom/allowlist.json` after the Judge. The Judge rules above
+do not change. The file is an array of `{ "ecosystem", "name", "reason" }`.
+
+- Match: same ecosystem and `normalize(ecosystem, name)` equal on both sides.
+- A matching package whose verdict is REVIEW or BLOCK becomes ALLOW / LIVING, with
+  the single reason `allowlisted: <reason>` and no suggestion. Its signals stay in
+  the verdict, so the autopsy still shows them. An ALLOW verdict is left as is.
+- Never overridden: `registry.not_found` (a ghost), `osv.malware` (known malware)
+  and `net.unreachable` (a check that could not be done is never ALLOW). The verdict
+  stays as the Judge made it.
+- The file is read from the repository root, resolved from the source file and not
+  from the working directory. A missing or invalid file is an empty list; an entry
+  with a bad ecosystem, an empty name or an empty reason is ignored.
+- Invariant (property test): the allowlist never turns a verdict with one of the
+  three signals above into ALLOW, and never turns an ALLOW into anything else.
 
 ## Invariants (property-based tests)
 - I1 Monotonicity: adding an unfavourable signal never makes the action more

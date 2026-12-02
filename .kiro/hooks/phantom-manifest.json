@@ -1,0 +1,29 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "phantom-manifest",
+      "trigger": "PostToolUse",
+      "matcher": "write",
+      "action": {
+        "type": "command",
+        "command": "node --import tsx packages/cli/src/manifestHook.ts"
+      },
+      "description": "Runs phantom scan on a package.json, requirements.txt or pyproject.toml the agent just wrote (Phantom Imports, live)",
+      "timeout": 60,
+      "enabled": true
+    },
+    {
+      "name": "phantom-manifest-demo",
+      "trigger": "PostToolUse",
+      "matcher": "write",
+      "action": {
+        "type": "command",
+        "command": "node --env-file=.kiro/hooks/phantom-demo.env --import tsx packages/cli/src/manifestHook.ts"
+      },
+      "description": "Same manifest scan on frozen demo fixtures (tests and video only)",
+      "timeout": 60,
+      "enabled": false
+    }
+  ]
+}

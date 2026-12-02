@@ -907,3 +907,18 @@ Surprise   : while correcting its own design, Kiro found that the new & and >|
              and when a data test rejected a ghost name written in plain text, it
              stopped and refused to build the name at runtime to get past the test
 Proof      : docs/preuves/2026-12-02-cedric-parser-redirect-escape-guard.png
+## 2026-12-02 · Juste · [MCP · CLI · spec · PBT]
+Goal       : The Phantom Imports MCP server (contract section 6), taken over from Cédric who had no time left.
+In Kiro    : One prompt in Kiro CLI 3.7.1 headless mode (`kiro-cli chat --no-interactive`, tools limited to file read/write and shell). Kiro wrote the spec in .kiro/specs/mcp-server/ (EARS requirements, design, tasks) and implemented it.
+Result     : packages/mcp with check_package, check_manifest and explain_verdict on top of check(), stdio transport (official MCP SDK), demo mode (PHANTOM_DEMO=1), pure helpers with an injected check(), unit and fast-check tests. Registered for Kiro in .kiro/settings/mcp.json. 1163/1163 tests, lint clean. Kiro also ran an end-to-end stdio check with an MCP client in demo mode.
+Measure    : 1 prompt, about 15 minutes, no human edit to the generated code
+Surprise   : Kiro hit the "no plaintext confused name" test from S3 on its own and switched its fixtures to demo names; it also added limits we had not asked for (1 MiB, 100 dependencies) and refused non-registry specs (file:, git URLs).
+Proof      : docs/journal-kiro.md (this entry), .kiro/specs/mcp-server/
+
+## 2026-12-02 · Juste · [spec · hook · steering · CLI · PBT]
+Goal       : The last surfaces from the contract, taken over from Cédric: allowlist, phantom scan, phantom-manifest hook, phantom-guard.md.
+In Kiro    : One prompt in Kiro CLI headless mode. Kiro wrote .kiro/specs/s3b-surfaces/ (EARS requirements, design, tasks) and implemented it.
+Result     : .phantom/allowlist.json is now read (never overrides osv.malware, registry.not_found or net.unreachable); `phantom scan <manifest>` with --json/--demo and exit codes 0/1/2/3; the manifest parser moved to core and is shared with the MCP; phantom-manifest hook (PostToolUse on write) runs the scan on a manifest the agent writes; phantom-guard.md steering for users. 1241/1241 tests, lint clean.
+Measure    : 1 prompt, about 15 minutes, no human edit to the generated code
+Surprise   : Kiro went stricter than the prompt: it refused to let the allowlist override net.unreachable, citing our security steering. It also found no documented "file saved" trigger for the v1 hook format and chose PostToolUse on write, explaining that a manual save in the editor won't fire it.
+Proof      : .kiro/specs/s3b-surfaces/, this entry
