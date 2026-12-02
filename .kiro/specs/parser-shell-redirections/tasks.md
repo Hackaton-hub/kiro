@@ -54,7 +54,7 @@
   - **STOP here and wait for the user before task 2.**
   - _Requirements: 1.1, 1.2, 1.3, 1.4, 1.5, 1.6, 1.7, 1.8, 1.9, 2.1, 2.2, 2.3, 2.4, 2.5, 2.6, 2.7, 2.8_
 
-- [ ] 2. Write preservation property tests (BEFORE implementing the fix)
+- [x] 2. Write preservation property tests (BEFORE implementing the fix)
   - **Property 2: Preservation** - Inputs outside the bug condition keep the old result
   - **IMPORTANT**: Follow observation-first methodology. Expected values are observed by running the OLD parser, never guessed.
   - Create `packages/core/test/parser.legacy.ts`: a frozen copy of the old `splitSegments`, `tokenize` and `parseInstallCommand` pipeline (the old `parseSegment` included). It reuses the unchanged exports `skipSegmentPrefix`, `matchInstallCommand`, `classifyToken`, `splitNameAndVersion`, `buildRef` and re-implements only the changed pieces. It MUST NOT import `tokenizeRaw` or `stripRedirections` (they do not exist yet). Its content is never edited afterwards.
@@ -86,9 +86,9 @@
   - Confirm `git diff --stat` shows no change in `packages/core/src/parser.ts` or in any existing test file.
   - _Requirements: 2.8, 3.1, 3.2, 3.3, 3.4, 3.5, 3.6, 3.8, 4.1, 4.2, 4.3, 4.4, 4.5, 4.6, 4.7, 4.8, 4.9, 4.10, 4.11_
 
-- [ ] 3. Fix for shell redirections and lone `&` read as packages
+- [x] 3. Fix for shell redirections and lone `&` read as packages
 
-  - [ ] 3.1 Implement the fix in `packages/core/src/parser.ts` ONLY
+  - [x] 3.1 Implement the fix in `packages/core/src/parser.ts` ONLY
     - `splitSegments`: add `isEscaped(command, i)` (odd number of backslashes directly before `command[i]`).
     - `splitSegments`: after the `&&` branch, add a lone-`&` branch outside quotes. The `&` is literal when `isRedirectionAmpersand` is true (not escaped, and the previous character of `command` is an unescaped `<` or `>`, or the next character is `>`). An escaped `&` is literal. Otherwise call `flush()` like `;`. Read the previous character from `command`, not from `current`.
     - `splitSegments`: add the `isClobberPipe` branch before the `||` and `;`/`|` branches, outside quotes only. The `|` is literal when `command[i-1] = ">"`, that `>` is not escaped, and `command[i-2]` is not `>`, `&` or `<`. Append it to `current` and continue with `i+1`.
@@ -103,7 +103,7 @@
     - _Preservation: Preservation Requirements from design.md (Properties 4, 5, 6)_
     - _Requirements: 1.1, 1.2, 1.3, 1.4, 1.5, 1.6, 1.7, 1.8, 1.9, 2.1, 2.2, 2.3, 2.4, 2.5, 2.6, 2.7, 2.8, 3.1, 3.2, 3.3, 3.4, 3.5, 3.6, 3.7, 3.8_
 
-  - [ ] 3.2 Write unit tests for the new helpers in a new file `parser.redirections.helpers.test.ts`
+  - [x] 3.2 Write unit tests for the new helpers in a new file `parser.redirections.helpers.test.ts`
     - A separate file is required because `tokenizeRaw` and `stripRedirections` do not exist before 3.1 and would break `pnpm lint` in tasks 1 and 2. Existing test files and the files of tasks 1 and 2 are not touched.
     - `tokenizeRaw` keeps quotes (`>"a b"` stays one token with its quotes).
     - `tokenize` output is unchanged on the three existing cases (compare with `parser.legacy.ts`).
@@ -112,56 +112,56 @@
     - These expectations come from design.md and are written so that they are not weakened to pass.
     - _Requirements: 2.2, 2.3, 2.5, 2.7, 2.8, 3.2, 3.4, 3.8_
 
-  - [ ] 3.3 Verify bug condition exploration test now passes
+  - [x] 3.3 Verify bug condition exploration test now passes
     - **Property 1: Expected Behavior** - Redirections are ignored, `&` separates, `>|` is not a pipe
     - **IMPORTANT**: Re-run the SAME tests from task 1. Do NOT modify or rewrite them.
     - Run `pnpm exec vitest run packages/core/test/parser.redirections.test.ts` and then the property file, with no weakening.
     - **EXPECTED OUTCOME**: tests PASS (the bug is fixed). At the first failure, STOP, show the raw output, and wait for the user.
     - _Requirements: 1.1 to 1.9, 2.1 to 2.8_
 
-  - [ ] 3.4 Verify preservation tests still pass
+  - [x] 3.4 Verify preservation tests still pass
     - **Property 2: Preservation** - Inputs outside the bug condition keep the old result
     - **IMPORTANT**: Re-run the SAME tests from task 2 against the fixed parser. Do NOT modify or rewrite them, `parser.legacy.ts` included.
     - Run the preservation `describe` blocks of `parser.redirections.test.ts`.
     - **EXPECTED OUTCOME**: tests PASS (no regression). At the first failure, STOP, show the raw output, and wait for the user.
     - _Requirements: 3.1 to 3.8, 4.1 to 4.10_
 
-  - [ ] 3.5 Run Design Property 1 (redirections invariance) alone
+  - [x] 3.5 Run Design Property 1 (redirections invariance) alone
     - `pnpm exec vitest run packages/core/test/parser.redirections.property.test.ts -t "Design Property 1"`
     - Unchanged test, unchanged generator, `NUM_RUNS = 100`. Stop at the first counterexample and show the raw output.
     - _Requirements: 1.9, 2.1, 2.2, 2.3, 2.4, 2.6, 2.7_
 
-  - [ ] 3.6 Run Design Property 2 (duplication never swallows the next word) alone
+  - [x] 3.6 Run Design Property 2 (duplication never swallows the next word) alone
     - `... -t "Design Property 2"`. Same rules as 3.5. Both arms of Design Property 2 run: the task 1 bug-condition arm and the task 2 non-regression guard.
     - _Requirements: 2.3, 2.8_
 
-  - [ ] 3.7 Run Design Property 3 (`&` separates two commands, all arms) alone
+  - [x] 3.7 Run Design Property 3 (`&` separates two commands, all arms) alone
     - `... -t "Design Property 3"`. Same rules as 3.5.
     - _Requirements: 2.5, 3.8_
 
-  - [ ] 3.8 Run Design Property 4 (preservation against the legacy oracle) alone
+  - [x] 3.8 Run Design Property 4 (preservation against the legacy oracle) alone
     - `... -t "Design Property 4"`. Same rules as 3.5. The independent `isBugCondition` filter is not loosened.
     - _Requirements: 3.1, 3.2, 3.3, 3.4, 3.5, 3.7, 3.8_
 
-  - [ ] 3.9 Run Design Property 5 (totality) alone
+  - [x] 3.9 Run Design Property 5 (totality) alone
     - `... -t "Design Property 5"`. Same rules as 3.5.
     - _Requirements: 2.7, 3.6_
 
-  - [ ] 3.10 Run Design Property 6 (existing S1 properties stay true, unweakened) alone
+  - [x] 3.10 Run Design Property 6 (existing S1 properties stay true, unweakened) alone
     - `pnpm exec vitest run packages/core/test/parser.property.test.ts` (whole file, eight properties, file unchanged).
     - Confirm with `git diff --stat` that `parser.property.test.ts`, `parser.test.ts` and `parser.generators.ts` are unchanged, and that `NUM_RUNS` and the generators are untouched.
     - _Requirements: 3.5, 3.6_
 
-  - [ ] 3.11 Run Design Property 7 (`>|` is never a pipe, all arms) alone
+  - [x] 3.11 Run Design Property 7 (`>|` is never a pipe, all arms) alone
     - `... -t "Design Property 7"`. Same rules as 3.5.
     - _Requirements: 1.9, 2.2, 2.5, 3.4, 3.8_
 
-  - [ ] 3.12 Confirm the change scope
+  - [x] 3.12 Confirm the change scope
     - `git status` and `git diff --stat` show only `packages/core/src/parser.ts` changed, plus the new test files listed in the rules. No change in `types.ts`, `gate.ts`, other organs, `apps/web`, or any existing test file.
     - Run the integration check from design.md: the qa-replay command `pnpm install --frozen-lockfile 2>&1` gives an empty list.
     - _Requirements: 2.6, 3.6, 3.7_
 
-- [ ] 4. Checkpoint - Ensure all tests pass
+- [x] 4. Checkpoint - Ensure all tests pass
   - Run the full `pnpm lint` (whole run).
   - Run the full `pnpm test` (whole run, NO `-t` filter, NO file filter).
   - Both must pass. If any test fails, STOP, show the raw output, and ask the user. Do not weaken, filter or delete any test or generator.

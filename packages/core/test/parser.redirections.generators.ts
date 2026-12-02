@@ -6,6 +6,7 @@
 import fc from 'fast-check';
 import type { Ecosystem } from '../src/types.js';
 import { structuredSegment, type StructuredSegment } from './parser.generators.js';
+import { commandWithoutInstall } from './parser.generators.js';
 
 export const lowerWord = (maxExtra: number): fc.Arbitrary<string> =>
   fc
@@ -204,3 +205,91 @@ export const gluedClobberCase: fc.Arbitrary<GluedClobberCase> = fc
       ? { command: `${cmd} ${p}>| ${t}${tail}`, expectedNames: [`${p}>|`, t, ...extras] }
       : { command: `${cmd} ${p}>|${t}${tail}`, expectedNames: [`${p}>|${t}`, ...extras] };
   });
+
+// ---------------------------------------------------------------------------
+// Task 2: preservation generators. Added after the task 1 generators, which
+// are left unchanged.
+// ---------------------------------------------------------------------------
+
+/**
+ * Words that look like redirections or separators but are not, plus a few
+ * that are (`\>&`). Inputs that fall in the bug condition are filtered out by
+ * the test with its own `isBugCondition`.
+ */
+export const preservationWord: fc.Arbitrary<string> = fc.constantFrom(
+  '"a&b"',
+  "'x>y'",
+  '">out"',
+  '">"=1',
+  '"&"',
+  "'a && b'",
+  '"2>&1"',
+  '\\&',
+  '\\\\\\&',
+  '\\>out',
+  '\\>',
+  '\\>&',
+);
+
+/** An install segment with 0 to 2 preservation words inserted, or a command without install. */
+const preservationSegment: fc.Arbitrary<string> = fc.oneof(
+  fc
+    .tuple(structuredSegment, fc.array(fc.tuple(preservationWord, fc.nat()), { maxLength: 2 }))
+    .map(([base, words]) => {
+      const tokens = base.segment.split(' ');
+      const placements = words.map(([word, at]) => ({ index: at % (tokens.length + 1), tokens: [word] }));
+      return insertUnits(tokens, placements).join(' ');
+    }),
+  commandWithoutInstall,
+);
+
+/**
+ * Joiners: the existing separators, and fragments whose `|` stays a pipe:
+ * after a quoted `>`, after an escaped `>`, and in `>>|`, `>&|`, `<>|`
+ * (glued to a word, or standalone).
+ */
+export const PRESERVATION_JOINERS = [
+  ' && ',
+  ' || ',
+  ' ; ',
+  ' | ',
+  ' ">"| ',
+  ' \\>| ',
+  ' \\\\\\>| ',
+  ' x>>| ',
+  ' x>&| ',
+  ' x<>| ',
+  ' >>| ',
+  ' >&| ',
+  ' <>| ',
+] as const;
+
+/** Design Property 4: one to three segments joined with preservation joiners. */
+export const preservationCommand: fc.Arbitrary<string> = fc
+  .array(preservationSegment, { minLength: 1, maxLength: 3 })
+  .chain((segments) =>
+    fc
+      .array(fc.constantFrom(...PRESERVATION_JOINERS), {
+        minLength: segments.length - 1,
+        maxLength: segments.length - 1,
+      })
+      .map((joiners) => segments.reduce((acc, seg, i) => acc + (joiners[i - 1] ?? '') + seg)),
+  );
+
+/**
+ * Design Property 2, guard arm: install segment words, then a descriptor
+ * duplication `d`, then immediately a package word `w`. No other duplication.
+ */
+export const duplicationGuardCase: fc.Arbitrary<DuplicationCase> = fc
+  .tuple(structuredSegment, descriptorDuplication, lowerWord(8))
+  .map(([base, d, word]): DuplicationCase => ({
+    ecosystem: base.ecosystem,
+    command: `${base.segment} ${d} ${word}`,
+    word,
+  }));
+
+/** Design Property 7, second and third arms: the `|` after these stays a pipe. */
+export const PIPE_KEEPING_PREFIXES = {
+  escaped: ['echo \\>', 'echo \\\\\\>'],
+  nonClobber: ['echo >>', 'echo >&', 'echo <>'],
+} as const;
