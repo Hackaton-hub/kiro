@@ -922,3 +922,11 @@ Result     : .phantom/allowlist.json is now read (never overrides osv.malware, r
 Measure    : 1 prompt, about 15 minutes, no human edit to the generated code
 Surprise   : Kiro went stricter than the prompt: it refused to let the allowlist override net.unreachable, citing our security steering. It also found no documented "file saved" trigger for the v1 hook format and chose PostToolUse on write, explaining that a manual save in the editor won't fire it.
 Proof      : .kiro/specs/s3b-surfaces/, this entry
+
+## 2026-12-02 · Juste · [hook · CLI · PBT]
+Goal       : The four development hooks from the plan (tests-on-save, secrets-guard, english-guard, journal-reminder), never built so far.
+In Kiro    : One prompt in Kiro CLI headless mode.
+Result     : .kiro/hooks/dev-hooks.json with four shell hooks (no agent action, no credits) and scripts in scripts/hooks/, with tests and fast-check properties for secrets-guard. 1324/1324 tests, lint clean. README updated by hand: Séance figures, benchmark, IDE/CLI/Web, team section fixed.
+Measure    : 1 prompt, about 10 minutes
+Surprise   : Kiro built the fake keys in its own tests at runtime (gsk + '_' + ...), because its secrets-guard would otherwise have blocked writing the test file itself.
+Proof      : .kiro/hooks/dev-hooks.json, scripts/hooks/
