@@ -107,7 +107,7 @@ describe('formatHookMessage', () => {
       'PHANTOM IMPORTS · ✗ BLOCK · Ghost',
       'ghostly-fake-lib (npm) does not exist on the registry.',
       'Invented by: 3/3 models (seance:2026-11-26)',
-      'Did you mean: jscodeshift?',
+      'Did you mean: jscodeshift ?',
       'Fix: replace ghostly-fake-lib with jscodeshift, then retry.',
     ]);
   });
@@ -138,7 +138,7 @@ describe('formatHookMessage', () => {
   it('puts the Fix line directly after the Did you mean line for BLOCK', () => {
     const verdict = fakeVerdict('BLOCK', 'GHOST', { suggestion: { name: 'real-fake-lib', reason: 'close name', from: 'name' } });
     const lines = formatHookMessage(verdict, false).split('\n');
-    const at = lines.indexOf('Did you mean: real-fake-lib?');
+    const at = lines.indexOf('Did you mean: real-fake-lib ?');
     expect(at).toBeGreaterThan(-1);
     expect(lines[at + 1]).toBe('Fix: replace ghostly-fake-lib with real-fake-lib, then retry.');
   });
@@ -146,7 +146,7 @@ describe('formatHookMessage', () => {
   it('prints Did you mean but no Fix line for REVIEW with a suggestion', () => {
     const verdict = fakeVerdict('REVIEW', 'POSSESSED', { suggestion: { name: 'real-fake-lib', reason: 'close name', from: 'name' } });
     const lines = formatHookMessage(verdict, false).split('\n');
-    expect(lines).toContain('Did you mean: real-fake-lib?');
+    expect(lines).toContain('Did you mean: real-fake-lib ?');
     expect(lines.some((line) => line.startsWith('Fix:'))).toBe(false);
   });
 
