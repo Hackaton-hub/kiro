@@ -749,3 +749,62 @@ If CI becomes flaky, check it first.
 (expected: ALLOW / ALLOW / REVIEW · Cursed).
 
 **Credits:** 189.09 → 233.2 (44.11).
+
+## 2026-11-30 → 2026-12-01 · Cédric · [spec · PBT · steering]
+Goal       : Implement the full Judge (policy 0.3.0) and the `name` organ, so that
+             the verdicts follow the contract rules instead of returning ALLOW for
+             everything except ghosts.
+In Kiro    : Inventory first (git grep): every organ emits exactly the contract
+             signal ids; the Medium passes its suggestion in an Evidence labelled
+             "suggested alternative"; no popular-package list and no confusion
+             table existed. We wrote docs/judge-rules.md as the single written
+             source of the rules (Kiro had found none in the repo), then spec
+             "s3-judge", reviewed document by document. Property tasks delegated
+             with "stop on first failure, show the raw output".
+Result     : Rules: contract rules 1–10 plus two additions to approve in the PR
+             (rule 9b: a decisive signal, obfuscation, unexpected binary or missing
+             version gives at least REVIEW; "a decisive signal never gives ALLOW").
+             eye.network alone stays ALLOW: HTTP libraries contain network code.
+             Fixes at spec review: edit distance only for names of 4+ (distance 1)
+             and 8+ (distance 2) characters, to avoid ws/qs/ms false positives;
+             JSON data imported statically, because Ange's API bundles the engine
+             with esbuild for Vercel; no "bundle check" of Ange's build in our
+             tests; "Did you mean: …?" and "Fix: replace … with …" in the CLI
+             message.
+             The confused name of the demo is stored only as a SHA-256 hash in
+             data/known-confusions.json; `phantom check npm <ghost> --demo` now
+             shows "Did you mean: jscodeshift?".
+             11 property tests (8 Judge invariants, 3 for `name`), all pass at 200
+             runs. The demo agreement test confirms the engine finds the same
+             action and diagnosis as Ange's 4 hand-written verdicts. demo:build
+             then regenerated 14 demo verdicts (4 updated, 10 new), with Ange's
+             agreement. Manual check on 11 demo packages: 10 match.
+Measure    : 43.72 credits (spec 10.99, tasks 32.73) · ~2h25 over three sittings ·
+             4 spec fixes · 1 outdated test updated · 0 Judge fixes
+Surprise   : 1) The data test we asked for caught a real leak: the ghost name was
+             in plaintext in a CLI test written during S3a. The sub-agent replaced
+             it with a fictional name.
+             2) PBT counterexample on a test written for the old Judge: "registry
+             failure gives exactly REVIEW / FOG". With the full Judge, another
+             signal can make an earlier rule BLOCK first. The test was outdated,
+             not the Judge; its real guarantee ("never ALLOW") still holds.
+             3) Kiro marked the property tasks optional again in this spec, unlike
+             S3a: the steering does not always win.
+             4) The manual demo check found an integration bug in the Clock: it
+             reads data/clock.json with a path relative to the working directory,
+             so it is silent when the CLI runs from packages/cli, and it would be
+## 2026-12-01 · Cédric · [spec | PBT]
+Goal       : fix OSV queried without a version (axios flagged with an old MAL- advisory)
+In Kiro    : Bugfix spec .kiro/specs/osv-latest-version-query/, reviewed and corrected at each phase; one subagent per task; branch fix/cedric-osv-latest-version
+Result     : exploration test committed red, then green after the fix in osv.ts only; properties P1-P8 green; online: axios and express have no OSV advisory, lodash@4.17.20 still reports GHSA-29mw-wpgm-hmr9
+Measure    : ~1h30, 1 stale test found by PBT, task 12 skipped (6/8 providers cannot take a fake fetch), 44.11 credits
+Surprise   : PBT caught the old Property 11 test assuming one fetch call; Kiro added Object.hasOwn on dist-tags without being asked
+Proof      : docs/preuves/2026-12-01-cedric-osv-before-axios.png, docs/preuves/2026-12-01-cedric-osv-after.png
+
+## 2026-12-02 · Cédric · [spec | hook | PBT | IDE/CLI]
+Goal       : phantom-gate PreToolUse hook that blocks ghost or unsafe installs (#64, PR #71)
+In Kiro    : Quick Spec .kiro/specs/phantom-gate/ (reviewed twice); properties G1-G5; .kiro/hooks/phantom-gate.json (live enabled, demo disabled); branch feat/cedric-phantom-gate
+Result     : blocked in the IDE (demo, then live with a real npm 404) and in the Kiro CLI; 70 tests green; jscodeshift suggestion waits for the S3 Judge
+Measure    : ~2h over two blocks, 3 IDE attempts before a valid block, 1 missing fixture (copied from S3), 44.03 credits
+Surprise   : the agent refused the install on its own (steering), so the hook never ran; react-codeshift is now registered on npm (real slopsquatting), live minimal Judge says ALLOW
+Proof      : docs/preuves/2026-12-02-cedric-gate-blocks-ghost-ide.png, docs/preuves/2026-12-02-cedric-gate-blocks-ghost-cli.png

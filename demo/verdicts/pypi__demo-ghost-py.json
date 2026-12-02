@@ -1,0 +1,43 @@
+{
+  "contractVersion": "1.0.0",
+  "package": {
+    "ecosystem": "pypi",
+    "name": "demo-ghost-py",
+    "normalizedName": "demo-ghost-py",
+    "source": "web"
+  },
+  "action": "BLOCK",
+  "diagnosis": "GHOST",
+  "headline": "Ghost detected: this package does not exist on pypi.",
+  "reasons": [
+    "demo-ghost-py does not exist on pypi."
+  ],
+  "signals": [
+    {
+      "id": "registry.not_found",
+      "organ": "registry",
+      "strength": "decisive",
+      "summary": "demo-ghost-py does not exist on pypi.",
+      "evidence": [
+        {
+          "label": "registry status",
+          "value": "404 not found",
+          "source": "fixtures:registry/pypi__demo-ghost-py.json",
+          "observedAt": "2026-11-30T00:00:00.000Z"
+        }
+      ]
+    }
+  ],
+  "seams": [
+    {
+      "organ": "registry",
+      "worlds": [
+        "AI agent commands",
+        "package registries"
+      ]
+    }
+  ],
+  "policyVersion": "0.3.0",
+  "checkedAt": "2026-11-30T00:00:00.000Z",
+  "demo": true
+}
