@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import fc from 'fast-check';
 import { buildRef } from '../src/buildRef.js';
-import { parseManifest, inferKind, type ManifestKind } from '../src/parseManifest.js';
+import { parseManifest, inferKind, type ManifestKind } from '@phantom/core';
 
 describe('buildRef', () => {
   it('normalizes with the core function and sets source mcp', () => {

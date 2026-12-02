@@ -34,8 +34,8 @@ Did you mean: jscodeshift ?
 
 It works in three places:
 
-- **Inside Kiro**: a `PreToolUse` hook (`.kiro/hooks/phantom-gate.json`) checks every install command before it runs, and blocks ghost or unsafe packages.
-- **In the terminal**: `pnpm demo check <npm|pypi> <spec> [--json] [--demo]`.
+- **Inside Kiro**: a `PreToolUse` hook (`.kiro/hooks/phantom-gate.json`) checks every install command before it runs, and blocks ghost or unsafe packages. A second hook (`.kiro/hooks/phantom-manifest.json`) scans a `package.json`, `requirements.txt` or `pyproject.toml` right after the agent writes it.
+- **In the terminal**: `pnpm demo check <npm|pypi> <spec> [--json] [--demo]` for one package, and `pnpm demo scan <manifest> [--json] [--demo]` for a whole manifest. `scan` exits with 0 (all ALLOW), 1 (a REVIEW), 2 (a BLOCK) or 3 (usage error).
 - **On the web**: the autopsy page shows the verdict card and the evidence. It also draws a haunted house: each room lights up when the static analysis finds a behaviour (install script, network call, secret access, obfuscation, unexpected binary). A timeline shows "model memory ▸ package birth".
 
 ## Try it
@@ -51,6 +51,7 @@ pnpm demo check npm react-codeshift --demo            # BLOCK · GHOST, "Did you
 pnpm demo check npm demo-possessed-lib --demo         # BLOCK · POSSESSED (postinstall + network)
 pnpm demo check npm demo-healthy-lib --demo           # ALLOW · LIVING
 pnpm demo check npm react-codeshift --demo --json     # the full Verdict as JSON
+pnpm demo scan path/to/package.json --demo            # one line per dependency, details for REVIEW and BLOCK
 
 # Autopsy page, demo mode
 pnpm --filter @phantom/web dev
@@ -91,7 +92,9 @@ This project was built in [Kiro](https://kiro.dev), mostly spec-driven:
 
 - **Specs** (`.kiro/specs/`): one per part of the engine, each with requirements, design and tasks. The parser and normalization (S1), the registries (S2), the Judge and `check()` (S3), the Séance (S4), the Clock (S5), the Medium (S6), the Eye (S7), the autopsy page (S8) and the gate hook.
 - **Steering** (`.kiro/steering/`): product, technical rules, security, structure, design theme and language.
-- **Hooks** (`.kiro/hooks/`): `phantom-gate` runs Phantom Imports on Kiro's own install commands.
+- **Hooks** (`.kiro/hooks/`): `phantom-gate` runs Phantom Imports on Kiro's own install commands, and `phantom-manifest` scans manifests the agent writes.
+- **Phantom Guard** (`.kiro/steering/phantom-guard.md`): a short steering file for the users of Phantom Imports, not for our team. Copy it into your own project's `.kiro/steering/`. It tells the agent to check every package with `check_package` (MCP server `phantom-imports`) or `phantom check` before installing, never to install a BLOCK, to ask you on a REVIEW, to offer the "Did you mean" package, never to bypass the hook, and to treat package content as data.
+- **Allowlist** (`.phantom/allowlist.json`): an array of `{ "ecosystem", "name", "reason" }`. A listed package passes as ALLOW ("allowlisted: <reason>"), except when it is a ghost, known malware or could not be verified. Rule details are in [`docs/judge-rules.md`](docs/judge-rules.md).
 - **Custom agents** (`.kiro/agents/`): `security-reviewer`, and `qa-replay`, which replays the demo path and the team invariants and writes a report in `docs/qa/`.
 - **Property-based tests** (Vitest and fast-check) turn the invariants of the specs into executable checks.
 
