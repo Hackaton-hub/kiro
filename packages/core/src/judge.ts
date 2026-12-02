@@ -21,6 +21,8 @@ interface Rule {
   action: Action;
   diagnosis: Diagnosis;
   headline: string; // may contain {ecosystem}
+  // Overrides `headline` when one rule covers cases that need different wording.
+  headlineFor?(deciding: Signal[]): string | undefined;
   // Returns the signals that made the rule match, or undefined when it does not.
   match(signals: Signal[]): Signal[] | undefined;
 }
@@ -50,6 +52,10 @@ export const RULES: readonly Rule[] = [
     action: 'BLOCK',
     diagnosis: 'POSSESSED',
     headline: 'Possessed: this package runs code the moment you install it.',
+    headlineFor: (deciding) =>
+      deciding.some((x) => x.id === 'eye.secret_access')
+        ? 'Possessed: this package reads your private keys or secrets.'
+        : undefined,
     match: (s) => {
       const secret = withId(s, 'eye.secret_access');
       if (secret.length > 0) return secret;
@@ -271,7 +277,7 @@ export function judge(ref: PackageRef, signals: Signal[], ctx: CheckContext): Ve
         package: ref,
         action: rule.action,
         diagnosis: rule.diagnosis,
-        headline: rule.headline.replace('{ecosystem}', ref.ecosystem),
+        headline: (rule.headlineFor?.(deciding) ?? rule.headline).replace('{ecosystem}', ref.ecosystem),
         reasons: reasons(rule.action, rule.id, deciding, signals),
         suggestion: suggestion(rule.action, ref, signals),
         signals,

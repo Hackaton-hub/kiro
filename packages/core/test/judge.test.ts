@@ -145,6 +145,25 @@ describe('judge rule table (policy 0.3.0)', () => {
     expect(v.headline).toBe('Ghost detected: this package does not exist on pypi.');
   });
 
+  describe('rule 3 headline depends on the matching signals', () => {
+    const SECRET = 'Possessed: this package reads your private keys or secrets.';
+    const SCRIPT = 'Possessed: this package runs code the moment you install it.';
+    it.each<[string, Signal[], string]>([
+      ['secret access alone', [mk('eye.secret_access', 'eye')], SECRET],
+      ['install script + network', [mk('eye.install_script', 'eye'), mk('eye.network', 'eye')], SCRIPT],
+      [
+        'all three',
+        [mk('eye.install_script', 'eye'), mk('eye.network', 'eye'), mk('eye.secret_access', 'eye')],
+        SECRET,
+      ],
+    ])('%s', (_name, signals, headline) => {
+      const v = judge(ref, signals, ctx);
+      expect(v.headline).toBe(headline);
+      expect(v.action).toBe('BLOCK');
+      expect(v.diagnosis).toBe('POSSESSED');
+    });
+  });
+
   it('does not let medium.incoherent alone create a BLOCK or an ALLOW', () => {
     const v = judge(ref, [mk('medium.incoherent', 'medium', 'weak')], ctx);
     expect(v.action).toBe('ALLOW');
