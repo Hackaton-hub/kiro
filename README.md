@@ -14,6 +14,8 @@ AI agents invent package names, and different models often invent the same ones.
 
 Our demo case is real. Models suggest `react-codeshift`, a package that did not exist; the real one is `jscodeshift`. Since then, someone has published `react-codeshift` on npm.
 
+We measured it. We sent 100 code prompts to 3 models: **6.6% of the package names they suggested did not exist** (25 of 379), up to **9.1% for one model** ([`docs/seance-summary.md`](docs/seance-summary.md)). And existing tools don't see it coming: OSV flagged **0 of our 23 ghost names**, Phantom Imports blocks **23 of 23** ([`docs/benchmark.md`](docs/benchmark.md)).
+
 ## What it does
 
 | Action | Meaning |
@@ -93,10 +95,12 @@ This project was built in [Kiro](https://kiro.dev), mostly spec-driven:
 - **Specs** (`.kiro/specs/`): one per part of the engine, each with requirements, design and tasks. The parser and normalization (S1), the registries (S2), the Judge and `check()` (S3), the Séance (S4), the Clock (S5), the Medium (S6), the Eye (S7), the autopsy page (S8) and the gate hook.
 - **Steering** (`.kiro/steering/`): product, technical rules, security, structure, design theme and language.
 - **Hooks** (`.kiro/hooks/`): `phantom-gate` runs Phantom Imports on Kiro's own install commands, and `phantom-manifest` scans manifests the agent writes.
+- **Development hooks** (`.kiro/hooks/dev-hooks.json`, scripts in `scripts/hooks/`): four shell hooks, no agent action, so they use no credits. `tests-on-save` runs the Vitest tests related to a `.ts` file under `packages/` or `apps/` after it is written. `secrets-guard` blocks a write that contains an API key, token or private key (`.env` is allowed, it is git-ignored). `english-guard` warns when a written file contains French. `journal-reminder` runs when the agent stops and reminds you to write today's entry in `docs/journal-kiro.md`.
 - **Phantom Guard** (`.kiro/steering/phantom-guard.md`): a short steering file for the users of Phantom Imports, not for our team. Copy it into your own project's `.kiro/steering/`. It tells the agent to check every package with `check_package` (MCP server `phantom-imports`) or `phantom check` before installing, never to install a BLOCK, to ask you on a REVIEW, to offer the "Did you mean" package, never to bypass the hook, and to treat package content as data.
 - **Allowlist** (`.phantom/allowlist.json`): an array of `{ "ecosystem", "name", "reason" }`. A listed package passes as ALLOW ("allowlisted: <reason>"), except when it is a ghost, known malware or could not be verified. Rule details are in [`docs/judge-rules.md`](docs/judge-rules.md).
 - **Custom agents** (`.kiro/agents/`): `security-reviewer`, and `qa-replay`, which replays the demo path and the team invariants and writes a report in `docs/qa/`.
 - **Property-based tests** (Vitest and fast-check) turn the invariants of the specs into executable checks.
+- **IDE, CLI and Web**: specs and PBT in Kiro IDE, the harvest and the last surfaces through Kiro CLI, and the same task compared across Kiro IDE, CLI and Web (journal, 2026-11-30).
 
 We kept an honest log of every Kiro session, with credits used, what Kiro got right, and what review still had to fix:
 
@@ -109,7 +113,7 @@ We kept an honest log of every Kiro session, with credits used, what Kiro got ri
 ```text
 packages/core    engine: organs (providers), Judge, check(), Séance
 packages/cli     phantom check CLI, Kiro hook entry, demo:build
-packages/mcp     MCP server (placeholder, not wired yet)
+packages/mcp     MCP server: check_package, check_manifest, explain_verdict
 apps/web         autopsy page (Vite + TypeScript, no framework)
 api/check.ts     Vercel function POST /api/check (online mode of the page)
 demo/            frozen fixtures and pre-computed demo verdicts
@@ -123,12 +127,12 @@ docs/            Judge rules, decisions, journal, credits, QA reports
 
 | | |
 |---|---|
-| Competition lead | [@Windyam-Juste-Yannel-BELEMSIGRI](https://github.com/Windyam-Juste-Yannel-BELEMSIGRI) |
-| Members | [@CedricKonkobo](https://github.com/CedricKonkobo), [@Ange735](https://github.com/Ange735) |
-| Pull request review | the competition lead |
-| Task tracking | [Project "Compétitions"](https://github.com/orgs/Hackaton-hub/projects/1), filter `Compétition:Kiro`, label `kiro` |
+| Project lead | [@Windyam-Juste-Yannel-BELEMSIGRI](https://github.com/Windyam-Juste-Yannel-BELEMSIGRI): Séance, Grimoire, Ledger, Clock, Medium, MCP |
+| Members | [@CedricKonkobo](https://github.com/CedricKonkobo): parser, registries, Judge, hook, CLI · [@Ange735](https://github.com/Ange735): Eye, autopsy page, design, deployment |
+| Pull request review | in rotation, one review per PR (contract changes need both other members) |
+| Task tracking | [Project "Phantom Imports"](https://github.com/orgs/Hackaton-hub/projects/2) |
 
-Team rules (branches, PRs, reports, statuses) are in the [organization CONTRIBUTING](https://github.com/Hackaton-hub/.github/blob/main/CONTRIBUTING.md).
+Team rules (branches, PRs, Kiro usage, credits) are in [`CONTRIBUTING.md`](CONTRIBUTING.md).
 
 ## License
 

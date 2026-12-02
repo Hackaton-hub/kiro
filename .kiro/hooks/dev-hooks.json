@@ -1,0 +1,52 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "tests-on-save",
+      "trigger": "PostToolUse",
+      "matcher": "write",
+      "action": {
+        "type": "command",
+        "command": "node --import tsx scripts/hooks/tests-on-save.ts"
+      },
+      "description": "Dev hook: runs the Vitest tests related to a .ts file under packages/ or apps/ right after it is written",
+      "timeout": 120,
+      "enabled": true
+    },
+    {
+      "name": "secrets-guard",
+      "trigger": "PreToolUse",
+      "matcher": "write",
+      "action": {
+        "type": "command",
+        "command": "node --import tsx scripts/hooks/secrets-guard.ts"
+      },
+      "description": "Dev hook: blocks a write whose content looks like an API key, token or private key (.env is allowed)",
+      "timeout": 10,
+      "enabled": true
+    },
+    {
+      "name": "english-guard",
+      "trigger": "PostToolUse",
+      "matcher": "write",
+      "action": {
+        "type": "command",
+        "command": "node --import tsx scripts/hooks/english-guard.ts"
+      },
+      "description": "Dev hook: warns when a code or doc file written in the repo contains French (never blocks)",
+      "timeout": 10,
+      "enabled": true
+    },
+    {
+      "name": "journal-reminder",
+      "trigger": "Stop",
+      "action": {
+        "type": "command",
+        "command": "node --import tsx scripts/hooks/journal-reminder.ts"
+      },
+      "description": "Dev hook: reminds to write today's entry in docs/journal-kiro.md when the agent stops (never blocks)",
+      "timeout": 10,
+      "enabled": true
+    }
+  ]
+}
