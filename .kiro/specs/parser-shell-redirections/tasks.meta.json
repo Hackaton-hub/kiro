@@ -1,0 +1,33 @@
+{
+  "pbtResults": {
+    "1. Write bug condition exploration test (on the UNFIXED parser, it must FAIL)": {
+      "status": "unexpected_pass",
+      "failingExample": "Design Property 2 fails, but not because of swallowing. Shrunk counterexample: {\"ecosystem\":\"pypi\",\"command\":\"0<&- pip install >&0 a\",\"word\":\"a\"} (Shrunk 24 times). Manual probes: \"pip install >&0 a\" -> [\"a\"]; \"0<&- pip install a\" -> []. The failure comes from the optional second duplication placed before the command, which hides the whole install. With d immediately before w, the unfixed parser never drops w (tested 2>&1, >&2, *>&1, 0<&3, 3<&- with npm i / pip install / npm i lodash). The \"d swallows w\" condition of bugfix.md 2.8 is not reproduced.",
+      "lastRunTimestamp": 1796223001320
+    }
+  },
+  "executionHistory": {
+    "1. Write bug condition exploration test (on the UNFIXED parser, it must FAIL)": [
+      {
+        "executionId": "59ee80fc-036c-4434-a593-fc15f81a1b5b",
+        "chatSessionId": "sess_d7991236-3f1a-4884-8777-ac0781da634f",
+        "timestamp": 1796221676964
+      },
+      {
+        "executionId": "59ee80fc-036c-4434-a593-fc15f81a1b5b",
+        "chatSessionId": "sess_d7991236-3f1a-4884-8777-ac0781da634f",
+        "timestamp": 1796222387714
+      },
+      {
+        "executionId": "a593921f-8c65-44be-bebe-3a3a46823cdb",
+        "chatSessionId": "sess_d7991236-3f1a-4884-8777-ac0781da634f",
+        "timestamp": 1796222911847
+      },
+      {
+        "executionId": "a593921f-8c65-44be-bebe-3a3a46823cdb",
+        "chatSessionId": "sess_d7991236-3f1a-4884-8777-ac0781da634f",
+        "timestamp": 1796223055235
+      }
+    ]
+  }
+}

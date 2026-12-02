@@ -16,7 +16,7 @@
 
 ## Tasks
 
-- [ ] 1. Write bug condition exploration test (on the UNFIXED parser, it must FAIL)
+- [x] 1. Write bug condition exploration test (on the UNFIXED parser, it must FAIL)
   - **Property 1: Bug Condition** - Redirections and lone `&` are read as packages
   - **CRITICAL**: This test MUST FAIL on unfixed code. Failure confirms the bug exists.
   - **DO NOT modify `packages/core/src/parser.ts` in this task.** Do not fix the test or the code when it fails.
@@ -80,10 +80,11 @@
     - Design Property 5 (totality): `fc.stringOf(fc.constantFrom(">", "<", "&", "*", "2", "1", "-", " ", "\"", "'", ";", "|", "a", "npm i "))` and non-string values return an array and never throw.
     - Design Property 3, second arm: `A + " \\& " + B` is a single segment and equals the legacy oracle.
     - Design Property 7, second and third arms: `echo \>`, `echo >>`, `echo >&`, `echo <>` joined with `|` and an install command still split at the `|` and find the install. Generator draws `\>` and `\\\>` as escaped (never a redirection).
+    - Design Property 2, second arm (non-regression guard for 2.8): command = install segment words + `d` + immediately `w`, with no other duplication (`d` in `N>&M`, `>&M`, `*>&M`, `N<&M`, `N<&-`, N and M from `fc.nat(99)`, both ecosystems, `NUM_RUNS = 100`). Assert `w` is in the parsed names. It passes on the unfixed parser and must still pass after the fix. It is a separate `it` (tagged "Design Property 2") and its generator is a new arbitrary; the Task 1 `duplicationCase` is not edited.
   - Run `pnpm exec vitest run packages/core/test/parser.redirections.test.ts -t "<preservation describe name>"` and the property file one property at a time with `-t "Design Property N"`, on UNFIXED code.
   - **EXPECTED OUTCOME**: all task 2 tests PASS on unfixed code. If one fails, STOP, show the raw output, and wait for the user.
   - Confirm `git diff --stat` shows no change in `packages/core/src/parser.ts` or in any existing test file.
-  - _Requirements: 3.1, 3.2, 3.3, 3.4, 3.5, 3.6, 3.8, 4.1, 4.2, 4.3, 4.4, 4.5, 4.6, 4.7, 4.8, 4.9, 4.10, 4.11_
+  - _Requirements: 2.8, 3.1, 3.2, 3.3, 3.4, 3.5, 3.6, 3.8, 4.1, 4.2, 4.3, 4.4, 4.5, 4.6, 4.7, 4.8, 4.9, 4.10, 4.11_
 
 - [ ] 3. Fix for shell redirections and lone `&` read as packages
 
@@ -131,7 +132,7 @@
     - _Requirements: 1.9, 2.1, 2.2, 2.3, 2.4, 2.6, 2.7_
 
   - [ ] 3.6 Run Design Property 2 (duplication never swallows the next word) alone
-    - `... -t "Design Property 2"`. Same rules as 3.5.
+    - `... -t "Design Property 2"`. Same rules as 3.5. Both arms of Design Property 2 run: the task 1 bug-condition arm and the task 2 non-regression guard.
     - _Requirements: 2.3, 2.8_
 
   - [ ] 3.7 Run Design Property 3 (`&` separates two commands, all arms) alone
