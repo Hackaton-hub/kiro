@@ -1,4 +1,6 @@
 import { readFile } from 'node:fs/promises';
+import { basename } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import type { CheckContext, PackageRef, Signal, SignalProvider } from '../types.js';
 import { fixturePath } from '../seance/existenceChecker.js';
 
@@ -9,7 +11,13 @@ export interface CutoffRow {
   source: string; // https URL on an official provider domain
 }
 
-export const DEFAULT_CLOCK_DATA_PATH = 'data/clock.json';
+// Resolved from this file, not from the working directory: `pnpm demo` and
+// `pnpm demo:build` run inside packages/cli, where a relative "data/clock.json"
+// does not exist and the Clock went silent. Same 4-level path as the Grimoire
+// file, so it also holds inside the Vercel engine bundle.
+export const DEFAULT_CLOCK_DATA_PATH = fileURLToPath(
+  new URL('../../../../data/clock.json', import.meta.url),
+);
 
 const CUTOFF_PATTERN = /^(\d{4})-(0[1-9]|1[0-2])$/;
 
@@ -75,9 +83,11 @@ export function buildSignal(
   const observedAt = ctx.now.toISOString();
   const createdIso = created.toISOString();
   const day = createdIso.slice(0, 10);
+  // Same form as the Registry provider ("fixtures:registry/<file>"): never the absolute
+  // fixture path, which would leak the local home folder into committed demo verdicts.
   const registrySource =
     ctx.fixturesDir !== undefined
-      ? fixturePath(ctx.fixturesDir, ref.ecosystem, ref.normalizedName)
+      ? `fixtures:registry/${basename(fixturePath(ctx.fixturesDir, ref.ecosystem, ref.normalizedName))}`
       : `registry:${ref.ecosystem}/${ref.normalizedName}`;
   return {
     id: 'clock.born_after_cutoff',

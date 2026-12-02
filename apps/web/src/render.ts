@@ -20,7 +20,7 @@ export interface Handlers {
   onRetry(): void;
 }
 
-export const EXAMPLES = ["demo-healthy-lib", "demo-ghost-lib", "demo-possessed-lib"] as const;
+export const EXAMPLES = ["demo-healthy-lib", "react-codeshift", "demo-possessed-lib"] as const;
 
 // Every text goes through textContent so verdict strings can never inject markup.
 function el<K extends keyof HTMLElementTagNameMap>(

@@ -102,15 +102,15 @@ describe("page wiring (3.5)", () => {
     vi.resetModules();
   });
 
-  it("clicking the suggestion loads the healthy verdict", async () => {
+  it("clicking the suggestion loads the suggested healthy verdict", async () => {
     const root = mount();
     await import("../src/main");
     const ghost = [...root.querySelectorAll(".examples button")].find(
-      (b) => b.textContent === "demo-ghost-lib",
+      (b) => b.textContent === "react-codeshift",
     ) as HTMLButtonElement;
     ghost.click();
     const suggestion = root.querySelector(".suggestion") as HTMLButtonElement;
-    expect(suggestion.textContent).toBe("Did you mean demo-healthy-lib?");
+    expect(suggestion.textContent).toBe("Did you mean jscodeshift?");
     suggestion.click();
     expect(root.querySelector(".badge")?.textContent).toBe("✓ ALLOW");
     expect(root.querySelector(".tag")?.textContent).toBe("LIVING");

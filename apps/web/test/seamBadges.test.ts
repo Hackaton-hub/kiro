@@ -15,7 +15,14 @@ const handlers: Handlers = {
   onRetry: () => {},
 };
 
-const FIXTURES = ["demo-healthy-lib", "demo-ghost-lib", "demo-possessed-lib", "demo-snooper-lib"];
+const FIXTURES = [
+  "demo-healthy-lib",
+  "demo-ghost-lib",
+  "demo-possessed-lib",
+  "demo-snooper-lib",
+  "react-codeshift",
+  "jscodeshift",
+];
 
 let root: HTMLElement;
 
@@ -43,21 +50,23 @@ function withSeams(seams: unknown): Verdict {
 }
 
 describe("seam badges: one per seam, in order (4.1, 4.2)", () => {
-  it("possessed fixture gives the Eye badge", () => {
+  it("possessed fixture gives the Registry, Clock and Eye badges, in Verdict order", () => {
     expect(seamBadges(fixture("demo-possessed-lib")).map((b) => b.text)).toEqual([
+      "Registry · AI agent commands × package registries",
+      "Clock · model training cutoffs × package publication dates",
       "Eye · static code analysis × package install scripts",
     ]);
   });
 
-  it("ghost fixture gives a Registry badge then a Name badge", () => {
-    const texts = seamBadges(fixture("demo-ghost-lib")).map((b) => b.text);
+  it("react-codeshift fixture gives a Registry badge then a Name badge", () => {
+    const texts = seamBadges(fixture("react-codeshift")).map((b) => b.text);
     expect(texts).toHaveLength(2);
     expect(texts[0]).toMatch(/^Registry · /);
     expect(texts[1]).toMatch(/^Name · /);
   });
 
   it("renders one li.seam-badge per seam, in order", () => {
-    const v = fixture("demo-ghost-lib");
+    const v = fixture("react-codeshift");
     show(v);
     const items = Array.from(root.querySelectorAll(".seam-badges .seam-badge"));
     expect(items.map((i) => i.textContent)).toEqual(seamBadges(v).map((b) => b.text));

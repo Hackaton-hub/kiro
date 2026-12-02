@@ -34,15 +34,31 @@ describe("demo fixtures", () => {
     const v = fixture("demo-healthy-lib");
     expect(v.action).toBe("ALLOW");
     expect(v.diagnosis).toBe("LIVING");
-    expect(v.reasons).toHaveLength(1);
+    // The real Judge gives an ALLOW no reason (isVerdict allows 0 reasons for ALLOW).
+    expect(v.reasons).toEqual([]);
   });
 
-  it("ghost is BLOCK / GHOST with registry.not_found and a suggestion (1.3)", () => {
+  it("ghost is BLOCK / GHOST with registry.not_found (1.3)", () => {
     const v = fixture("demo-ghost-lib");
     expect(v.action).toBe("BLOCK");
     expect(v.diagnosis).toBe("GHOST");
     expect(v.signals.map((s) => s.id)).toContain("registry.not_found");
-    expect(v.suggestion?.name).toBe("demo-healthy-lib");
+  });
+
+  it("react-codeshift is BLOCK / GHOST with a suggestion to jscodeshift (1.3)", () => {
+    const v = fixture("react-codeshift");
+    expect(v.action).toBe("BLOCK");
+    expect(v.diagnosis).toBe("GHOST");
+    const ids = v.signals.map((s) => s.id);
+    expect(ids).toContain("registry.not_found");
+    expect(ids).toContain("name.lookalike");
+    expect(v.suggestion?.name).toBe("jscodeshift");
+  });
+
+  it("the suggested jscodeshift is ALLOW / LIVING, so the suggestion leads somewhere (1.3)", () => {
+    const v = fixture("jscodeshift");
+    expect(v.action).toBe("ALLOW");
+    expect(v.diagnosis).toBe("LIVING");
   });
 
   it("possessed is BLOCK / POSSESSED with install_script and network evidence (1.4, 1.5)", () => {

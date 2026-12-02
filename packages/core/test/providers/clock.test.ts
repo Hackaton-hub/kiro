@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { clockProvider, clockProviderFactory } from '../../src/providers/clock.js';
+import { clockProvider, clockProviderFactory, DEFAULT_CLOCK_DATA_PATH } from '../../src/providers/clock.js';
 import type { CheckContext, PackageRef } from '../../src/types.js';
 
 const repoRoot = fileURLToPath(new URL('../../../../', import.meta.url));
@@ -64,6 +64,15 @@ describe('clockProvider', () => {
     expect(s?.evidence[0]?.source).toBe(
       'https://models.example.invalid/demo-model-late/cutoff',
     );
+  });
+
+  // Regression: the "first published" source used to be the absolute fixture path,
+  // which leaked the local home folder into the committed demo verdicts.
+  it('cites the registry fixture by file name, never by absolute path', async () => {
+    const [s] = await provider().collect(ref('demo-clock-new'), ctx);
+    const published = s?.evidence.find((e) => e.label === 'first published');
+    expect(published?.source).toBe('fixtures:registry/npm__demo-clock-new.json');
+    expect(published?.source).not.toContain(fixturesDir);
   });
 
   it('returns [] for a package created before the cutoff', async () => {
@@ -194,5 +203,16 @@ describe('data/clock.json', () => {
       expect(row['cutoff']).toMatch(/^\d{4}-(0[1-9]|1[0-2])$/);
       expect(row['source']).toMatch(/^https:\/\//);
     }
+  });
+});
+
+// Regression: the default path used to be the relative "data/clock.json", so the Clock
+// went silent whenever the working directory was not the repository root (pnpm demo,
+// pnpm demo:build and the hook all run inside packages/cli).
+describe('DEFAULT_CLOCK_DATA_PATH', () => {
+  it('is absolute and points at data/clock.json at the repository root', async () => {
+    expect(DEFAULT_CLOCK_DATA_PATH).toBe(join(repoRoot, 'data', 'clock.json'));
+    const raw: unknown = JSON.parse(await readFile(DEFAULT_CLOCK_DATA_PATH, 'utf8'));
+    expect(Array.isArray(raw)).toBe(true);
   });
 });

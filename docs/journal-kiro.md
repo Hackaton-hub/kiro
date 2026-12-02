@@ -808,3 +808,40 @@ Result     : blocked in the IDE (demo, then live with a real npm 404) and in the
 Measure    : ~2h over two blocks, 3 IDE attempts before a valid block, 1 missing fixture (copied from S3), 44.03 credits
 Surprise   : the agent refused the install on its own (steering), so the hook never ran; react-codeshift is now registered on npm (real slopsquatting), live minimal Judge says ALLOW
 Proof      : docs/preuves/2026-12-02-cedric-gate-blocks-ghost-ide.png, docs/preuves/2026-12-02-cedric-gate-blocks-ghost-cli.png
+
+## 2026-12-02 · Ange · [fix · PBT]
+Goal       : Regenerate the 4 S8 demo verdicts with the real engine (pnpm demo:build),
+             as Cédric asked, and adapt the page tests to the engine output.
+In Kiro    : Nothing new in Kiro. Done by hand with the existing specs; the S8
+             requirements (1, 12 and the Example_Button glossary entry) were
+             updated by hand to match.
+             PR: [S8] fix: real demo verdicts, Clock data path and fixture sources
+Result     : Two engine bugs found while regenerating, both fixed with
+             regression tests that fail without the fix (mutation checked):
+             1) The Clock read "data/clock.json" relative to the working
+             directory. pnpm demo, pnpm demo:build and the hook run inside
+             packages/cli, so the Clock was silent there: demo-clock-new and
+             demo-squatted-lib were REVIEW instead of BLOCK, and the possessed
+             verdict lost the evidence of its timeline. The path is now resolved
+             from clock.ts, 4 levels up like the Grimoire file, so it also holds in
+             the Vercel engine bundle.
+             2) Once the Clock spoke again, its "first published" source was the
+             absolute fixture path, which would have put a home folder in the
+             committed verdicts. It now cites "fixtures:registry/<file>", like the
+             Registry provider, and a test scans every committed verdict for
+             absolute paths.
+             Demo: with the real Name organ, demo-ghost-lib has no "Did you mean"
+             any more. The ghost example button is now react-codeshift (the video
+             case), and a healthy jscodeshift fixture makes its suggestion lead to
+             an ALLOW verdict. 14 page tests adapted: same actions and diagnoses,
+             evidence and badges as the engine writes them. Property 1 now reads
+             the demo names from demo/verdicts, so every reachable name is covered.
+Measure    : 0 Kiro credits (by hand) · 16 verdicts regenerated · 2 engine bugs ·
+             927 tests
+Surprise   : 1) A silent failure hid a second bug: the Clock never wrote its
+             absolute path into the committed verdicts only because it never ran.
+             2) The bug only showed with Cédric's agreement test style: compare the
+             same engine run from two working directories.
+Proof      : packages/cli/test/demoBuild.test.ts (demo:build from packages/cli,
+             no absolute path in committed verdicts)
+             packages/core/test/providers/clock.test.ts (DEFAULT_CLOCK_DATA_PATH)

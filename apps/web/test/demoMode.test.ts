@@ -3,7 +3,11 @@ import { normalize } from "@phantom/core/normalize";
 import fc from "fast-check";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-const DEMO_NAMES = ["demo-healthy-lib", "demo-ghost-lib", "demo-possessed-lib", "demo-snooper-lib"];
+// Every npm demo verdict is reachable by typing its name, so the oracle reads the folder.
+// import.meta.glob, like demoStore.ts: it works in every test environment.
+const DEMO_NAMES = Object.keys(import.meta.glob("../../../demo/verdicts/npm__*.json"))
+  .map((path) => /npm__(.+)\.json$/.exec(path)?.[1])
+  .filter((name): name is string => name !== undefined);
 
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -37,7 +41,7 @@ describe("Property 1: Demo mode never calls fetch", () => {
     const typedDemoName = fc
       .tuple(
         fc.constantFrom(...DEMO_NAMES),
-        fc.array(fc.boolean(), { minLength: 20, maxLength: 20 }),
+        fc.array(fc.boolean(), { minLength: 40, maxLength: 40 }),
         fc.stringOf(fc.constant(" "), { maxLength: 3 }),
         fc.stringOf(fc.constant(" "), { maxLength: 3 }),
       )
@@ -50,7 +54,8 @@ describe("Property 1: Demo mode never calls fetch", () => {
         submit(value);
         const status = root.querySelector('[role="status"]')?.textContent ?? "";
         expect(status).not.toContain("No demo autopsy for this package");
-        expect(root.querySelector(".seam-badges")).not.toBeNull();
+        // The found path renders the card (badges only exist when the Verdict has seams).
+        expect(root.querySelector(".card")).not.toBeNull();
       }),
       { numRuns: 100 },
     );
