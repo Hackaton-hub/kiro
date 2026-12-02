@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { CONTRACT_VERSION } from '@phantom/core';
 import type { Action, CheckContext, Diagnosis, PackageRef, Verdict } from '@phantom/core';
@@ -188,5 +189,57 @@ describe('runGate: context', () => {
     expect(ctx.offline).toBe(false);
     expect(ctx.timeoutMs).toBe(DEFAULT_TIMEOUT_MS);
     expect(Math.abs(ctx.now.getTime() - before)).toBeLessThan(5000);
+  });
+});
+
+describe('source-text and import safety', () => {
+  const read = (name: string): string =>
+    readFileSync(new URL(`../src/${name}`, import.meta.url), 'utf8');
+  const gateSrc = read('gate.ts');
+  const hookSrc = read('hook.ts');
+  const indexSrc = read('index.ts');
+
+  it('gate.ts and hook.ts define no local contract types', () => {
+    for (const src of [gateSrc, hookSrc]) {
+      expect(src).not.toMatch(/interface\s+PackageRef\b/);
+      expect(src).not.toMatch(/interface\s+Verdict\b/);
+      expect(src).not.toMatch(/interface\s+CheckContext\b/);
+    }
+  });
+
+  it('index.ts no longer defines formatHookMessage', () => {
+    expect(indexSrc).not.toMatch(/function\s+formatHookMessage/);
+  });
+
+  it('hook.ts has no judge call and no provider imports', () => {
+    expect(hookSrc).not.toContain('judge(');
+    expect(hookSrc).not.toMatch(/from\s+['"][^'"]*providers?\//);
+    expect(hookSrc).not.toMatch(/Provider\b/);
+  });
+
+  it('gate.ts does not touch process stdio, env or exitCode', () => {
+    for (const token of ['process.stdin', 'process.stdout', 'process.stderr', 'process.env', 'process.exitCode']) {
+      expect(gateSrc).not.toContain(token);
+    }
+  });
+
+  it('gate.ts defines no demo date of its own', () => {
+    expect(gateSrc).toContain("from './demoBuild.js'");
+    expect(gateSrc).not.toMatch(/new Date\(\s*['"`\d]/);
+    expect(gateSrc).not.toMatch(/\d{4}-\d{2}-\d{2}/);
+  });
+
+  it('importing gate.ts and hook.ts reads no stdin and sets no exitCode', async () => {
+    const before = process.exitCode;
+    const stdinSpy = vi.spyOn(process.stdin, 'on');
+    const readSpy = vi.spyOn(process.stdin, 'read');
+    vi.resetModules();
+    await import('../src/gate.js');
+    await import('../src/hook.js');
+    expect(stdinSpy).not.toHaveBeenCalled();
+    expect(readSpy).not.toHaveBeenCalled();
+    expect(process.exitCode).toBe(before);
+    stdinSpy.mockRestore();
+    readSpy.mockRestore();
   });
 });

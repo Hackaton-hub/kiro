@@ -155,6 +155,49 @@
         "chatSessionId": "sess_92ec31be-7f14-446f-ad47-4ee5a50a6aa6",
         "timestamp": 1796168883899
       }
+    ],
+    "4.1 Create hook.ts": [
+      {
+        "executionId": "8e3f0196-7466-49e8-ba7c-1d890761c8e8",
+        "chatSessionId": "sess_92ec31be-7f14-446f-ad47-4ee5a50a6aa6",
+        "timestamp": 1796168958794
+      },
+      {
+        "executionId": "8e3f0196-7466-49e8-ba7c-1d890761c8e8",
+        "chatSessionId": "sess_92ec31be-7f14-446f-ad47-4ee5a50a6aa6",
+        "timestamp": 1796169034483
+      }
+    ],
+    "4.2 Write integration tests for hook.ts": [
+      {
+        "executionId": "8e3f0196-7466-49e8-ba7c-1d890761c8e8",
+        "chatSessionId": "sess_92ec31be-7f14-446f-ad47-4ee5a50a6aa6",
+        "timestamp": 1796169037386
+      },
+      {
+        "executionId": "1befd919-4895-41a0-8417-abe47d3ee50f",
+        "chatSessionId": "sess_92ec31be-7f14-446f-ad47-4ee5a50a6aa6",
+        "timestamp": 1796169991609
+      }
+    ],
+    "4.3 Write source-text and import-safety tests": [
+      {
+        "executionId": "1befd919-4895-41a0-8417-abe47d3ee50f",
+        "chatSessionId": "sess_92ec31be-7f14-446f-ad47-4ee5a50a6aa6",
+        "timestamp": 1796169991744
+      },
+      {
+        "executionId": "1befd919-4895-41a0-8417-abe47d3ee50f",
+        "chatSessionId": "sess_92ec31be-7f14-446f-ad47-4ee5a50a6aa6",
+        "timestamp": 1796170036715
+      }
+    ],
+    "4. Implement the hook.ts entry point": [
+      {
+        "executionId": "1befd919-4895-41a0-8417-abe47d3ee50f",
+        "chatSessionId": "sess_92ec31be-7f14-446f-ad47-4ee5a50a6aa6",
+        "timestamp": 1796170036803
+      }
     ]
   }
 }

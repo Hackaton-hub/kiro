@@ -13,3 +13,4 @@
 | 2026-11-30 | A bare PyPI version (2.31) counts as exact in isExactVersion; the parser never produces it | Cédric | Harmless, correct for OSV |
 | 2026-11-30 | medium.property.7 / .9 flaky in full runs on Windows (timeout, ENOTEMPTY); tracked by Juste, not blocking S3a | Cédric | Out of S3a scope |
 | 2026-12-01 | phantom-gate hook: REVIEW blocks (exit 2, asks human); unreadable input or failed check on an install blocks; non-shell/non-install passes; PHANTOM_DEMO=1 uses frozen demo data | Team (Cédric, Juste, Ange) | A gate that lets doubt through is not a gate; never ALLOW on error; reproducible demo video |
+| 2026-12-02 | Gate integration test asserts BLOCK + react-codeshift only; the "jscodeshift" suggestion assertion is added after the S3 Judge merge | Cédric | The suggestion is produced by the full Judge (S3, not merged yet); copying judge.ts would duplicate the S3 PR |

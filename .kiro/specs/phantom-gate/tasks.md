@@ -74,28 +74,28 @@ Off limits: `packages/core/src/types.ts`, `judge.ts`, `check.ts`, `parser.ts`, a
     - **Property 5: G5 - Totality, no throw, and no leakage**
     - **Validates: Requirements 2.4, 3.6, 5.5, 5.6, 5.7, 7.1, 8.5**
 
-- [ ] 4. Implement the hook.ts entry point
-  - [ ] 4.1 Create hook.ts
+- [x] 4. Implement the hook.ts entry point
+  - [x] 4.1 Create hook.ts
     - Create `packages/cli/src/hook.ts`: read stdin to its end as UTF-8, set `demo = process.env.PHANTOM_DEMO === '1'`, call `runGate(stdinText, { check, demo })` with `check` imported from `@phantom/core`, write `stderr` (plus a trailing newline) to process stderr only when non-empty, and set `process.exitCode`.
     - Guard `main()` with the `import.meta.url === pathToFileURL(resolve(process.argv[1])).href` pattern used in `demoBuild.ts`, so importing the module never reads stdin.
     - No verification logic, no formatting, no contract type definitions in this file. The command is `node --import tsx packages/cli/src/hook.ts`.
     - _Requirements: 6.4, 7.2, 7.3, 7.4, 7.5, 7.6, 7.7_
 
-  - [ ] 4.2 Write integration tests for hook.ts
+  - [x] 4.2 Write integration tests for hook.ts
     - Create `packages/cli/test/hook.integration.test.ts` that spawns `node --import tsx packages/cli/src/hook.ts` with piped stdin and `PHANTOM_DEMO=1`.
     - Run with `cwd` set to the repository root. Case 1: with `PHANTOM_DEMO=1`, the payload `{"tool_input":{"command":"npm install react-codeshift"}}` (fixture `demo/fixtures/registry/npm__react-codeshift.json` exists) exits with code 2 and stderr contains `BLOCK` and `jscodeshift`.
     - Case 2: `{"tool_input":{"command":"ls"}}` exits with code 0 and empty stderr.
     - _Requirements: 6.3, 6.4, 7.2, 7.3, 7.7, 8.6_
 
-  - [ ] 4.3 Write source-text and import-safety tests
+  - [x] 4.3 Write source-text and import-safety tests
     - Add to `gate.test.ts`: `gate.ts` and `hook.ts` source contain no `interface PackageRef`, `interface Verdict` or `interface CheckContext`; `index.ts` source contains no `function formatHookMessage`; `hook.ts` contains no `judge(` and no provider imports; `gate.ts` contains no `process.stdin`, `process.stdout`, `process.stderr`, `process.env` or `process.exitCode`; `gate.ts` does not define its own demo date.
     - Add an import-only test showing that importing `gate.ts` and `hook.ts` reads no stdin and does not set `process.exitCode`.
     - _Requirements: 4.2, 6.5, 7.1, 7.4, 7.5, 7.6_
 
-- [ ] 5. Checkpoint - Ensure all tests pass
+- [x] 5. Checkpoint - Ensure all tests pass
   - Ensure all tests pass, ask the user if questions arise.
 
-- [ ] 6. Final check: pnpm test and pnpm lint
+- [x] 6. Final check: pnpm test and pnpm lint
   - Run `pnpm test` and `pnpm lint` from the repository root and fix any failure in the files added or changed by this spec.
   - Confirm `packages/core/src/types.ts`, `judge.ts`, `check.ts` and `parser.ts` are unchanged.
   - _Requirements: 8.6, 8.7_
