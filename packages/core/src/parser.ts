@@ -9,8 +9,40 @@ function isQuote(ch: string): ch is QuoteChar {
   return ch === "'" || ch === '"';
 }
 
+/** True when an odd number of backslashes directly precedes `command[i]`. */
+function isEscaped(command: string, i: number): boolean {
+  let count = 0;
+  for (let j = i - 1; j >= 0 && command.charAt(j) === "\\"; j--) count += 1;
+  return count % 2 === 1;
+}
+
 /**
- * Splits a command on `&&`, `||`, `;` and `|` found outside quotes.
+ * A lone `&` that belongs to a redirection (`2>&1`, `>&2`, `0<&-`, `&>`, `&>>`)
+ * is not a command separator. The previous character is read from `command`
+ * because `current` may just have been flushed. Outside quotes, a previous
+ * `>` or `<` is always unquoted: a closing quote would be the previous character.
+ */
+function isRedirectionAmpersand(command: string, i: number): boolean {
+  if (isEscaped(command, i)) return false;
+  const prev = command.charAt(i - 1);
+  if ((prev === ">" || prev === "<") && !isEscaped(command, i - 1)) return true;
+  return command.charAt(i + 1) === ">";
+}
+
+/**
+ * The `|` of `>|` and `N>|` is part of the redirection, not a pipe. Treating it
+ * as a pipe would move the target and every later word into another segment,
+ * hiding a real package. `>>|`, `>&|` and `<>|` are not clobber forms and keep
+ * the old pipe meaning, so an install after them is still analyzed.
+ */
+function isClobberPipe(command: string, i: number): boolean {
+  if (command.charAt(i - 1) !== ">" || isEscaped(command, i - 1)) return false;
+  const before = command.charAt(i - 2);
+  return before !== ">" && before !== "&" && before !== "<";
+}
+
+/**
+ * Splits a command on `&&`, `||`, `;`, `|` and a lone `&` found outside quotes.
  * Segments keep their quotes so `rawCommand` can hold the untouched text;
  * surrounding whitespace is trimmed and empty segments are dropped.
  * An unterminated quote swallows the rest of the command.
@@ -42,7 +74,17 @@ export function splitSegments(command: string): string[] {
 
     const next = command.charAt(i + 1);
     // Two-character delimiters must be matched before the single `|`.
-    if ((ch === "&" && next === "&") || (ch === "|" && next === "|")) {
+    if (ch === "&" && next === "&") {
+      flush();
+      i += 1;
+    } else if (ch === "&") {
+      // An escaped `&` is literal text: splitting on it would hide the words after it.
+      if (isEscaped(command, i) || isRedirectionAmpersand(command, i)) current += ch;
+      else flush();
+    } else if (ch === "|" && isClobberPipe(command, i)) {
+      // Checked before `||` so `>||` reads as `>|` then a pipe, like the shell lexer.
+      current += ch;
+    } else if (ch === "|" && next === "|") {
       flush();
       i += 1;
     } else if (ch === ";" || ch === "|") {
@@ -56,10 +98,10 @@ export function splitSegments(command: string): string[] {
 }
 
 /**
- * Splits a segment on whitespace outside quotes, then strips one layer of
- * matching surrounding quotes from each token.
+ * Splits a segment on whitespace outside quotes and keeps the quotes, so a
+ * later step can tell an unquoted `>out` from a quoted `">out"`.
  */
-export function tokenize(segment: string): string[] {
+export function tokenizeRaw(segment: string): string[] {
   const raw: string[] = [];
   let current = "";
   let quote: QuoteChar | null = null;
@@ -83,8 +125,36 @@ export function tokenize(segment: string): string[] {
     }
   }
   flush();
+  return raw;
+}
 
-  return raw.map(stripOuterQuotes);
+/**
+ * Splits a segment on whitespace outside quotes, then strips one layer of
+ * matching surrounding quotes from each token.
+ */
+export function tokenize(segment: string): string[] {
+  return tokenizeRaw(segment).map(stripOuterQuotes);
+}
+
+// Closed, anchored list of redirection operators, longest forms first so
+// `2>&` and `2>|` win over `2>`. A raw token starting with a quote never matches.
+const REDIRECTION_OPERATOR = /^(?:\d*[<>]&|\*>&|&>>?|\*>>?|\d*>\||\d*(?:>>?|<))/;
+
+/**
+ * Removes redirection words from raw tokens. Only a word that is exactly an
+ * operator also drops the next word (its target): dropping one word too many
+ * would let a real package through unchecked. Glued forms and descriptor
+ * duplications (`2>&1`, `3<&0`) carry their target and drop only themselves.
+ */
+export function stripRedirections(tokens: string[]): string[] {
+  const kept: string[] = [];
+  for (let i = 0; i < tokens.length; i++) {
+    const token = tokens[i] as string;
+    const match = REDIRECTION_OPERATOR.exec(token);
+    if (match === null) kept.push(token);
+    else if (match[0].length === token.length) i += 1;
+  }
+  return kept;
 }
 
 function stripOuterQuotes(token: string): string {
@@ -275,7 +345,10 @@ export function buildRef(
 }
 
 function parseSegment(segment: string, source: Source): PackageRef[] {
-  const match = matchInstallCommand(skipSegmentPrefix(tokenize(segment)));
+  // Redirections go before prefix and table matching, so `2>&1 npm i x` and
+  // `npm 2>&1 install x` cannot hide the install from the gate.
+  const tokens = stripRedirections(tokenizeRaw(segment)).map(stripOuterQuotes);
+  const match = matchInstallCommand(skipSegmentPrefix(tokens));
   if (match === null) return [];
 
   const refs: PackageRef[] = [];

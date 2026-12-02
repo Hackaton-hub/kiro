@@ -1,0 +1,286 @@
+{
+  "pbtResults": {
+    "1. Write bug condition exploration test (on the UNFIXED parser, it must FAIL)": {
+      "status": "unexpected_pass",
+      "failingExample": "Design Property 2 fails, but not because of swallowing. Shrunk counterexample: {\"ecosystem\":\"pypi\",\"command\":\"0<&- pip install >&0 a\",\"word\":\"a\"} (Shrunk 24 times). Manual probes: \"pip install >&0 a\" -> [\"a\"]; \"0<&- pip install a\" -> []. The failure comes from the optional second duplication placed before the command, which hides the whole install. With d immediately before w, the unfixed parser never drops w (tested 2>&1, >&2, *>&1, 0<&3, 3<&- with npm i / pip install / npm i lodash). The \"d swallows w\" condition of bugfix.md 2.8 is not reproduced.",
+      "lastRunTimestamp": 1796223001320
+    },
+    "2. Write preservation property tests (BEFORE implementing the fix)": {
+      "status": "passed",
+      "lastRunTimestamp": 1796223589425
+    },
+    "3.3 Verify bug condition exploration test now passes": {
+      "status": "passed",
+      "lastRunTimestamp": 1796224034686
+    }
+  },
+  "executionHistory": {
+    "1. Write bug condition exploration test (on the UNFIXED parser, it must FAIL)": [
+      {
+        "executionId": "59ee80fc-036c-4434-a593-fc15f81a1b5b",
+        "chatSessionId": "sess_d7991236-3f1a-4884-8777-ac0781da634f",
+        "timestamp": 1796221676964
+      },
+      {
+        "executionId": "59ee80fc-036c-4434-a593-fc15f81a1b5b",
+        "chatSessionId": "sess_d7991236-3f1a-4884-8777-ac0781da634f",
+        "timestamp": 1796222387714
+      },
+      {
+        "executionId": "a593921f-8c65-44be-bebe-3a3a46823cdb",
+        "chatSessionId": "sess_d7991236-3f1a-4884-8777-ac0781da634f",
+        "timestamp": 1796222911847
+      },
+      {
+        "executionId": "a593921f-8c65-44be-bebe-3a3a46823cdb",
+        "chatSessionId": "sess_d7991236-3f1a-4884-8777-ac0781da634f",
+        "timestamp": 1796223055235
+      }
+    ],
+    "2. Write preservation property tests (BEFORE implementing the fix)": [
+      {
+        "executionId": "26396e2a-bad9-41d1-b8aa-b2f89065ddaf",
+        "chatSessionId": "sess_d7991236-3f1a-4884-8777-ac0781da634f",
+        "timestamp": 1796223225167
+      },
+      {
+        "executionId": "26396e2a-bad9-41d1-b8aa-b2f89065ddaf",
+        "chatSessionId": "sess_d7991236-3f1a-4884-8777-ac0781da634f",
+        "timestamp": 1796223235344
+      },
+      {
+        "executionId": "26396e2a-bad9-41d1-b8aa-b2f89065ddaf",
+        "chatSessionId": "sess_d7991236-3f1a-4884-8777-ac0781da634f",
+        "timestamp": 1796223771730
+      }
+    ],
+    "3.1 Implement the fix in `packages/core/src/parser.ts` ONLY": [
+      {
+        "executionId": "26396e2a-bad9-41d1-b8aa-b2f89065ddaf",
+        "chatSessionId": "sess_d7991236-3f1a-4884-8777-ac0781da634f",
+        "timestamp": 1796223225241
+      },
+      {
+        "executionId": "26396e2a-bad9-41d1-b8aa-b2f89065ddaf",
+        "chatSessionId": "sess_d7991236-3f1a-4884-8777-ac0781da634f",
+        "timestamp": 1796223775750
+      },
+      {
+        "executionId": "26396e2a-bad9-41d1-b8aa-b2f89065ddaf",
+        "chatSessionId": "sess_d7991236-3f1a-4884-8777-ac0781da634f",
+        "timestamp": 1796223859728
+      }
+    ],
+    "3.2 Write unit tests for the new helpers in a new file `parser.redirections.helpers.test.ts`": [
+      {
+        "executionId": "26396e2a-bad9-41d1-b8aa-b2f89065ddaf",
+        "chatSessionId": "sess_d7991236-3f1a-4884-8777-ac0781da634f",
+        "timestamp": 1796223225341
+      },
+      {
+        "executionId": "26396e2a-bad9-41d1-b8aa-b2f89065ddaf",
+        "chatSessionId": "sess_d7991236-3f1a-4884-8777-ac0781da634f",
+        "timestamp": 1796223863813
+      },
+      {
+        "executionId": "26396e2a-bad9-41d1-b8aa-b2f89065ddaf",
+        "chatSessionId": "sess_d7991236-3f1a-4884-8777-ac0781da634f",
+        "timestamp": 1796223995138
+      }
+    ],
+    "3.3 Verify bug condition exploration test now passes": [
+      {
+        "executionId": "26396e2a-bad9-41d1-b8aa-b2f89065ddaf",
+        "chatSessionId": "sess_d7991236-3f1a-4884-8777-ac0781da634f",
+        "timestamp": 1796223225390
+      },
+      {
+        "executionId": "26396e2a-bad9-41d1-b8aa-b2f89065ddaf",
+        "chatSessionId": "sess_d7991236-3f1a-4884-8777-ac0781da634f",
+        "timestamp": 1796224000137
+      },
+      {
+        "executionId": "26396e2a-bad9-41d1-b8aa-b2f89065ddaf",
+        "chatSessionId": "sess_d7991236-3f1a-4884-8777-ac0781da634f",
+        "timestamp": 1796224048088
+      }
+    ],
+    "3.4 Verify preservation tests still pass": [
+      {
+        "executionId": "26396e2a-bad9-41d1-b8aa-b2f89065ddaf",
+        "chatSessionId": "sess_d7991236-3f1a-4884-8777-ac0781da634f",
+        "timestamp": 1796223225445
+      },
+      {
+        "executionId": "26396e2a-bad9-41d1-b8aa-b2f89065ddaf",
+        "chatSessionId": "sess_d7991236-3f1a-4884-8777-ac0781da634f",
+        "timestamp": 1796224052149
+      },
+      {
+        "executionId": "26396e2a-bad9-41d1-b8aa-b2f89065ddaf",
+        "chatSessionId": "sess_d7991236-3f1a-4884-8777-ac0781da634f",
+        "timestamp": 1796224105099
+      }
+    ],
+    "3.5 Run Design Property 1 (redirections invariance) alone": [
+      {
+        "executionId": "26396e2a-bad9-41d1-b8aa-b2f89065ddaf",
+        "chatSessionId": "sess_d7991236-3f1a-4884-8777-ac0781da634f",
+        "timestamp": 1796223225500
+      },
+      {
+        "executionId": "26396e2a-bad9-41d1-b8aa-b2f89065ddaf",
+        "chatSessionId": "sess_d7991236-3f1a-4884-8777-ac0781da634f",
+        "timestamp": 1796224110365
+      },
+      {
+        "executionId": "26396e2a-bad9-41d1-b8aa-b2f89065ddaf",
+        "chatSessionId": "sess_d7991236-3f1a-4884-8777-ac0781da634f",
+        "timestamp": 1796224146472
+      }
+    ],
+    "3.6 Run Design Property 2 (duplication never swallows the next word) alone": [
+      {
+        "executionId": "26396e2a-bad9-41d1-b8aa-b2f89065ddaf",
+        "chatSessionId": "sess_d7991236-3f1a-4884-8777-ac0781da634f",
+        "timestamp": 1796223225547
+      },
+      {
+        "executionId": "26396e2a-bad9-41d1-b8aa-b2f89065ddaf",
+        "chatSessionId": "sess_d7991236-3f1a-4884-8777-ac0781da634f",
+        "timestamp": 1796224150076
+      },
+      {
+        "executionId": "26396e2a-bad9-41d1-b8aa-b2f89065ddaf",
+        "chatSessionId": "sess_d7991236-3f1a-4884-8777-ac0781da634f",
+        "timestamp": 1796224181339
+      }
+    ],
+    "3.7 Run Design Property 3 (`&` separates two commands, all arms) alone": [
+      {
+        "executionId": "26396e2a-bad9-41d1-b8aa-b2f89065ddaf",
+        "chatSessionId": "sess_d7991236-3f1a-4884-8777-ac0781da634f",
+        "timestamp": 1796223225605
+      },
+      {
+        "executionId": "26396e2a-bad9-41d1-b8aa-b2f89065ddaf",
+        "chatSessionId": "sess_d7991236-3f1a-4884-8777-ac0781da634f",
+        "timestamp": 1796224185058
+      },
+      {
+        "executionId": "26396e2a-bad9-41d1-b8aa-b2f89065ddaf",
+        "chatSessionId": "sess_d7991236-3f1a-4884-8777-ac0781da634f",
+        "timestamp": 1796224216508
+      }
+    ],
+    "3.8 Run Design Property 4 (preservation against the legacy oracle) alone": [
+      {
+        "executionId": "26396e2a-bad9-41d1-b8aa-b2f89065ddaf",
+        "chatSessionId": "sess_d7991236-3f1a-4884-8777-ac0781da634f",
+        "timestamp": 1796223225675
+      },
+      {
+        "executionId": "26396e2a-bad9-41d1-b8aa-b2f89065ddaf",
+        "chatSessionId": "sess_d7991236-3f1a-4884-8777-ac0781da634f",
+        "timestamp": 1796224220795
+      },
+      {
+        "executionId": "26396e2a-bad9-41d1-b8aa-b2f89065ddaf",
+        "chatSessionId": "sess_d7991236-3f1a-4884-8777-ac0781da634f",
+        "timestamp": 1796224263193
+      }
+    ],
+    "3.9 Run Design Property 5 (totality) alone": [
+      {
+        "executionId": "26396e2a-bad9-41d1-b8aa-b2f89065ddaf",
+        "chatSessionId": "sess_d7991236-3f1a-4884-8777-ac0781da634f",
+        "timestamp": 1796223225722
+      },
+      {
+        "executionId": "26396e2a-bad9-41d1-b8aa-b2f89065ddaf",
+        "chatSessionId": "sess_d7991236-3f1a-4884-8777-ac0781da634f",
+        "timestamp": 1796224267001
+      },
+      {
+        "executionId": "26396e2a-bad9-41d1-b8aa-b2f89065ddaf",
+        "chatSessionId": "sess_d7991236-3f1a-4884-8777-ac0781da634f",
+        "timestamp": 1796224308259
+      }
+    ],
+    "3.10 Run Design Property 6 (existing S1 properties stay true, unweakened) alone": [
+      {
+        "executionId": "26396e2a-bad9-41d1-b8aa-b2f89065ddaf",
+        "chatSessionId": "sess_d7991236-3f1a-4884-8777-ac0781da634f",
+        "timestamp": 1796223225768
+      },
+      {
+        "executionId": "26396e2a-bad9-41d1-b8aa-b2f89065ddaf",
+        "chatSessionId": "sess_d7991236-3f1a-4884-8777-ac0781da634f",
+        "timestamp": 1796224312283
+      },
+      {
+        "executionId": "26396e2a-bad9-41d1-b8aa-b2f89065ddaf",
+        "chatSessionId": "sess_d7991236-3f1a-4884-8777-ac0781da634f",
+        "timestamp": 1796224351373
+      }
+    ],
+    "3.11 Run Design Property 7 (`>|` is never a pipe, all arms) alone": [
+      {
+        "executionId": "26396e2a-bad9-41d1-b8aa-b2f89065ddaf",
+        "chatSessionId": "sess_d7991236-3f1a-4884-8777-ac0781da634f",
+        "timestamp": 1796223225819
+      },
+      {
+        "executionId": "26396e2a-bad9-41d1-b8aa-b2f89065ddaf",
+        "chatSessionId": "sess_d7991236-3f1a-4884-8777-ac0781da634f",
+        "timestamp": 1796224355182
+      },
+      {
+        "executionId": "26396e2a-bad9-41d1-b8aa-b2f89065ddaf",
+        "chatSessionId": "sess_d7991236-3f1a-4884-8777-ac0781da634f",
+        "timestamp": 1796224395424
+      }
+    ],
+    "3.12 Confirm the change scope": [
+      {
+        "executionId": "26396e2a-bad9-41d1-b8aa-b2f89065ddaf",
+        "chatSessionId": "sess_d7991236-3f1a-4884-8777-ac0781da634f",
+        "timestamp": 1796223225868
+      },
+      {
+        "executionId": "26396e2a-bad9-41d1-b8aa-b2f89065ddaf",
+        "chatSessionId": "sess_d7991236-3f1a-4884-8777-ac0781da634f",
+        "timestamp": 1796224399207
+      },
+      {
+        "executionId": "26396e2a-bad9-41d1-b8aa-b2f89065ddaf",
+        "chatSessionId": "sess_d7991236-3f1a-4884-8777-ac0781da634f",
+        "timestamp": 1796224524721
+      }
+    ],
+    "4. Checkpoint - Ensure all tests pass": [
+      {
+        "executionId": "26396e2a-bad9-41d1-b8aa-b2f89065ddaf",
+        "chatSessionId": "sess_d7991236-3f1a-4884-8777-ac0781da634f",
+        "timestamp": 1796223225914
+      },
+      {
+        "executionId": "26396e2a-bad9-41d1-b8aa-b2f89065ddaf",
+        "chatSessionId": "sess_d7991236-3f1a-4884-8777-ac0781da634f",
+        "timestamp": 1796224528767
+      },
+      {
+        "executionId": "26396e2a-bad9-41d1-b8aa-b2f89065ddaf",
+        "chatSessionId": "sess_d7991236-3f1a-4884-8777-ac0781da634f",
+        "timestamp": 1796224678286
+      }
+    ],
+    "3. Fix for shell redirections and lone `&` read as packages": [
+      {
+        "executionId": "26396e2a-bad9-41d1-b8aa-b2f89065ddaf",
+        "chatSessionId": "sess_d7991236-3f1a-4884-8777-ac0781da634f",
+        "timestamp": 1796224524788
+      }
+    ]
+  }
+}
