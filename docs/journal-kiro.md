@@ -845,3 +845,26 @@ Surprise   : 1) A silent failure hid a second bug: the Clock never wrote its
 Proof      : packages/cli/test/demoBuild.test.ts (demo:build from packages/cli,
              no absolute path in committed verdicts)
              packages/core/test/providers/clock.test.ts (DEFAULT_CLOCK_DATA_PATH)
+
+## 2026-12-02 · Ange · [agent]
+Goal       : Final QA replay on main after all S7 and S8 merges (#65, #66, #67, #72),
+             with the qa-replay agent.
+In Kiro    : Custom agent qa-replay (.kiro/agents/qa-replay.md), one prompt "replay".
+             Before the run, two steps of the agent were updated by hand: step 12
+             now runs the api/**/*.test.ts files instead of "not available yet",
+             and step 6 also expects react-codeshift and jscodeshift.
+             PR: [QA] docs: final replay of main and qa-replay agent update
+Result     : 11 of 12 steps pass on commit a51826c: install, lint, 927 tests, web
+             build, demo verdicts, I6, I8, the Eye, I7, CLI and /api/check (35 tests,
+             route never called). Step 5 is a strict fail kept as is: the bundle
+             holds two URLs that are text, not requests (the "training cutoff"
+             evidence source and the SVG namespace); the CSP connect-src 'self'
+             would block any request anyway.
+Measure    : 2.37 credits (Kiro estimate) · 12 steps · 0 file changed outside
+             docs/qa/
+Surprise   : The team's own phantom-gate hook blocked the agent's first command:
+             the install parser read the shell redirect "2>&1" as a package name
+             (also ">" and "out.log" in "npm i lodash > out.log"). A false GHOST on
+             a healthy command, found by the QA agent and reported to Cédric.
+Proof      : docs/qa/2026-12-02-replay.md
+             docs/preuves/2026-12-02-ange-qa-replay.png
