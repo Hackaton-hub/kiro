@@ -61,9 +61,63 @@ export function registryFixturePath(dir: string, ref: PackageRef): string {
   return path.join(dir, 'registry', `${ref.ecosystem}__${encodeURIComponent(ref.normalizedName)}.json`);
 }
 
-function versionExists(ref: PackageRef, body: Record<string, unknown>, version: string): boolean {
+// PEP 440 public and local version, case-insensitive (same grammar as `packaging`).
+const PEP440 =
+  /^v?(?:(\d+)!)?(\d+(?:\.\d+)*)(?:[-_.]?(alpha|beta|preview|pre|rc|a|b|c)[-_.]?(\d+)?)?(?:-(\d+)|[-_.]?(post|rev|r)[-_.]?(\d+)?)?(?:[-_.]?(dev)[-_.]?(\d+)?)?(?:\+([a-z0-9]+(?:[-_.][a-z0-9]+)*))?$/i;
+const PRE_LABEL: Record<string, string> = { alpha: 'a', a: 'a', beta: 'b', b: 'b', c: 'rc', rc: 'rc', pre: 'rc', preview: 'rc' };
+
+// Digits as a string, so long numbers never lose precision.
+function num(digits: string | undefined): string {
+  return (digits ?? '0').replace(/^0+(?=\d)/, '');
+}
+
+/**
+ * Canonical PEP 440 form, or undefined when `version` is not PEP 440.
+ * Trailing zeros of the release are dropped (2.31.0 == 2.31); epoch, pre, post,
+ * dev and local stay significant.
+ */
+function pep440Key(version: string): string | undefined {
+  const m = PEP440.exec(version.trim());
+  if (!m) return undefined;
+  const [, epoch, release = '', pre, preN, postDash, post, postN, dev, devN, local] = m;
+  const parts = release.split('.').map(num);
+  while (parts.length > 1 && parts[parts.length - 1] === '0') parts.pop();
+  let key = `${num(epoch)}!${parts.join('.')}`;
+  if (pre) key += `${PRE_LABEL[pre.toLowerCase()] ?? pre}${num(preN)}`;
+  if (postDash !== undefined) key += `.post${num(postDash)}`;
+  else if (post) key += `.post${num(postN)}`;
+  if (dev) key += `.dev${num(devN)}`;
+  if (local) key += `+${local.toLowerCase().split(/[-_.]/).map((s) => (/^\d+$/.test(s) ? num(s) : s)).join('.')}`;
+  return key;
+}
+
+/**
+ * Exact PyPI version as the registry check sees it. Unlike `isExactVersion`
+ * (shared with OSV), it also accepts an epoch (`==1!2.0`) and reports `===`.
+ */
+function pypiExact(version?: string): { value: string; strict: boolean } | undefined {
+  const shared = isExactVersion('pypi', version);
+  const v = (version ?? '').trim();
+  const strict = v.startsWith('===');
+  if (shared !== undefined) return { value: shared, strict };
+  const m = /^(?:===?\s*)?(\d+![^\s,=<>~^!*]+)$/.exec(v);
+  return m?.[1] === undefined ? undefined : { value: m[1], strict };
+}
+
+function exactVersion(ref: PackageRef): { value: string; strict: boolean } | undefined {
+  if (ref.ecosystem === 'pypi') return pypiExact(ref.version);
+  const value = isExactVersion(ref.ecosystem, ref.version);
+  return value === undefined ? undefined : { value, strict: true };
+}
+
+function versionExists(ref: PackageRef, body: Record<string, unknown>, exact: { value: string; strict: boolean }): boolean {
   const table = ref.ecosystem === 'npm' ? body.versions : body.releases;
-  return isRecord(table) && Object.prototype.hasOwnProperty.call(table, version);
+  if (!isRecord(table)) return false;
+  if (Object.prototype.hasOwnProperty.call(table, exact.value)) return true;
+  // npm and `===` compare strings; unrecognized PyPI text keeps that comparison too.
+  if (exact.strict) return false;
+  const wanted = pep440Key(exact.value);
+  return wanted !== undefined && Object.keys(table).some((k) => pep440Key(k) === wanted);
 }
 
 function creationDate(ref: PackageRef, body: Record<string, unknown>): string | undefined {
@@ -133,15 +187,15 @@ export function evaluateRegistry(
   const body = resp.body;
   const signals: Signal[] = [];
 
-  const exact = isExactVersion(ref.ecosystem, ref.version);
+  const exact = exactVersion(ref);
   if (exact !== undefined && !versionExists(ref, body, exact)) {
     signals.push(
       makeSignal(
         'registry.version_missing',
         'strong',
-        `Version ${exact} of ${ref.name} does not exist on ${ref.ecosystem}.`,
+        `Version ${exact.value} of ${ref.name} does not exist on ${ref.ecosystem}.`,
         'missing version',
-        exact,
+        exact.value,
         source,
         now,
       ),
