@@ -1,16 +1,18 @@
 import { readFile, stat } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { z } from 'zod';
-import type { CheckContext, PackageRef, Verdict } from '@phantom/core';
-import { buildRef } from './buildRef.js';
-import { formatAutopsy } from './formatAutopsy.js';
 import {
   MANIFEST_KINDS,
   ecosystemOf,
   inferKind,
   parseManifest,
+  type CheckContext,
   type ManifestKind,
-} from './parseManifest.js';
+  type PackageRef,
+  type Verdict,
+} from '@phantom/core';
+import { buildRef } from './buildRef.js';
+import { formatAutopsy } from './formatAutopsy.js';
 
 export const MAX_MANIFEST_BYTES = 1024 * 1024;
 export const MAX_DEPENDENCIES = 100;

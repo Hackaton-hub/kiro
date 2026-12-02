@@ -48,6 +48,23 @@ One seam per organ that emitted at least one signal, in provider order, no dupli
 | medium | probabilistic judgement · deterministic facts |
 | eye | static code analysis · package install scripts |
 
+## Allowlist (after the Judge)
+`check()` applies `.phantom/allowlist.json` after the Judge. The Judge rules above
+do not change. The file is an array of `{ "ecosystem", "name", "reason" }`.
+
+- Match: same ecosystem and `normalize(ecosystem, name)` equal on both sides.
+- A matching package whose verdict is REVIEW or BLOCK becomes ALLOW / LIVING, with
+  the single reason `allowlisted: <reason>` and no suggestion. Its signals stay in
+  the verdict, so the autopsy still shows them. An ALLOW verdict is left as is.
+- Never overridden: `registry.not_found` (a ghost), `osv.malware` (known malware)
+  and `net.unreachable` (a check that could not be done is never ALLOW). The verdict
+  stays as the Judge made it.
+- The file is read from the repository root, resolved from the source file and not
+  from the working directory. A missing or invalid file is an empty list; an entry
+  with a bad ecosystem, an empty name or an empty reason is ignored.
+- Invariant (property test): the allowlist never turns a verdict with one of the
+  three signals above into ALLOW, and never turns an ALLOW into anything else.
+
 ## Invariants (property-based tests)
 - I1 Monotonicity: adding an unfavourable signal never makes the action more
   favourable (ALLOW > REVIEW > BLOCK).

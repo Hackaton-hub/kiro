@@ -15,8 +15,13 @@ const DIAGNOSIS_RGB: Record<Diagnosis, string> = {
 };
 const STRENGTH_RANK: Record<Strength, number> = { weak: 0, strong: 1, decisive: 2 };
 
+/** Icon of an action, from the design-theme verdict table. */
+export function actionIcon(action: Action): string {
+  return ACTION_STYLE[action].icon;
+}
+
 /** Drops control characters so package text cannot inject terminal escapes. */
-function clean(text: string): string {
+export function clean(text: string): string {
   return text.replace(/[\u0000-\u001f\u007f-\u009f]/g, ' ');
 }
 

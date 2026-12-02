@@ -1,5 +1,5 @@
-import { splitNameAndVersion } from '@phantom/core';
-import type { Ecosystem } from '@phantom/core';
+import { splitNameAndVersion } from './parser.js';
+import type { Ecosystem } from './types.js';
 
 export type ManifestKind = 'package.json' | 'requirements.txt' | 'pyproject.toml';
 
