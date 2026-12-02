@@ -2,12 +2,38 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { Verdict } from '@phantom/core';
-import { buildCheckRef, exitCodeFor, main, parseCheckArgs } from '../src/index.js';
+import { CONTRACT_VERSION } from '@phantom/core';
+import type { Action, Diagnosis, Verdict } from '@phantom/core';
+import { buildCheckRef, exitCodeFor, formatHookMessage, main, parseCheckArgs } from '../src/index.js';
 
 const HERE = fileURLToPath(new URL('.', import.meta.url));
 const FIXTURES = resolve(HERE, '../../../demo/fixtures');
 const ESC = '\u001b';
+
+function fakeVerdict(action: Action, diagnosis: Diagnosis, extra: Partial<Verdict> = {}): Verdict {
+  return {
+    contractVersion: CONTRACT_VERSION,
+    package: { ecosystem: 'npm', name: 'ghostly-fake-lib', normalizedName: 'ghostly-fake-lib', source: 'cli' },
+    action,
+    diagnosis,
+    headline: 'Ghost detected: this package does not exist on npm.',
+    reasons: ['ghostly-fake-lib (npm) does not exist on the registry.'],
+    signals: [
+      {
+        id: 'registry.not_found',
+        organ: 'registry',
+        strength: 'decisive',
+        summary: 'Not found.',
+        evidence: [{ label: 'invented by', value: '3/3 models', source: 'seance:2026-11-26', observedAt: '2026-11-26T00:00:00Z' }],
+      },
+    ],
+    seams: [],
+    policyVersion: 'test',
+    checkedAt: '2026-11-30T00:00:00.000Z',
+    demo: true,
+    ...extra,
+  };
+}
 
 describe('parseCheckArgs', () => {
   it('parses npm name@version and the leading check word', () => {
@@ -70,6 +96,76 @@ describe('exitCodeFor', () => {
     expect(exitCodeFor('ALLOW')).toBe(0);
     expect(exitCodeFor('REVIEW')).toBe(1);
     expect(exitCodeFor('BLOCK')).toBe(2);
+  });
+});
+
+describe('formatHookMessage', () => {
+  it('prints the block message without colors and stays within 5 lines', () => {
+    const verdict = fakeVerdict('BLOCK', 'GHOST', { suggestion: { name: 'jscodeshift', reason: 'close name', from: 'name' } });
+    const lines = formatHookMessage(verdict, false).split('\n');
+    expect(lines).toEqual([
+      'PHANTOM IMPORTS · ✗ BLOCK · Ghost',
+      'ghostly-fake-lib (npm) does not exist on the registry.',
+      'Invented by: 3/3 models (seance:2026-11-26)',
+      'Did you mean: jscodeshift ?',
+      'Fix: replace ghostly-fake-lib with jscodeshift, then retry.',
+    ]);
+  });
+
+  it('adds Night-palette escapes only when color is on', () => {
+    const verdict = fakeVerdict('BLOCK', 'GHOST');
+    expect(formatHookMessage(verdict, true)).toContain(`${ESC}[38;2;255;92;108m`);
+    expect(formatHookMessage(verdict, false)).not.toContain(ESC);
+  });
+
+  it('drops the suggestion line and uses a generic fix when there is no suggestion', () => {
+    const lines = formatHookMessage(fakeVerdict('BLOCK', 'GHOST'), false).split('\n');
+    expect(lines).toHaveLength(4);
+    expect(lines[3]).toBe('Fix: do not install ghostly-fake-lib; ask the user for a verified package.');
+  });
+
+  it('ends REVIEW with the allowlist line', () => {
+    const lines = formatHookMessage(fakeVerdict('REVIEW', 'FOG'), false).split('\n');
+    expect(lines[0]).toBe('PHANTOM IMPORTS · ⚠ REVIEW · Fog');
+    expect(lines.at(-1)).toBe('Ask the user before installing. To allow: add it to .phantom/allowlist.json.');
+  });
+
+  it('prints ALLOW with no fix line', () => {
+    const lines = formatHookMessage(fakeVerdict('ALLOW', 'LIVING', { reasons: ['Looks healthy.'], signals: [] }), false).split('\n');
+    expect(lines).toEqual(['PHANTOM IMPORTS · ✓ ALLOW · Living', 'Looks healthy.']);
+  });
+
+  it('puts the Fix line directly after the Did you mean line for BLOCK', () => {
+    const verdict = fakeVerdict('BLOCK', 'GHOST', { suggestion: { name: 'real-fake-lib', reason: 'close name', from: 'name' } });
+    const lines = formatHookMessage(verdict, false).split('\n');
+    const at = lines.indexOf('Did you mean: real-fake-lib ?');
+    expect(at).toBeGreaterThan(-1);
+    expect(lines[at + 1]).toBe('Fix: replace ghostly-fake-lib with real-fake-lib, then retry.');
+  });
+
+  it('prints Did you mean but no Fix line for REVIEW with a suggestion', () => {
+    const verdict = fakeVerdict('REVIEW', 'POSSESSED', { suggestion: { name: 'real-fake-lib', reason: 'close name', from: 'name' } });
+    const lines = formatHookMessage(verdict, false).split('\n');
+    expect(lines).toContain('Did you mean: real-fake-lib ?');
+    expect(lines.some((line) => line.startsWith('Fix:'))).toBe(false);
+  });
+
+  it.each<[Action, Diagnosis]>([
+    ['BLOCK', 'GHOST'],
+    ['REVIEW', 'FOG'],
+    ['ALLOW', 'LIVING'],
+  ])('has no Did you mean line without a suggestion (%s)', (action, diagnosis) => {
+    expect(formatHookMessage(fakeVerdict(action, diagnosis), false)).not.toContain('Did you mean');
+  });
+
+  it.each<Action>(['BLOCK', 'REVIEW', 'ALLOW'])('never exceeds 5 lines with a suggestion (%s)', (action) => {
+    const verdict = fakeVerdict(action, 'GHOST', { suggestion: { name: 'real-fake-lib', reason: 'close name', from: 'name' } });
+    expect(formatHookMessage(verdict, false).split('\n').length).toBeLessThanOrEqual(5);
+  });
+
+  it('strips control characters from package text', () => {
+    const verdict = fakeVerdict('BLOCK', 'GHOST', { reasons: [`bad${ESC}[2Jname`] });
+    expect(formatHookMessage(verdict, false)).not.toContain(ESC);
   });
 });
 

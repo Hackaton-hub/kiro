@@ -23,13 +23,12 @@ function runHook(payload: string) {
 describe('hook.ts integration', () => {
   it('blocks a ghost install with exit 2', () => {
     const result = runHook(
-      JSON.stringify({ tool_input: { command: 'npm install react-codeshift' } }),
+      JSON.stringify({ tool_input: { command: 'npm install demo-ghost-lib' } }),
     );
     expect(result.status).toBe(2);
     expect(result.stderr).toContain('BLOCK');
     expect(result.stderr).toContain('Ghost');
-    expect(result.stderr).toContain('react-codeshift');
-    // TODO after S3 merge: assert jscodeshift suggestion
+    expect(result.stderr).toContain('demo-ghost-lib');
   }, 40_000);
 
   it('lets a non-install command through silently', () => {

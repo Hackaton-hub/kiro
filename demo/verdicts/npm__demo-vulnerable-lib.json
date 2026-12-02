@@ -1,0 +1,43 @@
+{
+  "contractVersion": "1.0.0",
+  "package": {
+    "ecosystem": "npm",
+    "name": "demo-vulnerable-lib",
+    "normalizedName": "demo-vulnerable-lib",
+    "source": "web"
+  },
+  "action": "REVIEW",
+  "diagnosis": "CURSED",
+  "headline": "Cursed: this package version has known vulnerabilities.",
+  "reasons": [
+    "demo-vulnerable-lib has known vulnerabilities in the OSV database."
+  ],
+  "signals": [
+    {
+      "id": "osv.vulnerability",
+      "organ": "osv",
+      "strength": "strong",
+      "summary": "demo-vulnerable-lib has known vulnerabilities in the OSV database.",
+      "evidence": [
+        {
+          "label": "vulnerability advisory",
+          "value": "GHSA-demo-0000-0001",
+          "source": "fixtures:osv/npm__demo-vulnerable-lib.json",
+          "observedAt": "2026-11-30T00:00:00.000Z"
+        }
+      ]
+    }
+  ],
+  "seams": [
+    {
+      "organ": "osv",
+      "worlds": [
+        "package metadata",
+        "vulnerability databases"
+      ]
+    }
+  ],
+  "policyVersion": "0.3.0",
+  "checkedAt": "2026-11-30T00:00:00.000Z",
+  "demo": true
+}

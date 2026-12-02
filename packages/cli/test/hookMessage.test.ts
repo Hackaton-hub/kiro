@@ -8,11 +8,11 @@ const ESC = '\u001b';
 function fakeVerdict(action: Action, diagnosis: Diagnosis, extra: Partial<Verdict> = {}): Verdict {
   return {
     contractVersion: CONTRACT_VERSION,
-    package: { ecosystem: 'npm', name: 'react-codeshift', normalizedName: 'react-codeshift', source: 'cli' },
+    package: { ecosystem: 'npm', name: 'ghostly-fake-lib', normalizedName: 'ghostly-fake-lib', source: 'cli' },
     action,
     diagnosis,
     headline: 'Ghost detected: this package does not exist on npm.',
-    reasons: ['react-codeshift (npm) does not exist on the registry.'],
+    reasons: ['ghostly-fake-lib (npm) does not exist on the registry.'],
     signals: [
       {
         id: 'registry.not_found',
@@ -36,10 +36,10 @@ describe('formatHookMessage', () => {
     const lines = formatHookMessage(verdict, false).split('\n');
     expect(lines).toEqual([
       'PHANTOM IMPORTS · ✗ BLOCK · Ghost',
-      'react-codeshift (npm) does not exist on the registry.',
+      'ghostly-fake-lib (npm) does not exist on the registry.',
       'Invented by: 3/3 models (seance:2026-11-26)',
       'Did you mean: jscodeshift ?',
-      'Fix: replace react-codeshift with jscodeshift, then retry.',
+      'Fix: replace ghostly-fake-lib with jscodeshift, then retry.',
     ]);
   });
 
@@ -52,7 +52,7 @@ describe('formatHookMessage', () => {
   it('drops the suggestion line and uses a generic fix when there is no suggestion', () => {
     const lines = formatHookMessage(fakeVerdict('BLOCK', 'GHOST'), false).split('\n');
     expect(lines).toHaveLength(4);
-    expect(lines[3]).toBe('Fix: do not install react-codeshift; ask the user for a verified package.');
+    expect(lines[3]).toBe('Fix: do not install ghostly-fake-lib; ask the user for a verified package.');
   });
 
   it('ends REVIEW with the allowlist line', () => {

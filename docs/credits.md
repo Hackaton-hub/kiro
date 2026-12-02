@@ -23,6 +23,7 @@ Values are cumulative credits used since the start.
 | 2026-11-30 |       | 144.56 |      | Cédric: check() + phantom check CLI + judge rule 5 (37.37) |
 | 2026-11-30 |       |        | 214.26 | Ange: S8 milestone 2 seam badges, normalize lookup, self-hosted fonts (31.96) |
 | 2026-11-30 |       |        | 259.23 | Ange: S8 milestone 4 check endpoint + online mode, Vercel spike and plan B (44.97) |
+| 2026-12-01 |       | 188.28 |      | Cédric: S3 full Judge + name organ + 11 PBT (43.72) |
 git add docs\journal-kiro.md docs\credits.md
 git commit -m "docs: session summary phantom-gate"
 git push
