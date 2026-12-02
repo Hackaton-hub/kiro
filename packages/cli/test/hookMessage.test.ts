@@ -66,6 +66,49 @@ describe('formatHookMessage', () => {
     expect(lines).toEqual(['PHANTOM IMPORTS · ✓ ALLOW · Living', 'Looks healthy.']);
   });
 
+  describe('ALLOW with a leftover signal (issue #62)', () => {
+    const lowDownloads: Verdict['signals'] = [
+      {
+        id: 'registry.low_downloads',
+        organ: 'registry',
+        strength: 'weak',
+        summary: 'Few downloads.',
+        evidence: [{ label: 'weekly downloads', value: '50', source: 'fixtures:registry', observedAt: '2026-11-30T00:00:00Z' }],
+      },
+    ];
+    const allow = (extra: Partial<Verdict> = {}): Verdict =>
+      fakeVerdict('ALLOW', 'LIVING', {
+        headline: 'No problem found: safe to install.',
+        reasons: [],
+        signals: lowDownloads,
+        ...extra,
+      });
+
+    it('presents the evidence as information that did not affect the verdict', () => {
+      expect(formatHookMessage(allow(), false).split('\n')).toEqual([
+        'PHANTOM IMPORTS · ✓ ALLOW · Living',
+        'No problem found: safe to install.',
+        'For information, did not affect the verdict: Weekly downloads: 50 (fixtures:registry)',
+      ]);
+    });
+
+    it('keeps cleaning control characters on the information line', () => {
+      const dirty = [{ ...lowDownloads[0]!, evidence: [{ ...lowDownloads[0]!.evidence[0]!, value: `5${ESC}[2J0` }] }];
+      const lines = formatHookMessage(allow({ signals: dirty }), false).split('\n');
+      expect(lines.join('\n')).not.toContain(ESC);
+      expect(lines[2]?.startsWith('For information, did not affect the verdict: Weekly downloads: ')).toBe(true);
+      expect(lines.length).toBeLessThanOrEqual(5);
+    });
+
+    it('leaves REVIEW and BLOCK evidence lines unprefixed', () => {
+      for (const action of ['REVIEW', 'BLOCK'] as const) {
+        const text = formatHookMessage(fakeVerdict(action, 'POSSESSED', { signals: lowDownloads }), false);
+        expect(text).toContain('\nWeekly downloads: 50 (fixtures:registry)\n');
+        expect(text).not.toContain('For information');
+      }
+    });
+  });
+
   it('strips control characters from package text', () => {
     const verdict = fakeVerdict('BLOCK', 'GHOST', { reasons: [`bad${ESC}[2Jname`] });
     expect(formatHookMessage(verdict, false)).not.toContain(ESC);

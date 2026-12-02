@@ -45,7 +45,10 @@ export function formatHookMessage(verdict: Verdict, color: boolean): string {
     clean(verdict.reasons[0] ?? verdict.headline),
   ];
   const evidence = evidenceLine(verdict);
-  if (evidence !== undefined) lines.push(evidence);
+  // On ALLOW the evidence is a leftover weak signal; label it so it does not contradict the verdict.
+  if (evidence !== undefined) {
+    lines.push(verdict.action === 'ALLOW' ? `For information, did not affect the verdict: ${evidence}` : evidence);
+  }
   const suggestion = verdict.suggestion;
   if (suggestion !== undefined) lines.push(`Did you mean: ${clean(suggestion.name)} ?`);
 
