@@ -6,11 +6,22 @@
       "trigger": "PreToolUse",
       "action": {
         "type": "command",
-        "command": "node --env-file=.kiro/hooks/phantom-demo.env --import tsx packages/cli/src/hook.ts"
+        "command": "node --import tsx packages/cli/src/hook.ts"
       },
-      "description": "Blocks installs of ghost or unsafe packages before they run (Phantom Imports)",
+      "description": "Blocks installs of ghost or unsafe packages before they run (Phantom Imports, live)",
       "timeout": 15,
       "enabled": true
+    },
+    {
+      "name": "phantom-gate-demo",
+      "trigger": "PreToolUse",
+      "action": {
+        "type": "command",
+        "command": "node --env-file=.kiro/hooks/phantom-demo.env --import tsx packages/cli/src/hook.ts"
+      },
+      "description": "Same gate on frozen demo fixtures (tests and video only)",
+      "timeout": 15,
+      "enabled": false
     }
   ]
 }
