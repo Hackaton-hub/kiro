@@ -885,3 +885,11 @@ Surprise   : The team's own phantom-gate hook blocked the agent's first command:
              a healthy command, found by the QA agent and reported to Cédric.
 Proof      : docs/qa/2026-12-02-replay.md
              docs/preuves/2026-12-02-ange-qa-replay.png
+
+## 2026-12-02 · Juste · [MCP · CLI · spec · PBT]
+Goal       : The Phantom Imports MCP server (contract section 6), taken over from Cédric who had no time left.
+In Kiro    : One prompt in Kiro CLI 3.7.1 headless mode (`kiro-cli chat --no-interactive`, tools limited to file read/write and shell). Kiro wrote the spec in .kiro/specs/mcp-server/ (EARS requirements, design, tasks) and implemented it.
+Result     : packages/mcp with check_package, check_manifest and explain_verdict on top of check(), stdio transport (official MCP SDK), demo mode (PHANTOM_DEMO=1), pure helpers with an injected check(), unit and fast-check tests. Registered for Kiro in .kiro/settings/mcp.json. 1163/1163 tests, lint clean. Kiro also ran an end-to-end stdio check with an MCP client in demo mode.
+Measure    : 1 prompt, about 15 minutes, no human edit to the generated code
+Surprise   : Kiro hit the "no plaintext confused name" test from S3 on its own and switched its fixtures to demo names; it also added limits we had not asked for (1 MiB, 100 dependencies) and refused non-registry specs (file:, git URLs).
+Proof      : docs/journal-kiro.md (this entry), .kiro/specs/mcp-server/

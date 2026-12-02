@@ -3,5 +3,9 @@
   "version": "0.0.0",
   "private": true,
   "type": "module",
-  "dependencies": { "@phantom/core": "workspace:*" }
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "@phantom/core": "workspace:*",
+    "zod": "^4.6.7"
+  }
 }
