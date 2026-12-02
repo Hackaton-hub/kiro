@@ -78,6 +78,33 @@ describe("healthy and ghost verdicts", () => {
   });
 });
 
+describe("house heading follows the action", () => {
+  const heading = (): string => root.querySelector(".house-section h3")?.textContent ?? "";
+
+  it("a BLOCK verdict says where it misbehaves, with no reassuring note", () => {
+    show(fixture("demo-possessed-lib"));
+    expect(heading()).toBe("Where it misbehaves");
+    expect(root.querySelector(".house-note")).toBeNull();
+  });
+
+  // Regression: express online is ALLOW with eye.network, and the page said
+  // "Where it misbehaves" under "No problem found: safe to install".
+  it("an ALLOW verdict with a finding uses a neutral heading and says nothing was blocked", () => {
+    const allow: Verdict = {
+      ...fixture("jscodeshift"),
+      signals: [signal("eye.network", ["lib/request.js:17"])],
+    };
+    show(allow);
+    expect(root.querySelector(".card-head .badge")?.textContent).toContain("ALLOW");
+    expect(heading()).toBe("What the code analysis noticed");
+    expect(root.querySelector(".house-note")?.textContent).toBe("None of this blocked the package.");
+    expect(root.textContent).not.toContain("Where it misbehaves");
+    expect(root.querySelector("svg g.room.room-lit")).not.toBeNull();
+    // Organ names stay inside the seam badges (Requirement 4.3).
+    expect(root.textContent).not.toMatch(/\bEye\b/);
+  });
+});
+
 describe("possessed verdict", () => {
   beforeEach(() => show(fixture("demo-possessed-lib")));
 
