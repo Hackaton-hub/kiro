@@ -10,7 +10,7 @@ The first rule that matches decides the action and the diagnosis.
 |---|---|---|---|---|
 | 1 | `registry.not_found` | BLOCK | GHOST | Ghost detected: this package does not exist on {ecosystem}. |
 | 2 | `osv.malware` | BLOCK | CURSED | Cursed: this package version is known malware. |
-| 3 | `eye.secret_access`, or `eye.install_script` + `eye.network` | BLOCK | POSSESSED | Possessed: this package runs code the moment you install it. |
+| 3 | `eye.secret_access`, or `eye.install_script` + `eye.network` | BLOCK | POSSESSED | With `eye.secret_access`: Possessed: this package reads your private keys or secrets. Otherwise: Possessed: this package runs code the moment you install it. |
 | 4 | `clock.born_after_cutoff` + at least one of `registry.young`, `grimoire.known_ghost`, `ledger.absent_then_published` | BLOCK | POSSESSED | Possessed: this name was taken after AI models learned it. |
 | 5 | `net.unreachable` from organ `registry` | REVIEW | FOG | Could not verify this package: the registry is unreachable. |
 | 6 | `grimoire.known_ghost` or `ledger.absent_then_published` | REVIEW | POSSESSED | Suspicious: AI models invent this name. Check it first. |
