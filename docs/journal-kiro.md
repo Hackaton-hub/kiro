@@ -712,3 +712,19 @@ Proof      : docs/preuves/2026-11-30-ange-s8-m4-spike1-startup-error.png
              docs/preuves/2026-11-30-ange-s8-m4-spike.png
              docs/preuves/2026-11-30-ange-s8-m4-online-example-no-fetch.png
              docs/preuves/2026-11-30-ange-s8-m4-online-express.png
+
+## 2026-12-01 · Cédric · [spec | PBT]
+Goal       : fix OSV queried without a version (axios flagged with an old MAL- advisory)
+In Kiro    : Bugfix spec .kiro/specs/osv-latest-version-query/, reviewed and corrected at each phase; one subagent per task; branch fix/cedric-osv-latest-version
+Result     : exploration test committed red, then green after the fix in osv.ts only; properties P1-P8 green; online: axios and express have no OSV advisory, lodash@4.17.20 still reports GHSA-29mw-wpgm-hmr9
+Measure    : ~1h30, 1 stale test found by PBT, task 12 skipped (6/8 providers cannot take a fake fetch), 44.11 credits
+Surprise   : PBT caught the old Property 11 test assuming one fetch call; Kiro added Object.hasOwn on dist-tags without being asked
+Proof      : docs/preuves/2026-12-01-cedric-osv-before-axios.png, docs/preuves/2026-12-01-cedric-osv-after.png
+
+## 2026-12-02 · Cédric · [spec | hook | PBT | IDE/CLI]
+Goal       : phantom-gate PreToolUse hook that blocks ghost or unsafe installs (#64, PR #71)
+In Kiro    : Quick Spec .kiro/specs/phantom-gate/ (reviewed twice); properties G1-G5; .kiro/hooks/phantom-gate.json (live enabled, demo disabled); branch feat/cedric-phantom-gate
+Result     : blocked in the IDE (demo, then live with a real npm 404) and in the Kiro CLI; 70 tests green; jscodeshift suggestion waits for the S3 Judge
+Measure    : ~2h over two blocks, 3 IDE attempts before a valid block, 1 missing fixture (copied from S3), 44.03 credits
+Surprise   : the agent refused the install on its own (steering), so the hook never ran; react-codeshift is now registered on npm (real slopsquatting), live minimal Judge says ALLOW
+Proof      : docs/preuves/2026-12-02-cedric-gate-blocks-ghost-ide.png, docs/preuves/2026-12-02-cedric-gate-blocks-ghost-cli.png
