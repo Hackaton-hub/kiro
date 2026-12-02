@@ -6,7 +6,7 @@
       "trigger": "PreToolUse",
       "action": {
         "type": "command",
-        "command": "node --import tsx packages/cli/src/hook.ts"
+        "command": "node --env-file=.kiro/hooks/phantom-demo.env --import tsx packages/cli/src/hook.ts"
       },
       "description": "Blocks installs of ghost or unsafe packages before they run (Phantom Imports)",
       "timeout": 15,
