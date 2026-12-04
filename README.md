@@ -1,139 +1,196 @@
+<p align="center">
+  <img src="docs/thumbnail.png" alt="Phantom Imports: stops AI agents from installing packages that should not exist" width="100%">
+</p>
+
 # Phantom Imports
 
-**Your AI agent will never summon a ghost into your project again.**
+**A guard for AI coding agents.** Phantom Imports stops an agent before it installs a ghost or booby-trapped npm or PyPI package, explains why, and suggests the real one.
 
-Phantom Imports guards the door of your AI coding agent. Before a package is installed, it gives one verdict, **ALLOW**, **REVIEW** or **BLOCK**, with one reason, the evidence and a fix.
+Built with [Kiro](https://kiro.dev) for the **Kiroween 2026** hackathon, category **Frankenstein**.
 
-> Predict · Block · Explain
+![Kiroween 2026](https://img.shields.io/badge/Kiroween%202026-Frankenstein-F39A3C?style=flat-square)
+![Tests](https://img.shields.io/badge/tests-1300%2B%20passing-7FE3B4?style=flat-square)
+![License](https://img.shields.io/badge/license-MIT-120E1A?style=flat-square)
 
-Live demo page: <https://kiro-web-xi.vercel.app>
-
-## The problem
-
-AI agents invent package names, and different models often invent the same ones. Attackers publish malicious code under those names: this is called *slopsquatting*. Agents now install packages on their own, and ghost names spread through instruction files.
-
-Our demo case is real. Models suggest `react-codeshift`, a package that did not exist; the real one is `jscodeshift`. Since then, someone has published `react-codeshift` on npm.
-
-We measured it. We sent 100 code prompts to 3 models: **6.6% of the package names they suggested did not exist** (25 of 379), up to **9.1% for one model** ([`docs/seance-summary.md`](docs/seance-summary.md)). And existing tools don't see it coming: OSV flagged **0 of our 23 ghost names**, Phantom Imports blocks **23 of 23** ([`docs/benchmark.md`](docs/benchmark.md)).
-
-## What it does
-
-| Action | Meaning |
+| | |
 |---|---|
-| ALLOW | Safe to install. |
-| REVIEW | A human should look before installing. |
-| BLOCK | Do not install. |
+| **Demo video** (under 3 minutes) | https://youtu.be/ZnSy3zF4Lvk |
+| **Live autopsy page** (no account) | https://kiro-web-xi.vercel.app |
+| **Kiro journal** (every session, with credits) | [`docs/journal-kiro.md`](docs/journal-kiro.md) |
 
-Each action carries a diagnosis: **LIVING** (healthy), **GHOST** (does not exist), **POSSESSED** (exists, but is probably not what the agent thinks), **CURSED** (known malware or vulnerability) or **FOG** (could not be verified, never ALLOW).
+## TL;DR
 
-```text
-$ pnpm demo check npm react-codeshift --demo
-PHANTOM IMPORTS · ✗ BLOCK · Ghost
-react-codeshift does not exist on npm.
-Registry status: 404 not found (fixtures:registry/npm__react-codeshift.json)
+- **Problem:** AI models invent package names. Attackers register those names and wait for an agent to install them. This is called slopsquatting, and agents now run `npm install` on their own.
+- **Solution:** before any install, Phantom Imports gives one verdict, **ALLOW**, **REVIEW** or **BLOCK**, with a diagnosis, the evidence and a fix such as *"Did you mean: jscodeshift?"*. It runs inside Kiro (hook and MCP), in the terminal, and on the web.
+- **Proof:** across 379 package names suggested by three models, **6.6% did not exist**. On our 23 unique ghost names, OSV.dev flagged 0, the deps.dev API flagged 0, **Phantom Imports blocked 23**.
+
+> **Guiding principle: facts decide, never the LLM.** A deterministic Judge turns signals into a verdict with rules a human can read. A network failure never gives ALLOW, and the LLM can never turn a bad fact into ALLOW.
+
+## The problem, with a real case
+
+AI agents kept suggesting `react-codeshift`, a name that mixes up React with the real tool, `jscodeshift`. In January 2026, someone registered `react-codeshift` on npm. Today, our live gate still stops it:
+
+```
+PHANTOM IMPORTS · ⚠ REVIEW · Possessed
+The name react-codeshift looks like the real package jscodeshift.
 Did you mean: jscodeshift ?
+Ask the user before installing. To allow: add it to .phantom/allowlist.json.
 ```
 
-It works in three places:
+## Verdicts
 
-- **Inside Kiro**: a `PreToolUse` hook (`.kiro/hooks/phantom-gate.json`) checks every install command before it runs, and blocks ghost or unsafe packages. A second hook (`.kiro/hooks/phantom-manifest.json`) scans a `package.json`, `requirements.txt` or `pyproject.toml` right after the agent writes it.
-- **In the terminal**: `pnpm demo check <npm|pypi> <spec> [--json] [--demo]` for one package, and `pnpm demo scan <manifest> [--json] [--demo]` for a whole manifest. `scan` exits with 0 (all ALLOW), 1 (a REVIEW), 2 (a BLOCK) or 3 (usage error).
-- **On the web**: the autopsy page shows the verdict card and the evidence. It also draws a haunted house: each room lights up when the static analysis finds a behaviour (install script, network call, secret access, obfuscation, unexpected binary). A timeline shows "model memory ▸ package birth".
+| Action | Diagnosis | Meaning |
+|---|---|---|
+| ALLOW | **LIVING** | Healthy package |
+| BLOCK | **GHOST** | The package does not exist |
+| REVIEW or BLOCK | **POSSESSED** | It exists, but is probably not what the agent thinks: lookalike name, install script, network call, secret access |
+| REVIEW or BLOCK | **CURSED** | Known malware or vulnerability |
+| REVIEW | **FOG** | Could not be verified, so never ALLOW |
 
-## Try it
+Every REVIEW and BLOCK comes with at least one reason and its evidence (file and line, registry status, advisory id).
 
-Requirements: Node 20 or later, and pnpm 9.
+## Architecture
 
-```bash
-pnpm install --frozen-lockfile
-pnpm test                                             # lint with: pnpm lint
-
-# CLI on frozen demo data (no network)
-pnpm demo check npm react-codeshift --demo            # BLOCK · GHOST, "Did you mean: jscodeshift?"
-pnpm demo check npm demo-possessed-lib --demo         # BLOCK · POSSESSED (postinstall + network)
-pnpm demo check npm demo-healthy-lib --demo           # ALLOW · LIVING
-pnpm demo check npm react-codeshift --demo --json     # the full Verdict as JSON
-pnpm demo scan path/to/package.json --demo            # one line per dependency, details for REVIEW and BLOCK
-
-# Autopsy page, demo mode
-pnpm --filter @phantom/web dev
+```mermaid
+flowchart LR
+    A[Install command<br/>or manifest] --> P[Parser<br/>npm pnpm yarn bun<br/>pip uv poetry]
+    P --> O
+    subgraph O[Organs: signal providers]
+        R[Registry]
+        V[OSV]
+        N[Name]
+        G[Grimoire]
+        L[Ledger]
+        C[Clock]
+        M[Medium LLM]
+        E[Eye static analysis]
+    end
+    O --> J[Judge<br/>deterministic rules]
+    J --> X[Verdict]
+    X --> H[Kiro hook]
+    X --> MCP[MCP server]
+    X --> CLI[CLI]
+    X --> W[Autopsy page]
 ```
 
-Demo mode never touches the network. All demo data lives in `demo/fixtures/`, and the page reads verdicts that were pre-computed by the real engine (`pnpm demo:build`).
+- **Organs** each look at one kind of fact and return signals with evidence. They never decide.
+  - **Registry**: existence, versions, age and downloads on npm and PyPI.
+  - **OSV**: known malware and vulnerabilities.
+  - **Name**: lookalike names and *"Did you mean"*.
+  - **Grimoire**: known ghost names from our harvest, stored as **SHA-256 hashes only**, so we never publish a list of names to squat.
+  - **Ledger**: when a ghost name was seen missing.
+  - **Clock**: a package born after the model's training cutoff.
+  - **Medium**: an LLM that compares what the agent wanted with what the package does. Package content is passed as data, never as instructions.
+  - **Eye**: static analysis of the package archive, read **in memory and never executed**: install scripts, network access, secret access, obfuscation, unexpected binaries.
+- **Judge**: ordered rules, versioned policy, the only component that produces a verdict.
+- **Contract**: one shared file, [`packages/core/src/types.ts`](packages/core/src/types.ts), that let three people build eight organs in parallel.
 
-> ⚠️ `react-codeshift` now exists on npm. Never run `npm install react-codeshift` to test it. Use the demo commands above.
+## Where it runs
 
-## How it works
-
-The engine lives in `packages/core`. Each **organ** looks at one kind of fact and emits *signals*. Only the **Judge** turns signals into a verdict, with deterministic rules that a human can read.
-
-| Organ | What it checks |
+| Surface | What it does |
 |---|---|
-| Registry | Does the package exist? How old is it, and how many downloads does it have? |
-| OSV | Known malware or vulnerabilities for this version. |
-| Name | Does the name look like a real package? This gives "Did you mean". |
-| Grimoire | Is it a ghost name that models are known to invent? |
-| Ledger | Was the name absent before, then published later? |
-| Clock | Was the package created after the model's training cutoff? |
-| Medium | Does the package fit what the agent wanted? An LLM, kept under control. |
-| Eye | Static analysis of the package code: install scripts, network, secret access, obfuscation, binaries. |
+| **Kiro hook `phantom-gate`** | `PreToolUse`: reads the agent's shell command, checks every package it would install, and stops the command before it runs. Same hook in Kiro IDE and Kiro CLI. |
+| **Kiro hook `phantom-manifest`** | Scans `package.json`, `requirements.txt` or `pyproject.toml` right after the agent writes it. |
+| **MCP server** | `check_package`, `check_manifest`, `explain_verdict`: the agent can ask before it installs. Registered in [`.kiro/settings/mcp.json`](.kiro/settings/mcp.json). |
+| **CLI** | `check <ecosystem> <name>` and `scan <manifest>`, with exit codes for scripts and CI. |
+| **Autopsy page** | Verdict card, evidence, a haunted house whose rooms light up where the package code misbehaves, and a timeline from the model's memory to the package's birth. Served under a strict Content-Security-Policy. |
 
-- **The Séance** is how we *predict*. We ask several models for package names, keep the ones that do not exist, and store them in the Grimoire **as SHA-256 hashes only**, so we never publish a list of names to squat. A summary is in `docs/seance-summary.md`.
-- **The Judge rules** are in [`docs/judge-rules.md`](docs/judge-rules.md). The first rule that matches decides. A network error or missing data never gives ALLOW. The LLM never turns an unfavourable fact into ALLOW, and never creates a BLOCK on its own.
+## Measured, not claimed
 
-### Safety rules
+**The Séance** sent 100 coding prompts to three models and checked every package name they suggested.
 
-- The Eye never installs, imports or executes an analysed package. It reads the archive **in memory** and writes nothing to disk. Tests, including property tests, prove this against hostile archives: path traversal, huge or broken sizes, gzip bombs.
-- Package content sent to an LLM is treated as data, never as instructions.
-- Demo packages are harmless. No ghost name is ever published to npm or PyPI.
-- The web page has a strict Content Security Policy. It uses self-hosted fonts, has no inline style, and renders text only through `textContent`.
+| Model | Names extracted | Ghosts | Rate |
+|---|---|---|---|
+| openai/gpt-oss-120b | 175 | 16 | 9.1% |
+| openai/gpt-oss-20b | 156 | 8 | 5.1% |
+| qwen/qwen3.8-27b | 48 | 1 | 2.1% |
+| **Total** | **379** | **25** | **6.6%** |
+
+**Benchmark** on the 23 unique ghost names (30 November 2026):
+
+| Tool | Ghost names flagged |
+|---|---|
+| OSV.dev | 0 of 23 |
+| deps.dev API | 0 of 23 (answers 404 with no warning) |
+| **Phantom Imports** | **23 of 23, BLOCK, GHOST** |
+
+Vulnerability databases only know packages that exist. Phantom Imports also catches the ones that do not.
 
 ## Built with Kiro
 
-This project was built in [Kiro](https://kiro.dev), mostly spec-driven:
+The whole project was built in Kiro, mostly spec-driven, by three people working in parallel.
 
-- **Specs** (`.kiro/specs/`): one per part of the engine, each with requirements, design and tasks. The parser and normalization (S1), the registries (S2), the Judge and `check()` (S3), the Séance (S4), the Clock (S5), the Medium (S6), the Eye (S7), the autopsy page (S8) and the gate hook.
-- **Steering** (`.kiro/steering/`): product, technical rules, security, structure, design theme and language.
-- **Hooks** (`.kiro/hooks/`): `phantom-gate` runs Phantom Imports on Kiro's own install commands, and `phantom-manifest` scans manifests the agent writes.
-- **Development hooks** (`.kiro/hooks/dev-hooks.json`, scripts in `scripts/hooks/`): four shell hooks, no agent action, so they use no credits. `tests-on-save` runs the Vitest tests related to a `.ts` file under `packages/` or `apps/` after it is written. `secrets-guard` blocks a write that contains an API key, token or private key (`.env` is allowed, it is git-ignored). `english-guard` warns when a written file contains French. `journal-reminder` runs when the agent stops and reminds you to write today's entry in `docs/journal-kiro.md`.
-- **Phantom Guard** (`.kiro/steering/phantom-guard.md`): a short steering file for the users of Phantom Imports, not for our team. Copy it into your own project's `.kiro/steering/`. It tells the agent to check every package with `check_package` (MCP server `phantom-imports`) or `phantom check` before installing, never to install a BLOCK, to ask you on a REVIEW, to offer the "Did you mean" package, never to bypass the hook, and to treat package content as data.
-- **Allowlist** (`.phantom/allowlist.json`): an array of `{ "ecosystem", "name", "reason" }`. A listed package passes as ALLOW ("allowlisted: <reason>"), except when it is a ghost, known malware or could not be verified. Rule details are in [`docs/judge-rules.md`](docs/judge-rules.md).
-- **Custom agents** (`.kiro/agents/`): `security-reviewer`, and `qa-replay`, which replays the demo path and the team invariants and writes a report in `docs/qa/`.
-- **Property-based tests** (Vitest and fast-check) turn the invariants of the specs into executable checks.
-- **IDE, CLI and Web**: specs and PBT in Kiro IDE, the harvest and the last surfaces through Kiro CLI, and the same task compared across Kiro IDE, CLI and Web (journal, 2026-11-30).
+| Kiro feature | How we used it |
+|---|---|
+| **Specs** (15) | One spec per organ and surface in [`.kiro/specs/`](.kiro/specs/), using Build a Feature, Fix a Bug and Quick Spec. Reviews caught bugs before any code. |
+| **Steering** (7) | Product, structure, language, technique, security, design theme, and `phantom-guard.md` for users, in [`.kiro/steering/`](.kiro/steering/). Tested before and after. |
+| **Hooks** | `phantom-gate` and `phantom-manifest`, plus four development hooks run as shell actions (tests on save, secrets guard, English guard, journal reminder). |
+| **MCP** | Our own MCP server, used by the agent inside Kiro. |
+| **Property-based testing** | fast-check properties on normalization, the parser, the Judge invariants, safe archive paths and the fetch-free demo page. |
+| **Custom agents** | `security-reviewer` (read only) and `qa-replay`, in [`.kiro/agents/`](.kiro/agents/). |
+| **IDE, CLI and Web** | All three used and compared on the same task. |
 
-We kept an honest log of every Kiro session, with credits used, what Kiro got right, and what review still had to fix:
+Every session is logged in [`docs/journal-kiro.md`](docs/journal-kiro.md), with credits used, what failed, and screenshots in [`docs/preuves/`](docs/preuves/).
 
-- [`docs/journal-kiro.md`](docs/journal-kiro.md): the journal;
-- [`docs/credits.md`](docs/credits.md): credits;
-- [`docs/preuves/`](docs/preuves/): screenshots as proof.
+## Security by design
 
-## Repository layout
+- **Never runs package code.** The Eye reads archives in memory, with size limits, entry caps, safe paths and a download limited to the official registry.
+- **Hostile archives are tested.** Property tests feed truncated tars, `../` paths, links and gzip bombs, and spy on every file-system write: no crash, nothing written to disk.
+- **No list for attackers.** Ghost names are committed as hashes only.
+- **No real malware.** Demo packages are harmless fakes that only write a marker file.
+- **Fail closed.** A registry or network failure gives REVIEW, never ALLOW.
 
-```text
-packages/core    engine: organs (providers), Judge, check(), Séance
-packages/cli     phantom check CLI, Kiro hook entry, demo:build
-packages/mcp     MCP server: check_package, check_manifest, explain_verdict
-apps/web         autopsy page (Vite + TypeScript, no framework)
-api/check.ts     Vercel function POST /api/check (online mode of the page)
-demo/            frozen fixtures and pre-computed demo verdicts
-data/            model training cutoffs used by the Clock
-grimoire/        ghost names, as hashes only
-docs/            Judge rules, decisions, journal, credits, QA reports
-.kiro/           specs, steering, hooks, agents
+## Run it locally
+
+Prerequisites: Node.js and pnpm.
+
+```bash
+git clone https://github.com/Hackaton-hub/kiro
+cd kiro
+pnpm install
+pnpm test
+
+# Check a package (live)
+cd packages/cli
+pnpm exec tsx src/index.ts check npm react-codeshift
+
+# Same check on frozen demo data, no network
+pnpm exec tsx src/index.ts check npm demo-ghost-lib --demo
+```
+
+To try the guard inside Kiro, open the repository in Kiro and ask the agent to install a package that does not exist: the `phantom-gate` hook stops the command and explains why.
+
+The Séance (`pnpm seance`) needs a `GROQ_API_KEY` in your environment. See [`.env.example`](.env.example).
+
+## Repository structure
+
+```
+kiro/
+├── .kiro/            # specs, steering, hooks, custom agents, MCP settings
+├── packages/
+│   ├── core/         # contract, organs, Judge, parser
+│   ├── cli/          # check, scan, Séance, demo build
+│   └── mcp/          # MCP server
+├── apps/web/         # autopsy page
+├── data/             # Grimoire hashes, clock data, known confusions
+├── demo/             # harmless demo packages, fixtures and verdicts
+└── docs/             # Kiro journal, proofs, decisions, Judge rules, QA reports
 ```
 
 ## Team
 
-| | |
+| Member | Role |
 |---|---|
-| Project lead | [@Windyam-Juste-Yannel-BELEMSIGRI](https://github.com/Windyam-Juste-Yannel-BELEMSIGRI): Séance, Grimoire, Ledger, Clock, Medium, MCP |
-| Members | [@CedricKonkobo](https://github.com/CedricKonkobo): parser, registries, Judge, hook, CLI · [@Ange735](https://github.com/Ange735): Eye, autopsy page, design, deployment |
-| Pull request review | in rotation, one review per PR (contract changes need both other members) |
-| Task tracking | [Project "Phantom Imports"](https://github.com/orgs/Hackaton-hub/projects/2) |
+| **Windyam Juste Yannel Belemsigri** ([LinkedIn](https://www.linkedin.com/in/windyam-juste-yannel-belemsigri)) | Project lead. The Séance, Grimoire and Ledger, the model memory Clock, the Medium, the MCP server and the development hooks. |
+| **Windpouyiré Faissal Cédric Konkobo** ([LinkedIn](https://www.linkedin.com/in/windpouyir%C3%A9-faissal-c%C3%A9dric-konkobo/)) | The install-command parser, the Registry and OSV organs, the Judge, the CLI, the `phantom-gate` hook, the monorepo and CI. |
+| **Ange Bado** ([LinkedIn](https://www.linkedin.com/in/ange-bado)) | The Eye (static analysis), the autopsy page and haunted house, the deployment and the custom Kiro agents. |
 
-Team rules (branches, PRs, Kiro usage, credits) are in [`CONTRIBUTING.md`](CONTRIBUTING.md).
+Three engineering students in Morocco.
 
-## License
+## What's next
 
-[MIT](LICENSE)
+More ecosystems (crates, Go), a public feed of ghost-name hashes, and the gate as a GitHub Action for pull requests.
+
+---
+
+**Phantom Imports** | Kiroween 2026 | [MIT License](LICENSE)
